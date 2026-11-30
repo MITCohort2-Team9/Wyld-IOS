@@ -1,4 +1,4 @@
- //
+//
 //  ContentView.swift
 //  Wyld-Active-Trek
 //
@@ -7,18 +7,14 @@
 
 import SwiftUI
 
+/// App root. Routes into feature modules; the Active Trek module lives in `ActiveTrek/`.
 struct ContentView: View {
     var body: some View {
-        VStack {
-            Image(systemName: "globe")
-                .imageScale(.large)
-                .foregroundStyle(.tint)
-            Text("What are u doing")
-        }
-        .padding()
+        ActiveTrekRootView()
     }
 }
 
 #Preview {
     ContentView()
+        .environment(AppEnvironment())
 }
