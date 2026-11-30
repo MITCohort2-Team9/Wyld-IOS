@@ -59,10 +59,12 @@ private struct DiscoveryTile: View {
 
     var body: some View {
         ZStack(alignment: .bottomLeading) {
-            Image(discovery.imageName)
-                .resizable().scaledToFill()
-                .frame(height: height)
+            // Fixed-size frame first, photo as overlay: a fill-scaled image otherwise
+            // reports its full width and pushes the grid off screen.
+            Color.clear
                 .frame(maxWidth: .infinity)
+                .frame(height: height)
+                .overlay { Image(discovery.imageName).resizable().scaledToFill() }
                 .clipped()
             LinearGradient(colors: [.clear, .black.opacity(0.75)], startPoint: .center, endPoint: .bottom)
             VStack(alignment: .leading, spacing: 3) {
@@ -93,10 +95,13 @@ private struct FindingTile: View {
 
     var body: some View {
         ZStack(alignment: .bottomLeading) {
-            Group {
-                if let image { Image(uiImage: image).resizable().scaledToFill() } else { WyldColor.lineSeparator }
-            }
-            .frame(height: 130).frame(maxWidth: .infinity).clipped()
+            Color.clear
+                .frame(maxWidth: .infinity)
+                .frame(height: 130)
+                .overlay {
+                    if let image { Image(uiImage: image).resizable().scaledToFill() } else { WyldColor.lineSeparator }
+                }
+                .clipped()
             LinearGradient(colors: [.clear, .black.opacity(0.75)], startPoint: .center, endPoint: .bottom)
             VStack(alignment: .leading, spacing: 2) {
                 Text(finding.type ?? "Finding").font(.subheadline.weight(.semibold)).foregroundStyle(.white)

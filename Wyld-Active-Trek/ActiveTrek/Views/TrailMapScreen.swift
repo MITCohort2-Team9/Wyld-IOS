@@ -11,6 +11,8 @@ struct TrailMapScreen: View {
 
     @Bindable var vm: ActiveTrekViewModel
     var scheduledTrekID: UUID?
+    /// Returns to the My Journey list; defaults to popping this screen only.
+    var onExitToJourney: (() -> Void)? = nil
 
     @Namespace private var mapScope
     @State private var camera: MapCameraPosition = .automatic
@@ -117,7 +119,7 @@ struct TrailMapScreen: View {
                 onDone: {
                     endedSession = nil
                     vm.resetAfterFinish()
-                    dismiss()
+                    if let onExitToJourney { onExitToJourney() } else { dismiss() }
                 },
                 onResume: session.status == .partial ? {
                     vm.reopen(session)
@@ -164,13 +166,14 @@ struct TrailMapScreen: View {
                     MapCircle(center: area.center.clCoordinate, radius: area.radiusMeters)
                         .foregroundStyle(WyldColor.actionPrimary.opacity(0.18))
                         .stroke(WyldColor.actionPrimary, lineWidth: 1.5)
-                    Annotation(area.title, coordinate: area.center.clCoordinate, anchor: .top) {
+                    // Label sits to the left of the circle: the right side is under the map controls.
+                    Annotation(area.title, coordinate: area.center.clCoordinate, anchor: .trailing) {
                         Text("Closed section · sample")
                             .font(.caption2.weight(.semibold))
                             .foregroundStyle(.white)
                             .padding(.horizontal, 6).padding(.vertical, 2)
                             .background(WyldColor.actionPrimary, in: RoundedRectangle(cornerRadius: 4))
-                            .offset(y: 18)
+                            .offset(x: -18, y: 14)
                     }
                     .annotationTitles(.hidden)
                 }
@@ -228,10 +231,11 @@ struct TrailMapScreen: View {
         let lats = trail.route.map(\.latitude), lons = trail.route.map(\.longitude)
         let minLat = lats.min() ?? 0, maxLat = lats.max() ?? 0
         let minLon = lons.min() ?? 0, maxLon = lons.max() ?? 0
-        let spanLat = max(0.004, (maxLat - minLat) * 2.4)
-        let spanLon = max(0.004, (maxLon - minLon) * 1.6)
-        // Shift the centre south so the route sits above the bottom card.
-        let center = CLLocationCoordinate2D(latitude: (minLat + maxLat) / 2 - spanLat * 0.18, longitude: (minLon + maxLon) / 2)
+        // Fit the route to ~80% of the width; on a tall phone the height has room to spare,
+        // so the route centred vertically stays clear of the bottom card.
+        let spanLat = max(0.004, (maxLat - minLat) * 1.4)
+        let spanLon = max(0.004, (maxLon - minLon) * 1.25)
+        let center = CLLocationCoordinate2D(latitude: (minLat + maxLat) / 2 - spanLat * 0.05, longitude: (minLon + maxLon) / 2)
         return MKCoordinateRegion(center: center, span: MKCoordinateSpan(latitudeDelta: spanLat, longitudeDelta: spanLon))
     }
 

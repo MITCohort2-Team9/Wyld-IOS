@@ -15,7 +15,7 @@ struct FindingCaptureFlow: View {
     @State private var image: UIImage?
     @State private var capturedAt = Date.now
     @State private var location: CLLocation?
-    @State private var showCamera = UIImagePickerController.isSourceTypeAvailable(.camera)
+    @State private var showCamera = FindingCaptureFlow.cameraAvailable
     @State private var pickerItem: PhotosPickerItem?
     @State private var findingType: String?
     @State private var note = ""
@@ -55,6 +55,14 @@ struct FindingCaptureFlow: View {
     }
 
     // MARK: C/01 without a camera (Simulator, some iPads)
+
+    private static var cameraAvailable: Bool {
+        #if DEBUG
+        // UI tests can't drive the system camera; they use the Photos path instead.
+        if ProcessInfo.processInfo.arguments.contains("-uiTestNoCamera") { return false }
+        #endif
+        return UIImagePickerController.isSourceTypeAvailable(.camera)
+    }
 
     private var captureFallback: some View {
         VStack(spacing: 0) {

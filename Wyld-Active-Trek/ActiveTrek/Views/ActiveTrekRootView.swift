@@ -14,7 +14,8 @@ struct ActiveTrekRootView: View {
                         PlannedAdventureView(trekID: id, path: $path)
                     case .trailMap(let trailID, let scheduledID):
                         if let trail = env.trails.trail(id: trailID) {
-                            TrailMapScreen(vm: env.controller(for: trail), scheduledTrekID: scheduledID)
+                            TrailMapScreen(vm: env.controller(for: trail), scheduledTrekID: scheduledID,
+                                           onExitToJourney: { path.removeAll() })
                         }
                     }
                 }

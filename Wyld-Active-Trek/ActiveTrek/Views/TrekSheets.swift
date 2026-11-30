@@ -91,6 +91,8 @@ struct MapStyleSheet: View {
                             Text(style.title).font(.subheadline.weight(.semibold)).foregroundStyle(WyldColor.textPrimary)
                             Text(style.subtitle).font(.caption2).foregroundStyle(WyldColor.textTertiary)
                         }
+                        // The preview map ignores touches, so make the whole card the tap target.
+                        .contentShape(Rectangle())
                     }
                     .buttonStyle(.plain)
                     .accessibilityAddTraits(preferences.style == style ? .isSelected : [])

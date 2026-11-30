@@ -9,7 +9,7 @@ final class ActiveTrekFlowUITests: XCTestCase {
     override func setUp() {
         continueAfterFailure = true
         app = XCUIApplication()
-        app.launchArguments = ["-uiTestReset"]
+        app.launchArguments = ["-uiTestReset", "-uiTestNoCamera"]
         app.launch()
     }
 
@@ -21,7 +21,7 @@ final class ActiveTrekFlowUITests: XCTestCase {
     }
 
     private func button(containing text: String) -> XCUIElement {
-        app.buttons.containing(NSPredicate(format: "label CONTAINS %@", text)).firstMatch
+        app.buttons.containing(NSPredicate(format: "label CONTAINS[c] %@", text)).firstMatch
     }
 
     func testActiveTrekFlow() throws {
@@ -61,14 +61,14 @@ final class ActiveTrekFlowUITests: XCTestCase {
         app.buttons["Map style"].tap()
         sleep(2)
         snap("08-map-style")
-        app.buttons["Satellite"].tap()
+        button(containing: "Satellite").tap()
         sleep(1)
         app.buttons["Close"].firstMatch.tap()
-        sleep(2)
+        sleep(6) // let imagery tiles load
         snap("09-satellite")
         app.buttons["Map style"].tap()
         sleep(1)
-        app.buttons["Standard"].tap()
+        button(containing: "Standard").tap()
         app.buttons["Close"].firstMatch.tap()
         sleep(1)
 
@@ -85,7 +85,7 @@ final class ActiveTrekFlowUITests: XCTestCase {
         sleep(1)
 
         // TM/04 special place preview
-        let overlook = app.descendants(matching: .any)["Viewpoint, Lohagad overlook"]
+        let overlook = app.buttons["Viewpoint, Lohagad overlook"].firstMatch
         if overlook.waitForExistence(timeout: 3) {
             overlook.tap()
             sleep(1)
@@ -127,6 +127,7 @@ final class ActiveTrekFlowUITests: XCTestCase {
         app.buttons["Camera"].firstMatch.tap()
         sleep(2)
         snap("18-capture")
+        // Launched with -uiTestNoCamera, so the app offers its Photos path.
         if app.buttons["Choose from Photos"].exists {
             app.buttons["Choose from Photos"].tap()
             sleep(3)
@@ -158,7 +159,7 @@ final class ActiveTrekFlowUITests: XCTestCase {
         app.buttons["End as partial"].tap()
         sleep(2)
         snap("23-partial-saved")
-        app.buttons["Back to My Journey"].tap()
+        button(containing: "Back to My Journey").tap()
         sleep(1)
         app.buttons["Completed"].tap()
         sleep(1)
