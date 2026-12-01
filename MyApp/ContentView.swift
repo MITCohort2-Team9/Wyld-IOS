@@ -19,6 +19,10 @@ struct ContentView: View {
         .onChange(of: onboarding.stage) { _, stage in
             if stage == .finished { onboardingComplete = true }
         }
+        .onChange(of: onboardingComplete) { _, complete in
+            // Shown again (Debug "Show onboarding again"): restart from the splash.
+            if !complete { onboarding = OnboardingModel() }
+        }
     }
 }
 

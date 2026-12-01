@@ -41,6 +41,10 @@ struct RootTabView: View {
 
 struct PlaceholderTabView: View {
     let title: String
+    #if DEBUG
+    @AppStorage("wyld.onboardingComplete") private var onboardingComplete = true
+    #endif
+
     var body: some View {
         NavigationStack {
             VStack(spacing: 8) {
@@ -51,6 +55,12 @@ struct PlaceholderTabView: View {
                     .font(.system(size: 14))
                     .foregroundStyle(Color.wyld.textSecondary)
                     .multilineTextAlignment(.center)
+                #if DEBUG
+                // Testing only (Debug builds): onboarding normally shows on first launch only.
+                Button("Show onboarding again") { onboardingComplete = false }
+                    .font(.system(size: 14, weight: .semibold))
+                    .padding(.top, 24)
+                #endif
             }
             .padding(32)
             .navigationTitle(title)
