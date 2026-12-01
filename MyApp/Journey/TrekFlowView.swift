@@ -5,7 +5,7 @@ import UIKit
 /// Start trek → Active trek, presented full screen from Pass detail with its own NavigationStack.
 /// ‹ on the start screen dismisses the whole flow; ‹ on Active trek pops back to the start screen.
 struct TrekFlowView: View {
-    let pass: ScheduledTrek
+    let pass: TrekPlan
     @State private var location = LocationPermission()
     @State private var showsActive = false
 
@@ -56,7 +56,7 @@ final class LocationPermission: NSObject, CLLocationManagerDelegate {
 // MARK: - Start trek (A/01 → A/01b → trail card)
 
 struct StartTrekView: View {
-    let pass: ScheduledTrek
+    let pass: TrekPlan
     let location: LocationPermission
     let onStart: () -> Void
 
@@ -207,7 +207,7 @@ struct StartTrekView: View {
 // MARK: - Active trek (A/02)
 
 struct ActiveTrekView: View {
-    let pass: ScheduledTrek
+    let pass: TrekPlan
     let location: LocationPermission
 
     @Environment(\.dismiss) private var dismiss
@@ -249,7 +249,7 @@ struct ActiveTrekView: View {
         .toolbar(.hidden, for: .navigationBar)
         .swipeBackEnabled()
         .sheet(isPresented: $showsCamera) {
-            CameraPicker().ignoresSafeArea()
+            JourneyCameraPicker().ignoresSafeArea()
         }
     }
 
@@ -432,7 +432,7 @@ struct ActiveTrekView: View {
 }
 
 /// System camera (photo library on the simulator, which has no camera).
-struct CameraPicker: UIViewControllerRepresentable {
+struct JourneyCameraPicker: UIViewControllerRepresentable {
     @Environment(\.dismiss) private var dismiss
 
     func makeUIViewController(context: Context) -> UIImagePickerController {

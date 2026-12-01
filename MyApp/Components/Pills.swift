@@ -36,7 +36,7 @@ struct PhotoStatPill: View {
 }
 
 /// Liquid Glass circle used for back / share / heart controls over photography.
-struct GlassCircleButton: View {
+struct PhotoGlassButton: View {
     let systemImage: String
     var tint: Color = Color.wyld.textPrimary
     var size: CGFloat = 40

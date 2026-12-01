@@ -5,7 +5,7 @@ import SwiftUI
 /// meet point / crew / reminder rows · fixed "SCHEDULE & GET BOARDING PASS".
 struct ScheduleSheet: View {
     let trek: Trek
-    let onConfirm: (ScheduledTrek) -> Void
+    let onConfirm: (TrekPlan) -> Void
 
     @Environment(AppState.self) private var appState
     @State private var route: Int
@@ -19,7 +19,7 @@ struct ScheduleSheet: View {
 
     /// `initialDate` / `initialTime` prefill the sheet when editing an existing plan (My Journey › Edit plan).
     init(trek: Trek, initialRoute: Int, initialDate: Date? = nil, initialTime: String? = nil, initialGroup: Bool? = nil,
-         onConfirm: @escaping (ScheduledTrek) -> Void) {
+         onConfirm: @escaping (TrekPlan) -> Void) {
         self.trek = trek
         self.onConfirm = onConfirm
         _route = State(initialValue: min(max(initialRoute, 0), trek.routes.count - 1))
@@ -157,7 +157,7 @@ struct ScheduleSheet: View {
         } else {
             startLabel = time
         }
-        onConfirm(ScheduledTrek(
+        onConfirm(TrekPlan(
             trek: trek,
             route: trek.routes[route],
             date: date,

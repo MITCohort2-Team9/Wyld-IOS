@@ -45,5 +45,5 @@ struct PlaceholderTabView: View {
 }
 
 #Preview {
-    RootTabView().environment(AppState())
+    RootTabView().environment(AppState()).environment(AppEnvironment())
 }

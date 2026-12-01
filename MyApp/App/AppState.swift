@@ -7,7 +7,7 @@ enum AppTab: Hashable {
 }
 
 /// A trek the person has scheduled. Shown on the boarding pass and in My Journey › Scheduled.
-struct ScheduledTrek: Identifiable, Hashable {
+struct TrekPlan: Identifiable, Hashable {
     var id = UUID()
     let trek: Trek
     let route: String
@@ -30,7 +30,7 @@ final class AppState {
 
     /// Oldest first; the last one is the newest and sits at the front of the stack.
     var saved: [SavedTrek] = SavedTrek.samples
-    var scheduled: [ScheduledTrek] = ScheduledTrek.samples
+    var scheduled: [TrekPlan] = TrekPlan.samples
     var completed: [CompletedTrek] = CompletedTrek.samples
 
     func isSaved(_ trek: Trek) -> Bool { saved.contains { $0.trek.id == trek.id } }
@@ -44,12 +44,12 @@ final class AppState {
     }
 
     /// Scheduling a saved trek moves it from Saved to Scheduled.
-    func schedule(_ pass: ScheduledTrek) {
+    func schedule(_ pass: TrekPlan) {
         saved.removeAll { $0.trek.id == pass.trek.id }
         scheduled.append(pass)
     }
 
-    func replaceScheduled(_ pass: ScheduledTrek) {
+    func replaceScheduled(_ pass: TrekPlan) {
         if let i = scheduled.firstIndex(where: { $0.id == pass.id }) { scheduled[i] = pass }
     }
 

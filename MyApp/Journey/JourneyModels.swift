@@ -119,14 +119,14 @@ extension Trek {
     )
 }
 
-extension ScheduledTrek {
+extension TrekPlan {
     /// Oldest first; the last is the front card.
-    static let samples: [ScheduledTrek] = [
-        ScheduledTrek(trek: .rajmachi, route: "Lonavala trail", date: sampleDate(6, 12), startTime: "5:30 AM",
+    static let samples: [TrekPlan] = [
+        TrekPlan(trek: .rajmachi, route: "Lonavala trail", date: sampleDate(6, 12), startTime: "5:30 AM",
                       meetPoint: "Lonavala station", crewLabel: "You + 2", serial: 34,
                       stackImage: "Journey/pass-stack-rajmachi-fort", detailImage: "Journey/pass-scheduled-rajmachi-fort",
                       crewDetail: "You, Aarav, Neha · all accepted"),
-        ScheduledTrek(trek: Trek.all[0], route: "Main", date: sampleDate(22, 11), startTime: "6:30 AM",
+        TrekPlan(trek: Trek.all[0], route: "Main", date: sampleDate(22, 11), startTime: "6:30 AM",
                       meetPoint: "Malavli station", crewLabel: "You + 3", serial: 33,
                       stackImage: "Journey/pass-stack-visapur-fort", detailImage: "Journey/pass-scheduled-visapur-fort",
                       crewDetail: "You, Aarav, Neha, Rohan · all accepted"),

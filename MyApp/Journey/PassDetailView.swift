@@ -7,11 +7,12 @@ struct PassDetailView: View {
     let onDirections: () -> Void
 
     @Environment(AppState.self) private var appState
+    @Environment(AppEnvironment.self) private var trekEnvironment
     @Environment(\.dismiss) private var dismiss
     @State private var editing = false
     @State private var trekking = false
 
-    private var pass: ScheduledTrek? { appState.scheduled.first { $0.id == passID } }
+    private var pass: TrekPlan? { appState.scheduled.first { $0.id == passID } }
 
     var body: some View {
         ZStack(alignment: .topLeading) {
@@ -24,7 +25,7 @@ struct PassDetailView: View {
         .onChange(of: pass == nil) { _, missing in if missing { dismiss() } }
     }
 
-    private func content(_ pass: ScheduledTrek) -> some View {
+    private func content(_ pass: TrekPlan) -> some View {
         VStack(alignment: .leading, spacing: 0) {
             HStack(alignment: .top, spacing: 12) {
                 JourneyCircleButton(systemImage: "chevron.left", size: 40, fill: .white.opacity(0.16), label: "Back") { dismiss() }
@@ -81,7 +82,7 @@ struct PassDetailView: View {
                           initialDate: pass.date,
                           initialTime: pass.startTime,
                           initialGroup: pass.crewLabel != "Just you") { edited in
-                appState.replaceScheduled(ScheduledTrek(
+                appState.replaceScheduled(TrekPlan(
                     id: pass.id, trek: edited.trek, route: edited.route, date: edited.date,
                     startTime: edited.startTime, meetPoint: edited.meetPoint, crewLabel: edited.crewLabel,
                     serial: pass.serial, crewDetail: edited.crewLabel == pass.crewLabel ? pass.crewDetail : nil
@@ -90,11 +91,21 @@ struct PassDetailView: View {
             }
         }
         .fullScreenCover(isPresented: $trekking) {
-            TrekFlowView(pass: pass)
+            // Treks with a mapped trail use the Active Trek module (live map, quests, After Trek review
+            // and ticket reveal); the others fall back to the sample start / active screens.
+            if let trail = trekEnvironment.trails.trail(id: pass.trek.id) {
+                NavigationStack {
+                    TrailMapScreen(vm: trekEnvironment.controller(for: trail), scheduledTrekID: nil) {
+                        trekking = false
+                    }
+                }
+            } else {
+                TrekFlowView(pass: pass)
+            }
         }
     }
 
-    @ViewBuilder private func passArt(_ pass: ScheduledTrek) -> some View {
+    @ViewBuilder private func passArt(_ pass: TrekPlan) -> some View {
         if let image = pass.detailImage {
             Image(image).resizable().accessibilityLabel("\(pass.trek.name) boarding pass")
         } else {
@@ -114,7 +125,7 @@ struct PassDetailView: View {
     }
 
     /// "Today · meet 06:30 at Malavli station"
-    private func subtitle(_ pass: ScheduledTrek) -> String {
+    private func subtitle(_ pass: TrekPlan) -> String {
         let cal = Calendar.current
         let day = cal.isDateInToday(pass.date) ? "Today"
             : cal.isDateInTomorrow(pass.date) ? "Tomorrow"
@@ -141,7 +152,7 @@ struct DirectionsView: View {
     @Environment(\.dismiss) private var dismiss
     @Environment(\.openURL) private var openURL
 
-    private var pass: ScheduledTrek? { appState.scheduled.first { $0.id == passID } }
+    private var pass: TrekPlan? { appState.scheduled.first { $0.id == passID } }
 
     var body: some View {
         ZStack(alignment: .topLeading) {

@@ -17,8 +17,8 @@ struct TrekDetailView: View {
     @State private var download: DownloadState = .idle
     @State private var showSchedule = false
     @State private var showMap = false
-    @State private var issued: ScheduledTrek?
-    @State private var pendingIssue: ScheduledTrek?
+    @State private var issued: TrekPlan?
+    @State private var pendingIssue: TrekPlan?
     @State private var heroPhoto = 0
     @State private var heroProgress: CGFloat = 0
     @State private var safeTop: CGFloat = 0
@@ -202,7 +202,7 @@ struct TrekDetailView: View {
                         .frame(height: 56, alignment: .bottom)
                 }
             HStack {
-                GlassCircleButton(systemImage: WYLDIcon.back.sfSymbol) { dismiss() }
+                PhotoGlassButton(systemImage: WYLDIcon.back.sfSymbol) { dismiss() }
                     .accessibilityLabel("Back")
                 Spacer()
                 ShareLink(item: "\(trek.name) — \(trek.location) on WYLD") {

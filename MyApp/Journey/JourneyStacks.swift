@@ -122,8 +122,8 @@ struct PassStack<Card: Identifiable, Face: View>: View where Card.ID: Hashable {
 }
 
 struct ScheduledStack: View {
-    let passes: [ScheduledTrek]
-    let onOpen: (ScheduledTrek) -> Void
+    let passes: [TrekPlan]
+    let onOpen: (TrekPlan) -> Void
 
     var body: some View {
         if passes.isEmpty {
@@ -135,7 +135,7 @@ struct ScheduledStack: View {
         }
     }
 
-    private func caption(_ pass: ScheduledTrek) -> String {
+    private func caption(_ pass: TrekPlan) -> String {
         let soonest = passes.min { $0.date < $1.date }?.id == pass.id
         return (soonest ? "Next up · " : "") + "\(pass.date.journeyDay) · \(pass.meetPoint)"
     }
@@ -182,7 +182,7 @@ struct JourneyEmptyState: View {
 // MARK: - Pass faces
 
 struct ScheduledPassFace: View {
-    let pass: ScheduledTrek
+    let pass: TrekPlan
     var body: some View {
         if let image = pass.stackImage {
             Image(image).resizable()
@@ -247,7 +247,7 @@ struct SavedPassFace: View {
 // MARK: - Pass grid (Scheduled / Saved in grid mode)
 
 enum PassGridItem: Identifiable {
-    case scheduled(ScheduledTrek)
+    case scheduled(TrekPlan)
     case saved(SavedTrek)
 
     var id: String {

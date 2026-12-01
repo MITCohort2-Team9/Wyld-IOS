@@ -4,7 +4,7 @@ import SwiftUI
 /// Body in the destination's paper colour with the trek photo as art; stub in its ink colour with the
 /// day, and a sealed iridescent rarity window that only opens when the trek is finished.
 struct BoardingPassView: View {
-    let scheduled: ScheduledTrek
+    let scheduled: TrekPlan
 
     private var trek: Trek { scheduled.trek }
     private var ink: Color { Color(hex: trek.pass.ink) }

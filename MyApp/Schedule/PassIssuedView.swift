@@ -6,7 +6,7 @@ import EventKitUI
 /// The pass drops in from above on a spring and settles at a slight tilt, then the
 /// confirmation list fades up line by line. Buttons: View in My Journey / Add to calendar.
 struct PassIssuedView: View {
-    let scheduled: ScheduledTrek
+    let scheduled: TrekPlan
     let onClose: () -> Void
     let onViewInJourney: () -> Void
 
@@ -36,7 +36,7 @@ struct PassIssuedView: View {
 
             VStack(spacing: 0) {
                 HStack {
-                    GlassCircleButton(systemImage: "xmark", action: onClose)
+                    PhotoGlassButton(systemImage: "xmark", action: onClose)
                         .accessibilityLabel("Close")
                     Spacer()
                 }
@@ -118,7 +118,7 @@ struct PassIssuedView: View {
 
 /// System "New Event" editor, prefilled. Runs out of process on iOS 17+, so no calendar permission is needed.
 struct CalendarEventEditor: UIViewControllerRepresentable {
-    let scheduled: ScheduledTrek
+    let scheduled: TrekPlan
     let onFinish: (Bool) -> Void
 
     func makeCoordinator() -> Coordinator { Coordinator(onFinish: onFinish) }

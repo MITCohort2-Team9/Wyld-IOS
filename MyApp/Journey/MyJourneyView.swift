@@ -13,8 +13,8 @@ struct MyJourneyView: View {
     @State private var wrapped: CompletedTrek?
     @State private var showRecap = false
     @State private var scheduling: SavedTrek?
-    @State private var pendingIssue: ScheduledTrek?
-    @State private var issued: ScheduledTrek?
+    @State private var pendingIssue: TrekPlan?
+    @State private var issued: TrekPlan?
     @Namespace private var ticketSpace
     @Namespace private var segmentThumb
 
@@ -303,5 +303,5 @@ struct MyJourneyView: View {
 }
 
 #Preview {
-    MyJourneyView().environment(AppState())
+    MyJourneyView().environment(AppState()).environment(AppEnvironment())
 }

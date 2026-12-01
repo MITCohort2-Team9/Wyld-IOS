@@ -26,7 +26,7 @@ struct TrailMapPreview: View {
 
     var body: some View {
         Canvas { ctx, size in
-            var rng = SeededGenerator(seed: seed)
+            var rng = MapSeededGenerator(seed: seed)
             let w = size.width, h = size.height
             ctx.fill(Path(CGRect(origin: .zero, size: size)), with: .color(paper))
 
@@ -121,7 +121,7 @@ struct TrailMapPreview: View {
     }
 
     /// Soft irregular closed shape.
-    private func blob(center: CGPoint, rx: CGFloat, ry: CGFloat, rng: inout SeededGenerator) -> Path {
+    private func blob(center: CGPoint, rx: CGFloat, ry: CGFloat, rng: inout MapSeededGenerator) -> Path {
         let n = 9
         var pts: [CGPoint] = []
         for i in 0..<n {
@@ -142,7 +142,7 @@ struct TrailMapPreview: View {
 }
 
 /// Small deterministic RNG so each trek's illustration is stable between launches.
-struct SeededGenerator: RandomNumberGenerator {
+struct MapSeededGenerator: RandomNumberGenerator {
     private var state: UInt64
     init(seed: UInt64) { state = seed &+ 0x9E3779B97F4A7C15 }
     mutating func next() -> UInt64 {
