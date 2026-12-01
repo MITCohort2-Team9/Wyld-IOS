@@ -18,10 +18,24 @@ struct RootTabView: View {
                 PlaceholderTabView(title: "Community")
             }
             Tab(value: AppTab.search, role: .search) {
-                PlaceholderTabView(title: "Explore")
+                ExploreView(onExternalRoute: openFromExplore)
             }
         }
         .tint(Color.wyld.forest)
+    }
+
+    /// Explore (Section 17) hands off to the other tabs. There is no separate Downloads screen,
+    /// trail-map or schedule host for Explore places yet, so those open Discover / My Journey.
+    private func openFromExplore(_ route: ExploreExternalRoute) {
+        switch route {
+        case .discover, .trailMap, .schedule:
+            appState.tab = .discover
+        case .myJourney, .downloads:
+            appState.journeySegment = .scheduled
+            appState.tab = .myJourney
+        case .community:
+            appState.tab = .community
+        }
     }
 }
 
