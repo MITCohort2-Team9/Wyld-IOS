@@ -68,7 +68,7 @@ final class ActiveTrekFlowUITests: XCTestCase {
         snap("09-satellite")
         app.buttons["Map style"].tap()
         sleep(1)
-        button(containing: "Standard").tap()
+        button(containing: "Vintage").tap()
         app.buttons["Close"].firstMatch.tap()
         sleep(1)
 

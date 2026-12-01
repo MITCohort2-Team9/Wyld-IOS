@@ -184,10 +184,30 @@ struct TrailCard: View {
 
 // MARK: - Active stats (A/02, A/09)
 
+/// Elapsed trek time, shown as a dark notch-style pill at the top of the map.
+/// Dims while the trek is paused; the clock itself stops in the view model.
+struct ElapsedNotch: View {
+    let elapsed: TimeInterval
+    let isPaused: Bool
+
+    var body: some View {
+        Text(WyldFormat.stopwatch(elapsed))
+            .font(.system(size: 17, weight: .semibold, design: .monospaced))
+            .monospacedDigit()
+            .foregroundStyle(.white.opacity(isPaused ? 0.55 : 1))
+            .contentTransition(.numericText())
+            .padding(.horizontal, 18)
+            .frame(height: 40)
+            .background(Color.black, in: Capsule())
+            .shadow(color: .black.opacity(0.18), radius: 6, y: 3)
+            .accessibilityElement()
+            .accessibilityLabel("Elapsed time \(WyldFormat.spokenDuration(elapsed))\(isPaused ? ", paused" : "")")
+    }
+}
+
 struct ActiveStatsCard: View {
     let progressFraction: Double
     let progressText: String
-    let elapsed: TimeInterval
     let returnEstimate: TimeInterval?
     let isPaused: Bool
     let onPause: () -> Void
@@ -199,8 +219,6 @@ struct ActiveStatsCard: View {
         VStack(alignment: .leading, spacing: 10) {
             HStack(alignment: .top) {
                 stat("Complete", progressText, color: WyldColor.routeMain)
-                Spacer(minLength: 8)
-                stat("Elapsed", WyldFormat.duration(elapsed))
                 Spacer(minLength: 8)
                 stat("Return to start", returnEstimate.map { "~" + WyldFormat.duration($0) } ?? "—")
             }

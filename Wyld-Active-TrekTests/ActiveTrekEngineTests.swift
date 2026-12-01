@@ -26,6 +26,20 @@ struct RouteGeometryTests {
         #expect(projection.offset > 60)
     }
 
+    @Test func switchbackPrefersSegmentNearCurrentProgress() {
+        // A zig-zag: east 300 m, back west 300 m about 30 m further north, then east again.
+        let route = [Coordinate(18.7000, 73.4800), Coordinate(18.7000, 73.4828),
+                     Coordinate(18.70027, 73.4828), Coordinate(18.70027, 73.4800)]
+        let geometry = RouteGeometry(route)
+        // Walking the first leg, ~15 m north of it: the later leg is ~15 m away too.
+        let p = Coordinate(18.70014, 73.4806)
+        let early = geometry.project(p, near: 60, within: 60)
+        #expect(early.along < 300)
+        // Without a hint the nearest part wins, whichever leg that is.
+        let plain = geometry.project(p)
+        #expect(plain.offset <= early.offset + 0.001)
+    }
+
     @Test func splitKeepsBothEnds() {
         let geometry = RouteGeometry(trail.route)
         let split = geometry.split(atDistance: geometry.length / 2)
@@ -97,6 +111,27 @@ struct TrekEngineTests {
         }
         #expect(vm.isOffRoute)
         if case .offRoute = vm.banner {} else { Issue.record("Expected off-route banner") }
+    }
+
+    @Test func restrictedWarningShowsOnceAndClearsWhenLeaving() {
+        let vm = makeController()
+        let area = try! #require(vm.trail.restrictedAreas.first)
+        // Approach to ~100 m from the area along a line east of it.
+        let near = Coordinate(area.center.latitude, area.center.longitude + 0.0013)
+        vm.handle(fix(near, secondsAgo: 30))
+        guard case .restricted = vm.banner else { Issue.record("Expected restricted warning"); return }
+        // Another banner replaces it; further fixes nearby must not bring the warning back.
+        vm.show(.checkpointReached(vm.trail.checkpoints[0]), for: nil)
+        vm.handle(fix(Coordinate(near.latitude + 0.00005, near.longitude), secondsAgo: 20))
+        if case .restricted = vm.banner { Issue.record("Warning re-raised over another banner") }
+        // Walk well away, come back: warned again, then leaving clears it.
+        vm.dismissBanner()
+        let far = Coordinate(area.center.latitude, area.center.longitude + 0.0060)
+        vm.handle(fix(far, secondsAgo: 15))
+        vm.handle(fix(near, secondsAgo: 10))
+        guard case .restricted = vm.banner else { Issue.record("Expected a fresh warning"); return }
+        vm.handle(fix(far, secondsAgo: 5))
+        #expect(vm.banner == nil)
     }
 
     @Test func pauseStopsTheClockAndEndSavesPartial() {

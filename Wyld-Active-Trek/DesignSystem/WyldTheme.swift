@@ -69,6 +69,10 @@ enum WyldColor {
 enum WyldFontFamily: String, CaseIterable {
     case anekLatin = "AnekLatin"
     case martianMono = "MartianMono"
+    /// Adventure Card and boarding pass display type (variable, wght 400–900).
+    case playfairDisplay = "PlayfairDisplay"
+    /// Adventure Card subtitle line (static Regular).
+    case instrumentSerif = "InstrumentSerif"
 }
 
 enum FontRegistrar {
@@ -102,7 +106,7 @@ extension Font {
         guard let name = FontRegistrar.postScriptName(for: family),
               let base = UIFont(name: name, size: size) else {
             let fallbackWeight: Font.Weight = weight >= 800 ? .heavy : weight >= 700 ? .bold : weight >= 600 ? .semibold : weight >= 500 ? .medium : .regular
-            return .system(size: size, weight: fallbackWeight, design: family == .martianMono ? .monospaced : .default)
+            return .system(size: size, weight: fallbackWeight, design: family == .martianMono ? .monospaced : (family == .playfairDisplay || family == .instrumentSerif) ? .serif : .default)
         }
         let wghtAxis = NSNumber(value: 0x7767_6874) // 'wght'
         let descriptor = base.fontDescriptor.addingAttributes([
@@ -111,6 +115,24 @@ extension Font {
         let font = UIFont(descriptor: descriptor, size: size)
         let scaled = UIFontMetrics(forTextStyle: style).scaledFont(for: font)
         return Font(scaled as CTFont)
+    }
+}
+
+extension Font {
+    /// A bundled font at an exact size that does not grow with Dynamic Type.
+    /// Only for printed artefacts (tickets, cards, stamps) whose layout is fixed
+    /// and which are also exported as images.
+    static func wyldFixed(_ family: WyldFontFamily, size: CGFloat, weight: CGFloat) -> Font {
+        guard let name = FontRegistrar.postScriptName(for: family),
+              let base = UIFont(name: name, size: size) else {
+            let fallbackWeight: Font.Weight = weight >= 800 ? .heavy : weight >= 700 ? .bold : weight >= 600 ? .semibold : weight >= 500 ? .medium : .regular
+            return .system(size: size, weight: fallbackWeight, design: family == .martianMono ? .monospaced : .serif)
+        }
+        let wghtAxis = NSNumber(value: 0x7767_6874) // 'wght'
+        let descriptor = base.fontDescriptor.addingAttributes([
+            UIFontDescriptor.AttributeName(rawValue: kCTFontVariationAttribute as String): [wghtAxis: NSNumber(value: Double(weight))]
+        ])
+        return Font(UIFont(descriptor: descriptor, size: size) as CTFont)
     }
 }
 

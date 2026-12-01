@@ -49,6 +49,7 @@ final class ActiveTrekViewModel {
     @ObservationIgnored private var consecutiveOffRouteFixes = 0
     @ObservationIgnored private var offRouteDismissedAt: Date?
     @ObservationIgnored private var dismissedRestrictions: Set<String> = []
+    @ObservationIgnored private var warnedRestrictions: Set<String> = []
     @ObservationIgnored private var fixesSinceSave = 0
     @ObservationIgnored private var bannerTask: Task<Void, Never>?
 
@@ -132,6 +133,7 @@ final class ActiveTrekViewModel {
         isOffRoute = false
         consecutiveOffRouteFixes = 0
         dismissedRestrictions = []
+        warnedRestrictions = []
         beginTracking()
         if let current = location.lastLocation, now.timeIntervalSince(current.timestamp) < 30 {
             handle(current)
@@ -240,7 +242,11 @@ final class ActiveTrekViewModel {
         s.path.append(point)
 
         // Progress along the mapped route (never goes backwards).
-        let projection = geometry.project(Coordinate(fix.coordinate))
+        // Prefer the part of the route nearest current progress, so a switchback
+        // that passes close to a later bend can't make progress jump ahead.
+        let projection = geometry.project(Coordinate(fix.coordinate),
+                                          near: s.path.count > 1 ? s.routeProgressMeters : nil,
+                                          within: 60)
         if projection.offset <= 60, projection.along > s.routeProgressMeters {
             s.routeProgressMeters = min(projection.along, geometry.length)
         }
@@ -317,14 +323,30 @@ final class ActiveTrekViewModel {
         }
     }
 
+    /// Warns once per approach to a restricted area. While the warning is up its
+    /// distance updates; walking back out of range clears it, and it is never
+    /// re-raised over another banner (e.g. a quest unlock) on every GPS fix.
     private func evaluateRestrictions(near fix: CLLocation) {
         guard environment.mapPreferences.preferences.showRestrictedAreas else { return }
         for area in trail.restrictedAreas where !dismissedRestrictions.contains(area.id) {
             let ahead = fix.distance(from: area.center.location) - area.radiusMeters
+            let isShowingThisArea: Bool = {
+                if case .restricted(let shown, _) = banner { return shown.id == area.id }
+                return false
+            }()
             if ahead <= restrictedWarningDistance {
-                if case .restricted = banner { } else { hapticEvent += 1 }
-                banner = .restricted(area, aheadMeters: max(0, Int(ahead.rounded())))
-                return
+                let aheadMeters = max(0, Int(ahead.rounded()))
+                if isShowingThisArea {
+                    banner = .restricted(area, aheadMeters: aheadMeters)
+                } else if !warnedRestrictions.contains(area.id) {
+                    warnedRestrictions.insert(area.id)
+                    hapticEvent += 1
+                    show(.restricted(area, aheadMeters: aheadMeters), for: nil)
+                }
+            } else if ahead > restrictedWarningDistance + 50 {
+                // Left the area's range (with some hysteresis): clear and allow a fresh warning.
+                warnedRestrictions.remove(area.id)
+                if isShowingThisArea { banner = nil }
             }
         }
     }

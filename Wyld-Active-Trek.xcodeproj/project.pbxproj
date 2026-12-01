@@ -6,6 +6,10 @@
 	objectVersion = 110;
 	objects = {
 
+/* Begin PBXBuildFile section */
+		7A11C0DE30C0000100000003 /* MapLibre in Frameworks */ = {isa = PBXBuildFile; productRef = 7A11C0DE30C0000100000002 /* MapLibre */; };
+/* End PBXBuildFile section */
+
 /* Begin PBXContainerItemProxy section */
 		70263EA930BD74CC0057C2DD /* PBXContainerItemProxy */ = {
 			isa = PBXContainerItemProxy;
@@ -51,6 +55,7 @@
 		70263E9830BD74BF0057C2DD /* Frameworks */ = {
 			isa = PBXFrameworksBuildPhase;
 			files = (
+				7A11C0DE30C0000100000003 /* MapLibre in Frameworks */,
 			);
 		};
 		70263EA530BD74CC0057C2DD /* Frameworks */ = {
@@ -103,6 +108,9 @@
 				70263E9D30BD74BF0057C2DD /* Wyld-Active-Trek */,
 			);
 			name = "Wyld-Active-Trek";
+			packageProductDependencies = (
+				7A11C0DE30C0000100000002 /* MapLibre */,
+			);
 			productName = "Wyld-Active-Trek";
 			productReference = 70263E9B30BD74BF0057C2DD /* Wyld-Active-Trek.app */;
 			productType = "com.apple.product-type.application";
@@ -181,6 +189,9 @@
 			);
 			mainGroup = 70263E9230BD74BF0057C2DD;
 			minimizedProjectReferenceProxies = 1;
+			packageReferences = (
+				7A11C0DE30C0000100000001 /* XCRemoteSwiftPackageReference "maplibre-gl-native-distribution" */,
+			);
 			preferredProjectObjectVersion = 77;
 			productRefGroup = 70263E9C30BD74BF0057C2DD /* Products */;
 			projectDirPath = "";
@@ -542,6 +553,25 @@
 			defaultConfigurationName = Release;
 		};
 /* End XCConfigurationList section */
+
+/* Begin XCRemoteSwiftPackageReference section */
+		7A11C0DE30C0000100000001 /* XCRemoteSwiftPackageReference "maplibre-gl-native-distribution" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/maplibre/maplibre-gl-native-distribution";
+			requirement = {
+				kind = exactVersion;
+				version = 6.31.0;
+			};
+		};
+/* End XCRemoteSwiftPackageReference section */
+
+/* Begin XCSwiftPackageProductDependency section */
+		7A11C0DE30C0000100000002 /* MapLibre */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 7A11C0DE30C0000100000001 /* XCRemoteSwiftPackageReference "maplibre-gl-native-distribution" */;
+			productName = MapLibre;
+		};
+/* End XCSwiftPackageProductDependency section */
 	};
 	rootObject = 70263E9330BD74BF0057C2DD /* Project object */;
 	validationLevel = 1;

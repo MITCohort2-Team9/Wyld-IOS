@@ -59,6 +59,7 @@ struct LocationPermissionSheet: View {
 struct MapStyleSheet: View {
     @Binding var preferences: MapPreferences
     let center: CLLocationCoordinate2D
+    var trailID: String? = nil
     @Environment(\.dismiss) private var dismiss
 
     var body: some View {
@@ -100,8 +101,11 @@ struct MapStyleSheet: View {
             }
             Toggle(isOn: $preferences.realisticElevation) {
                 VStack(alignment: .leading, spacing: 2) {
-                    Text("Realistic elevation").font(.subheadline).foregroundStyle(WyldColor.textPrimary)
-                    Text("3D terrain where Apple Maps supports it").font(.caption2).foregroundStyle(WyldColor.textTertiary)
+                    Text(preferences.style == .standard ? "Relief shading" : "Realistic elevation")
+                        .font(.subheadline).foregroundStyle(WyldColor.textPrimary)
+                    Text(preferences.style == .standard ? "Soft hill shading under the contour lines"
+                                                        : "3D terrain where Apple Maps supports it")
+                        .font(.caption2).foregroundStyle(WyldColor.textTertiary)
                 }
             }
             .tint(WyldColor.statusSuccess)
@@ -114,11 +118,27 @@ struct MapStyleSheet: View {
         .animation(.snappy, value: preferences)
     }
 
+    @State private var thumbnailController = AtlasMapController()
+
+    @ViewBuilder
     private func thumbnail(_ style: MapPreferences.Style) -> some View {
-        Map(initialPosition: .region(MKCoordinateRegion(center: center, latitudinalMeters: 1600, longitudinalMeters: 1600)),
-            interactionModes: [])
-            .mapStyle(style == .standard ? .standard(emphasis: .muted) : style == .satellite ? .imagery : .hybrid)
-            .allowsHitTesting(false)
+        if style == .standard {
+            VintageMapView(controller: thumbnailController, contoursTrailID: trailID,
+                           isInteractive: false, showsPaperFinish: false, showsAttribution: false)
+                .allowsHitTesting(false)
+                .onAppear {
+                    let d = 0.007
+                    thumbnailController.fit([
+                        CLLocationCoordinate2D(latitude: center.latitude - d, longitude: center.longitude - d),
+                        CLLocationCoordinate2D(latitude: center.latitude + d, longitude: center.longitude + d),
+                    ], padding: .zero, animated: false)
+                }
+        } else {
+            Map(initialPosition: .region(MKCoordinateRegion(center: center, latitudinalMeters: 1600, longitudinalMeters: 1600)),
+                interactionModes: [])
+                .mapStyle(style == .satellite ? .imagery : .hybrid)
+                .allowsHitTesting(false)
+        }
     }
 }
 
@@ -147,7 +167,8 @@ struct MapLayersSheet: View {
                     .disabled(!isGroupTrek)
                     .opacity(isGroupTrek ? 1 : 0.55)
                 row("Restricted areas", "Shown only from reliable sources", $preferences.showRestrictedAreas)
-                Text("Map style (standard, satellite, hybrid) lives under the map button.")
+                row("Contour lines", "Every 20 m of height · vintage map only", $preferences.showContours)
+                Text("Map style (vintage, satellite, hybrid) lives under the map button.")
                     .font(.caption).foregroundStyle(WyldColor.textTertiary)
                     .padding(.top, 4)
                 #if DEBUG
@@ -181,6 +202,7 @@ struct DetourReviewSheet: View {
 
     @State private var name = ""
     @State private var pathType = "Footpath"
+    @State private var mapController = AtlasMapController()
     private let pathTypes = ["Footpath", "Shortcut", "Bypass", "Unclear"]
 
     var body: some View {
@@ -199,12 +221,16 @@ struct DetourReviewSheet: View {
                 .background(WyldColor.bgRaised, in: RoundedRectangle(cornerRadius: 16))
 
                 if detour.points.count > 1 {
-                    Map(interactionModes: []) {
-                        MapPolyline(coordinates: detour.points.map(\.coordinate.clCoordinate))
-                            .stroke(WyldColor.mapRecorded, style: StrokeStyle(lineWidth: 4, lineCap: .round, dash: [1, 7]))
-                    }
-                    .frame(height: 160)
-                    .clipShape(RoundedRectangle(cornerRadius: 16))
+                    VintageMapView(controller: mapController,
+                                   overlays: AtlasOverlays(detours: [detour.points.map(\.coordinate)]),
+                                   isInteractive: false, showsPaperFinish: false, showsAttribution: false)
+                        .frame(height: 160)
+                        .clipShape(RoundedRectangle(cornerRadius: 16))
+                        .onAppear {
+                            mapController.fit(detour.points.map(\.coordinate.clCoordinate),
+                                              padding: UIEdgeInsets(top: 24, left: 24, bottom: 24, right: 24),
+                                              animated: false)
+                        }
                 }
 
                 VStack(alignment: .leading, spacing: 6) {

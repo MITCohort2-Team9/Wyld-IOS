@@ -15,7 +15,10 @@ struct TrailMapScreen: View {
     var onExitToJourney: (() -> Void)? = nil
 
     @Namespace private var mapScope
+    /// Apple Maps camera (satellite / hybrid styles).
     @State private var camera: MapCameraPosition = .automatic
+    /// Vintage atlas camera (default style).
+    @State private var atlas = AtlasMapController()
     @State private var mode: TrailMapMode = .trail
     @State private var trailCardExpanded = false
     @State private var questsExpanded = false
@@ -52,6 +55,8 @@ struct TrailMapScreen: View {
     private var trail: Trail { vm.trail }
     private var prefs: MapPreferences { env.mapPreferences.preferences }
     private var isOnline: Bool { env.connectivity.isOnline }
+    /// The default "Vintage" style renders with MapLibre; satellite and hybrid stay on Apple Maps.
+    private var isVintage: Bool { prefs.style == .standard }
 
     var body: some View {
         ZStack {
@@ -94,6 +99,13 @@ struct TrailMapScreen: View {
         .onDisappear { if !vm.hasStarted { env.location.stopPreview() } }
         .onChange(of: env.location.authorization) { _, _ in handleAuthorizationChange() }
         .onChange(of: isOnline) { _, online in handleConnectivity(online) }
+        .onChange(of: env.location.lastLocation) { _, location in
+            if let location { atlas.userMoved(to: location.coordinate) }
+        }
+        .onChange(of: prefs.style) { _, _ in
+            // Carry the camera intent across map engines.
+            if isFollowing { followUser(animated: false) } else { showOverview(animated: false) }
+        }
         .onChange(of: env.sync.completedSyncCount) { _, _ in
             if wasOfflineDuringTrek && isOnline {
                 wasOfflineDuringTrek = false
@@ -113,19 +125,27 @@ struct TrailMapScreen: View {
             FindingCaptureFlow(vm: vm, quest: request.quest)
         }
         .fullScreenCover(item: $endedSession) { session in
-            TrekEndedView(
-                trail: trail, session: session,
-                findingsCount: session.findingIDs.count,
-                onDone: {
+            if session.status == .completed {
+                AfterTrekFlow(trail: trail, session: session) {
                     endedSession = nil
                     vm.resetAfterFinish()
                     if let onExitToJourney { onExitToJourney() } else { dismiss() }
-                },
-                onResume: session.status == .partial ? {
-                    vm.reopen(session)
-                    endedSession = nil
-                } : nil
-            )
+                }
+            } else {
+                TrekEndedView(
+                    trail: trail, session: session,
+                    findingsCount: session.findingIDs.count,
+                    onDone: {
+                        endedSession = nil
+                        vm.resetAfterFinish()
+                        if let onExitToJourney { onExitToJourney() } else { dismiss() }
+                    },
+                    onResume: session.status == .partial ? {
+                        vm.reopen(session)
+                        endedSession = nil
+                    } : nil
+                )
+            }
         }
         .alert("Access information", isPresented: Binding(get: { accessInfoArea != nil }, set: { if !$0 { accessInfoArea = nil } })) {
             Button("OK", role: .cancel) {}
@@ -141,7 +161,94 @@ struct TrailMapScreen: View {
 
     // MARK: - Map
 
+    @ViewBuilder
     private var map: some View {
+        if isVintage { vintageMap } else { appleMap }
+    }
+
+    // MARK: Vintage atlas (MapLibre + OpenStreetMap)
+
+    private var vintageMap: some View {
+        let split = vm.routeSplit
+        return VintageMapView(
+            controller: atlas,
+            overlays: AtlasOverlays(
+                routeAhead: split.ahead.map { Coordinate($0) },
+                routeDone: split.done.map { Coordinate($0) },
+                isTrekActive: vm.hasStarted,
+                detours: (vm.session?.detours ?? []).map { $0.points.map(\.coordinate) },
+                closedAreas: prefs.showRestrictedAreas
+                    ? trail.restrictedAreas.map { .init(center: $0.center, radiusMeters: $0.radiusMeters) } : []
+            ),
+            markers: atlasMarkers,
+            contoursTrailID: trail.id,
+            showsContours: prefs.showContours,
+            showsRelief: prefs.realisticElevation,
+            // During a trek the stats card and quest panel cover the lower part of the screen.
+            contentInsets: UIEdgeInsets(top: 60, left: 0, bottom: vm.hasStarted ? 300 : 0, right: 0)
+        )
+    }
+
+    private var atlasMarkers: [AtlasMarker] {
+        var markers: [AtlasMarker] = []
+        if prefs.showRestrictedAreas {
+            for area in trail.restrictedAreas {
+                // Label to the left of the area: the right side is under the map controls.
+                markers.append(AtlasMarker(id: "closed-\(area.id)", coordinate: area.center.clCoordinate, anchor: .trailing,
+                                           view: AnyView(closedSectionLabel.padding(.trailing, 18).padding(.top, 28))))
+            }
+        }
+        markers.append(AtlasMarker(id: "start", coordinate: trail.trailhead.clCoordinate, view: AnyView(RouteStartPin())))
+        markers.append(AtlasMarker(id: "end", coordinate: trail.endPoint.clCoordinate, view: AnyView(RouteEndPin())))
+        if prefs.showSpecialPlaces {
+            for place in trail.specialPlaces {
+                markers.append(AtlasMarker(id: "place-\(place.id)", coordinate: place.coordinate.clCoordinate, anchor: .bottom,
+                                           view: AnyView(placePin(place))))
+            }
+        }
+        if prefs.showCheckpoints {
+            for checkpoint in trail.checkpoints {
+                markers.append(AtlasMarker(id: "cp-\(checkpoint.index)", coordinate: checkpoint.coordinate.clCoordinate,
+                                           anchor: .bottom, view: AnyView(checkpointPin(checkpoint))))
+            }
+        }
+        if let here = env.location.lastLocation, env.location.isAuthorized {
+            markers.append(AtlasMarker(id: "you", coordinate: here.coordinate,
+                                       view: AnyView(UserLocationPin().allowsHitTesting(false))))
+        }
+        return markers
+    }
+
+    private var closedSectionLabel: some View {
+        Text("Closed section · sample")
+            .font(.caption2.weight(.semibold))
+            .foregroundStyle(AtlasPalette.cream)
+            .padding(.horizontal, 6).padding(.vertical, 2)
+            .background(AtlasPalette.oxblood, in: RoundedRectangle(cornerRadius: 4))
+            .allowsHitTesting(false)
+    }
+
+    private func checkpointPin(_ checkpoint: Checkpoint) -> some View {
+        CheckpointPin(state: vm.checkpointState(checkpoint), isSelected: selection == .checkpoint(checkpoint.index))
+            .contentShape(Rectangle())
+            .onTapGesture { select(.checkpoint(checkpoint.index)) }
+            .accessibilityElement()
+            .accessibilityLabel("Checkpoint \(checkpoint.index), \(checkpoint.name)")
+            .accessibilityAddTraits(.isButton)
+    }
+
+    private func placePin(_ place: SpecialPlace) -> some View {
+        SpecialPlacePin(place: place, isSelected: selection == .place(place.id))
+            .contentShape(Rectangle())
+            .onTapGesture { select(.place(place.id)) }
+            .accessibilityElement()
+            .accessibilityLabel("\(place.kind.label), \(place.name)")
+            .accessibilityAddTraits(.isButton)
+    }
+
+    // MARK: Apple Maps (satellite / hybrid)
+
+    private var appleMap: some View {
         let split = vm.routeSplit
         return Map(position: $camera, scope: mapScope) {
             if split.ahead.count > 1 {
@@ -168,12 +275,7 @@ struct TrailMapScreen: View {
                         .stroke(WyldColor.actionPrimary, lineWidth: 1.5)
                     // Label sits to the left of the circle: the right side is under the map controls.
                     Annotation(area.title, coordinate: area.center.clCoordinate, anchor: .trailing) {
-                        Text("Closed section · sample")
-                            .font(.caption2.weight(.semibold))
-                            .foregroundStyle(.white)
-                            .padding(.horizontal, 6).padding(.vertical, 2)
-                            .background(WyldColor.actionPrimary, in: RoundedRectangle(cornerRadius: 4))
-                            .offset(x: -18, y: 14)
+                        closedSectionLabel.offset(x: -18, y: 14)
                     }
                     .annotationTitles(.hidden)
                 }
@@ -186,12 +288,8 @@ struct TrailMapScreen: View {
 
             if prefs.showCheckpoints {
                 ForEach(trail.checkpoints) { checkpoint in
-                    Annotation("Checkpoint \(checkpoint.index)", coordinate: checkpoint.coordinate.clCoordinate) {
-                        CheckpointPin(state: vm.checkpointState(checkpoint),
-                                      isSelected: selection == .checkpoint(checkpoint.index))
-                            .onTapGesture { select(.checkpoint(checkpoint.index)) }
-                            .accessibilityLabel("Checkpoint \(checkpoint.index), \(checkpoint.name)")
-                            .accessibilityAddTraits(.isButton)
+                    Annotation("Checkpoint \(checkpoint.index)", coordinate: checkpoint.coordinate.clCoordinate, anchor: .bottom) {
+                        checkpointPin(checkpoint)
                     }
                     .annotationTitles(.hidden)
                 }
@@ -199,11 +297,8 @@ struct TrailMapScreen: View {
 
             if prefs.showSpecialPlaces {
                 ForEach(trail.specialPlaces) { place in
-                    Annotation(place.name, coordinate: place.coordinate.clCoordinate, anchor: UnitPoint(x: 0.5, y: 0.3)) {
-                        SpecialPlacePin(place: place, isSelected: selection == .place(place.id))
-                            .onTapGesture { select(.place(place.id)) }
-                            .accessibilityLabel("\(place.kind.label), \(place.name)")
-                            .accessibilityAddTraits(.isButton)
+                    Annotation(place.name, coordinate: place.coordinate.clCoordinate, anchor: .bottom) {
+                        placePin(place)
                     }
                     .annotationTitles(.hidden)
                 }
@@ -225,7 +320,21 @@ struct TrailMapScreen: View {
         }
     }
 
-    private var isFollowing: Bool { camera.followsUserLocation }
+    private var isFollowing: Bool { isVintage ? atlas.isFollowing : camera.followsUserLocation }
+
+    /// Whole trail in view, clear of the top bar, right-hand controls and bottom card.
+    private func showOverview(animated: Bool = true) {
+        camera = .region(trailRegion)
+        atlas.fit(trail.route.map(\.clCoordinate),
+                  // During a trek the map's content inset already clears the bottom panels.
+                  padding: UIEdgeInsets(top: 70, left: 44, bottom: vm.hasStarted ? 30 : 210, right: 76),
+                  animated: animated)
+    }
+
+    private func followUser(animated: Bool = true) {
+        camera = .userLocation(followsHeading: false, fallback: .region(trailRegion))
+        atlas.follow(env.location.lastLocation?.coordinate, animated: animated)
+    }
 
     private var trailRegion: MKCoordinateRegion {
         let lats = trail.route.map(\.latitude), lons = trail.route.map(\.longitude)
@@ -242,15 +351,22 @@ struct TrailMapScreen: View {
     // MARK: - Chrome
 
     private var topArea: some View {
-        VStack(alignment: .leading, spacing: 8) {
-            HStack(spacing: 8) {
-                GlassCircleButton(systemImage: "chevron.left", accessibilityLabel: "Back") {
-                    if mode == .discoveries { withAnimation { mode = .trail } } else { dismiss() }
+        VStack(alignment: .center, spacing: 8) {
+            // Back button pinned left; the switcher is centred on the screen.
+            ZStack {
+                HStack {
+                    GlassCircleButton(systemImage: "chevron.left", accessibilityLabel: "Back") {
+                        if mode == .discoveries { withAnimation { mode = .trail } } else { dismiss() }
+                    }
+                    Spacer()
                 }
-                if !vm.hasStarted {
+                if vm.hasStarted {
+                    TimelineView(.periodic(from: .now, by: 1)) { context in
+                        ElapsedNotch(elapsed: vm.elapsed(at: context.date), isPaused: vm.isPaused)
+                    }
+                } else {
                     TrailSwitcher(mode: $mode)
                 }
-                Spacer()
             }
 
             if mode == .trail {
@@ -258,8 +374,6 @@ struct TrailMapScreen: View {
                     DetourChip(detour: detour,
                                onPause: vm.toggleDetourPause,
                                onFinish: { if let d = vm.finishDetour() { sheet = .detourReview(d) } })
-                } else if vm.hasStarted {
-                    statusChip
                 }
 
                 Group {
@@ -279,31 +393,8 @@ struct TrailMapScreen: View {
         }
         .padding(.horizontal, 16)
         .padding(.top, 4)
-        .padding(.trailing, vm.banner == nil ? 60 : 0)
         .animation(.spring(duration: 0.35), value: vm.banner)
         .animation(.spring(duration: 0.35), value: showBackOnline)
-    }
-
-    private var statusChip: some View {
-        TimelineView(.periodic(from: .now, by: 5)) { context in
-            if vm.isPaused {
-                LiveStatusChip(text: "Paused at \(WyldFormat.duration(vm.elapsed(at: context.date)))", dotColor: WyldColor.textTertiary)
-            } else if let fix = env.location.lastLocation {
-                let age = context.date.timeIntervalSince(fix.timestamp)
-                let accuracy = "GPS ±\(Int(fix.horizontalAccuracy.rounded())) m"
-                let updated = age < 15 ? "updated now" : "updated \(Int(age / 60) > 0 ? "\(Int(age / 60)) min" : "\(Int(age)) s") ago"
-                if !isOnline {
-                    LiveStatusChip(text: "Offline · using downloaded map · \(accuracy)", dotColor: WyldColor.statusWarning)
-                } else if isFollowing {
-                    LiveStatusChip(text: "Following you · \(accuracy)")
-                } else {
-                    LiveStatusChip(text: "Tracking · \(accuracy) · \(updated)",
-                                   dotColor: age < 60 ? WyldColor.statusSuccess : WyldColor.statusWarning)
-                }
-            } else {
-                LiveStatusChip(text: env.location.lastErrorMessage ?? "Waiting for GPS…", dotColor: WyldColor.statusWarning)
-            }
-        }
     }
 
     @ViewBuilder
@@ -325,7 +416,7 @@ struct TrailMapScreen: View {
                 primaryTitle: "Back to Trail", secondaryTitle: "Record Detour",
                 onPrimary: {
                     vm.dismissBanner()
-                    withAnimation { camera = .userLocation(followsHeading: false, fallback: .region(trailRegion)) }
+                    withAnimation { followUser() }
                 },
                 onSecondary: vm.startDetour
             )
@@ -356,8 +447,12 @@ struct TrailMapScreen: View {
                 CameraFAB { capture = CaptureRequest(quest: nil) }
                     .padding(.trailing, -4)
             }
-            MapCompass(scope: mapScope)
-                .mapControlVisibility(.automatic)
+            if isVintage {
+                AtlasCompassButton(heading: atlas.heading, action: atlas.resetNorth)
+            } else {
+                MapCompass(scope: mapScope)
+                    .mapControlVisibility(.automatic)
+            }
         }
         .padding(.trailing, 16)
         .padding(.top, 62)
@@ -387,7 +482,6 @@ struct TrailMapScreen: View {
                         ActiveStatsCard(
                             progressFraction: vm.progressFraction,
                             progressText: vm.progressPercentText,
-                            elapsed: vm.elapsed(at: context.date),
                             returnEstimate: vm.returnEstimate(at: context.date),
                             isPaused: vm.isPaused,
                             onPause: vm.pause,
@@ -467,7 +561,7 @@ struct TrailMapScreen: View {
         case .mapStyle:
             MapStyleSheet(preferences: Binding(get: { env.mapPreferences.preferences },
                                                set: { env.mapPreferences.preferences = $0 }),
-                          center: trail.trailhead.clCoordinate)
+                          center: trail.trailhead.clCoordinate, trailID: trail.id)
                 .presentationDetents([.height(380)])
                 .presentationCornerRadius(28)
                 .presentationBackground(WyldColor.bgSurface)
@@ -501,9 +595,7 @@ struct TrailMapScreen: View {
     // MARK: - Actions
 
     private func onAppear() {
-        camera = vm.isRunning
-            ? .userLocation(followsHeading: false, fallback: .region(trailRegion))
-            : .region(trailRegion)
+        if vm.isRunning { followUser(animated: false) } else { showOverview(animated: false) }
         env.location.startPreview()
         wasOfflineDuringTrek = !isOnline && vm.hasStarted
     }
@@ -525,7 +617,7 @@ struct TrailMapScreen: View {
             trailCardExpanded = false
             selection = nil
             vm.start(scheduledTrekID: scheduledTrekID)
-            camera = .userLocation(followsHeading: false, fallback: .region(trailRegion))
+            followUser()
         }
     }
 
@@ -548,10 +640,10 @@ struct TrailMapScreen: View {
 
     private func recenter() {
         withAnimation(.easeInOut(duration: 0.5)) {
-            if vm.hasStarted || env.location.lastLocation != nil {
-                camera = isFollowing ? .region(trailRegion) : .userLocation(followsHeading: false, fallback: .region(trailRegion))
+            if (vm.hasStarted || env.location.lastLocation != nil) && !isFollowing {
+                followUser()
             } else {
-                camera = .region(trailRegion)
+                showOverview()
             }
         }
     }

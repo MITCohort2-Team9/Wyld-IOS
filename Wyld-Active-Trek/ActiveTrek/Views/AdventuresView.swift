@@ -179,7 +179,7 @@ private struct ScheduledTrekCard: View {
         .padding(12)
         .background(WyldColor.bgRaised, in: RoundedRectangle(cornerRadius: 16))
         .overlay(RoundedRectangle(cornerRadius: 16)
-            .strokeBorder(overdue ? WyldColor.statusWarning : WyldColor.lineSeparator, lineWidth: overdue ? 1.5 : 1))
+            .strokeBorder(WyldColor.lineSeparator, lineWidth: 1))
     }
 
     private func dateLine(overdue: Bool) -> String {

@@ -52,6 +52,7 @@ final class LocationService: NSObject, CLLocationManagerDelegate {
     func startTracking() {
         guard isAuthorized else { return }
         isTracking = true
+        backgroundSession?.invalidate()
         backgroundSession = CLBackgroundActivitySession()
         manager.allowsBackgroundLocationUpdates = true
         manager.showsBackgroundLocationIndicator = true

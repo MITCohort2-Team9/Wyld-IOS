@@ -39,11 +39,19 @@ struct RouteGeometry: Sendable {
     /// Nearest point on the route to `c`.
     /// - Returns: distance along the route to that point, and the perpendicular offset in meters.
     func project(_ c: Coordinate) -> (along: Double, offset: Double) {
+        project(c, near: nil, within: 0)
+    }
+
+    /// Like `project(_:)`, but when several parts of the route lie within
+    /// `tolerance` meters of `c` (e.g. stacked switchbacks), picks the one whose
+    /// distance along the route is closest to `hint` instead of the nearest one.
+    func project(_ c: Coordinate, near hint: Double?, within tolerance: Double) -> (along: Double, offset: Double) {
         guard coordinates.count > 1 else {
             return (0, coordinates.first.map { $0.location.distance(from: c.location) } ?? .infinity)
         }
         let p = planar(c)
-        var best = (along: 0.0, offset: Double.infinity)
+        var nearest = (along: 0.0, offset: Double.infinity)
+        var preferred: (along: Double, offset: Double)?
         for i in 0..<(coordinates.count - 1) {
             let a = planar(coordinates[i])
             let b = planar(coordinates[i + 1])
@@ -53,12 +61,14 @@ struct RouteGeometry: Sendable {
             let closest = a + ab * t
             let d = p - closest
             let offset = (d * d).sum().squareRoot()
-            if offset < best.offset {
-                let segmentLength = cumulative[i + 1] - cumulative[i]
-                best = (cumulative[i] + segmentLength * t, offset)
+            let along = cumulative[i] + (cumulative[i + 1] - cumulative[i]) * t
+            if offset < nearest.offset { nearest = (along, offset) }
+            if let hint, offset <= tolerance,
+               abs(along - hint) < abs((preferred?.along ?? .infinity) - hint) {
+                preferred = (along, offset)
             }
         }
-        return best
+        return preferred ?? nearest
     }
 
     /// Coordinate at a given distance along the route.

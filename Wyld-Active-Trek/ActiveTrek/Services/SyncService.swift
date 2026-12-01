@@ -11,6 +11,8 @@ protocol TrekSyncBackend {
     func uploadFinding(_ finding: Finding, photo: Data) async throws -> SyncState
     func uploadSession(_ session: TrekSession) async throws
     func submitDetour(_ detour: Detour, trailID: String) async throws
+    /// TN/01 · the explorer's note and sightings for the next person on this trail.
+    func submitReview(_ review: TrekReview) async throws
 }
 
 /// MOCK — no WYLD backend is configured yet. This never touches the network;
@@ -31,6 +33,10 @@ struct MockTrekSyncBackend: TrekSyncBackend {
     func submitDetour(_ detour: Detour, trailID: String) async throws {
         try await Task.sleep(for: latency)
     }
+
+    func submitReview(_ review: TrekReview) async throws {
+        try await Task.sleep(for: latency)
+    }
 }
 
 // MARK: - Outbox
@@ -39,6 +45,7 @@ enum OutboxItem: Codable, Hashable {
     case finding(UUID)
     case session(UUID)
     case detour(session: UUID, detour: UUID)
+    case review(session: UUID)
 }
 
 /// Persistent outbox. Items are written to disk when created and removed only
@@ -54,6 +61,8 @@ final class SyncQueue {
     @ObservationIgnored private let store: TrekStore
     @ObservationIgnored private let backend: any TrekSyncBackend
     @ObservationIgnored private let connectivity: ConnectivityMonitor
+    @ObservationIgnored private var retryTask: Task<Void, Never>?
+    @ObservationIgnored private var retryDelay: Duration = .seconds(15)
 
     init(store: TrekStore, backend: any TrekSyncBackend, connectivity: ConnectivityMonitor) {
         self.store = store
@@ -88,12 +97,28 @@ final class SyncQueue {
                 persist()
             } catch {
                 markFailed(item)
+                scheduleRetry()
                 break
             }
         }
         if outbox.isEmpty {
+            retryDelay = .seconds(15)
             lastSyncedAt = .now
             completedSyncCount += 1
+        }
+    }
+
+    /// A failure while online (e.g. a server error) otherwise waits for the next
+    /// connectivity change or new item. Retry with backoff, capped at 10 minutes.
+    private func scheduleRetry() {
+        guard retryTask == nil else { return }
+        let delay = retryDelay
+        retryDelay = min(retryDelay * 2, .seconds(600))
+        retryTask = Task { [weak self] in
+            try? await Task.sleep(for: delay)
+            guard let self, !Task.isCancelled else { return }
+            self.retryTask = nil
+            await self.flush()
         }
     }
 
@@ -112,6 +137,9 @@ final class SyncQueue {
             guard let session = store.session(id: sessionID),
                   let detour = session.detours.first(where: { $0.id == detourID }) else { return }
             try await backend.submitDetour(detour, trailID: session.trailID)
+        case .review(let sessionID):
+            guard let review = store.review(forSession: sessionID) else { return }
+            try await backend.submitReview(review)
         }
     }
 

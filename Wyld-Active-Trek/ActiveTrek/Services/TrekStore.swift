@@ -51,6 +51,8 @@ final class TrekStore {
     private(set) var findings: [Finding] = []
     private(set) var scheduled: [ScheduledTrek] = []
     private(set) var downloadedTrailIDs: Set<String> = []
+    /// TN/01 · Tell the next explorer — one per finished trek.
+    private(set) var reviews: [TrekReview] = []
 
     @ObservationIgnored let files: JSONFileStore
     @ObservationIgnored private let photoDirectory: URL
@@ -63,6 +65,7 @@ final class TrekStore {
         sessions = files.load([TrekSession].self, from: "sessions.json") ?? []
         findings = files.load([Finding].self, from: "findings.json") ?? []
         downloadedTrailIDs = files.load(Set<String>.self, from: "downloads.json") ?? []
+        reviews = files.load([TrekReview].self, from: "reviews.json") ?? []
         if let saved = files.load([ScheduledTrek].self, from: "schedule.json") {
             scheduled = saved
         } else {
@@ -109,6 +112,16 @@ final class TrekStore {
         guard let i = findings.firstIndex(where: { $0.id == id }) else { return }
         change(&findings[i])
         files.save(findings, to: "findings.json")
+    }
+
+    // MARK: Reviews
+
+    func review(forSession id: UUID) -> TrekReview? { reviews.first { $0.sessionID == id } }
+
+    func save(_ review: TrekReview) {
+        reviews.removeAll { $0.sessionID == review.sessionID }
+        reviews.append(review)
+        files.save(reviews, to: "reviews.json")
     }
 
     // MARK: Photos
