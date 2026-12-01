@@ -12,7 +12,8 @@ pass-saved-plus-valley pass-saved-kumbhe-waterfall pass-saved-harishchandragad
 ticket-front-lohagad-fort ticket-front-kaas-plateau ticket-front-devkund-waterfall ticket-front-andharban ticket-front-visapur-fort
 ticket-back-visapur-fort stamp-1-karvi-in-bloom stamp-2-thrush stamp-3-blue-mormon stamp-4-bladderwort stamp-5-smithia
 stamp-6-pond-heron stamp-7-crimson-rose stamp-8-locked recap-opening-art recap-area-map recap-fort-glyph
-map-atlas map-directions-visapur map-active-visapur"
+map-atlas map-directions-visapur map-active-visapur
+trek-camera-sample review-find-karvi review-find-whistling-thrush review-find-blue-mormon review-find-seasonal-falls"
 n=0; t=0
 for name in $NAMES; do
   t=$((t+1))

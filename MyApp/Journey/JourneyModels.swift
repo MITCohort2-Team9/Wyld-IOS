@@ -75,6 +75,8 @@ struct CompletedTrek: Identifiable, Hashable {
     let finds: [String]
     let rarestFind: String
     let steps: String
+    /// Ended as partial (A/10): no Adventure Card art and no wrap.
+    var isPartial = false
 
     var findImages: [String] { (1...3).map { "Finds/find-\(findsTrekID)-\($0)" } }
     var summary: String {

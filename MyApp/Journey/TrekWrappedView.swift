@@ -26,16 +26,25 @@ struct StoryDashes: View {
     }
 }
 
-/// Trek Wrapped (Figma Section 16, W/1–W/6) — opened from "Open memory" on a lifted ticket.
-/// Auto-advances every 4 s; tap right to advance, left to go back; ✕ dismisses.
+/// Trek Wrapped (Figma Section 16, W/1–W/6).
+/// - Memory replay ("Open memory" on a lifted ticket): ends on "Remember this one?" /
+///   BACK TO MY JOURNEY; ✕ dismisses.
+/// - After a finished trek (`onFile` set): ends on "Mission complete." / FILE TO MY JOURNEY;
+///   ✕ on slides 1–5 jumps to the last slide, which has no ✕ — it never exits without a choice.
+/// Auto-advances every 4 s; tap right 2/3 = next, left 1/3 = previous; long-press pauses.
 struct TrekWrappedView: View {
     let ticket: CompletedTrek
     let onClose: () -> Void
     let onPlanNext: () -> Void
+    /// Set for a newly finished trek: FILE TO MY JOURNEY.
+    var onFile: (() -> Void)? = nil
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var slide = 0
     @State private var progress: CGFloat = 0
+    @State private var isHeld = false
+
+    private var isNewTrek: Bool { onFile != nil }
 
     private let count = 6
     private let duration: Double = 4
@@ -56,14 +65,16 @@ struct TrekWrappedView: View {
                         .font(.martian(12, semibold: true))
                         .tracking(1)
                     Spacer()
-                    Button(action: onClose) {
-                        Image(systemName: "xmark")
-                            .font(.system(size: 18, weight: .semibold))
-                            .frame(width: 44, height: 44)
-                            .contentShape(Rectangle())
+                    if !(isNewTrek && slide == count - 1) {
+                        Button(action: close) {
+                            Image(systemName: "xmark")
+                                .font(.system(size: 18, weight: .semibold))
+                                .frame(width: 44, height: 44)
+                                .contentShape(Rectangle())
+                        }
+                        .buttonStyle(.plain)
+                        .accessibilityLabel(isNewTrek ? "Skip to the end" : "Close")
                     }
-                    .buttonStyle(.plain)
-                    .accessibilityLabel("Close")
                 }
                 .foregroundStyle(ink)
             }
@@ -72,14 +83,21 @@ struct TrekWrappedView: View {
         }
         .animation(.easeInOut(duration: 0.35), value: slide)
         .statusBarHidden(false)
-        .task(id: slide) { await runTimer() }
+        .task(id: TimerKey(slide: slide, held: isHeld)) { await runTimer() }
     }
 
+    private struct TimerKey: Hashable { let slide: Int; let held: Bool }
+
     // MARK: Timer and taps
+
+    private func close() {
+        if isNewTrek { slide = count - 1 } else { onClose() }
+    }
 
     private func runTimer() async {
         var reset = Transaction()
         reset.disablesAnimations = true
+        guard !isHeld else { return }   // long-press pauses on the current slide
         withTransaction(reset) { progress = 0 }
         guard slide < count - 1 else { withTransaction(reset) { progress = 1 }; return }
         try? await Task.sleep(for: .milliseconds(30))
@@ -112,6 +130,9 @@ struct TrekWrappedView: View {
             }
             .contentShape(Rectangle())
             .onTapGesture(coordinateSpace: .local) { tap(at: $0.x, width: geo.size.width) }
+            .onLongPressGesture(minimumDuration: 0.3, maximumDistance: 30, perform: {}) { pressing in
+                isHeld = pressing
+            }
         }
         .ignoresSafeArea(edges: .bottom)
         .accessibilityAction(named: "Next") { if slide < count - 1 { slide += 1 } }
@@ -290,7 +311,7 @@ struct TrekWrappedView: View {
             Color(hex: 0x1B4332).ignoresSafeArea()
             if !reduceMotion { Confetti() }
             VStack(alignment: .leading, spacing: 0) {
-                bigTitle("Remember\nthis one?", color: .white, size: 52)
+                bigTitle(isNewTrek ? "Mission\ncomplete." : "Remember\nthis one?", color: .white, size: 52)
                 Image(ticket.ticketImage)
                     .resizable()
                     .frame(width: 160, height: 320)
@@ -305,8 +326,13 @@ struct TrekWrappedView: View {
                     .frame(maxWidth: .infinity)
                     .padding(.top, 24)
                 Spacer(minLength: 12)
-                JourneyCapsuleButton(title: "BACK TO MY JOURNEY", height: 52, fill: Color(hex: 0xF9C74F), tint: JourneyStyle.ink,
-                                     font: .system(size: 15, weight: .bold), action: onClose)
+                if let onFile {
+                    JourneyCapsuleButton(title: "FILE TO MY JOURNEY", height: 52, fill: Color(hex: 0xF9C74F), tint: Color(hex: 0x1B4332),
+                                         font: .system(size: 15, weight: .bold), action: onFile)
+                } else {
+                    JourneyCapsuleButton(title: "BACK TO MY JOURNEY", height: 52, fill: Color(hex: 0xF9C74F), tint: JourneyStyle.ink,
+                                         font: .system(size: 15, weight: .bold), action: onClose)
+                }
                 ShareLink(item: "My \(ticket.name) trek, wrapped on WYLD: \(ticket.summary)") {
                     Text("SHARE YOUR WRAP")
                         .font(.system(size: 15, weight: .bold))

@@ -93,6 +93,21 @@ struct MyJourneyView: View {
                 .zIndex(2)
             }
         }
+        .overlay(alignment: .top) {
+            if let toast = appState.toast {
+                Text(toast.text)
+                    .font(.system(size: 13, weight: .semibold))
+                    .foregroundStyle(JourneyStyle.ink)
+                    .frame(width: 240, height: 40)
+                    .background(JourneyStyle.text, in: Capsule())
+                    .shadow(color: .black.opacity(0.25), radius: 10, y: 4)
+                    .padding(.top, JourneyStyle.y(700))
+                    .transition(.opacity.combined(with: .scale(scale: 0.96)))
+                    .allowsHitTesting(false)
+                    .accessibilityAddTraits(.updatesFrequently)
+            }
+        }
+        .sensoryFeedback(.success, trigger: appState.toast?.id) { _, new in new != nil }
         .overlay(alignment: .bottom) {
             Text(hint)
                 .font(.system(size: 12))
@@ -215,7 +230,8 @@ struct MyJourneyView: View {
                 if showsGrid {
                     TicketGrid(tickets: appState.completed.reversed(), lifted: lifted, namespace: ticketSpace, onTap: lift)
                 } else {
-                    CompletedStack(tickets: appState.completed, lifted: lifted, namespace: ticketSpace, onTap: lift)
+                    CompletedStack(tickets: appState.completed, lifted: lifted, namespace: ticketSpace,
+                                   droppingID: appState.droppingTicketID, onTap: lift)
                 }
             }
         }

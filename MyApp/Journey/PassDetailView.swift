@@ -7,10 +7,10 @@ struct PassDetailView: View {
     let onDirections: () -> Void
 
     @Environment(AppState.self) private var appState
-    @Environment(AppEnvironment.self) private var trekEnvironment
     @Environment(\.dismiss) private var dismiss
     @State private var editing = false
-    @State private var trekking = false
+    /// The trek flow (TREKFLOW_HANDOFF §A) is presented while this is set.
+    @State private var trekRun: TrekRun?
 
     private var pass: TrekPlan? { appState.scheduled.first { $0.id == passID } }
 
@@ -71,7 +71,8 @@ struct PassDetailView: View {
             }
             .frame(maxWidth: .infinity)
 
-            JourneyCapsuleButton(title: "Start trek", height: 54, font: .system(size: 16, weight: .semibold)) { trekking = true }
+            JourneyCapsuleButton(title: isResumable(pass) ? "Resume trek" : "Start trek", height: 54,
+                                 font: .system(size: 16, weight: .semibold)) { trekRun = appState.run(for: pass) }
                 .padding(.horizontal, 20)
                 .padding(.top, 12)
                 .padding(.bottom, 8)
@@ -90,17 +91,35 @@ struct PassDetailView: View {
                 editing = false
             }
         }
-        .fullScreenCover(isPresented: $trekking) {
-            // Treks with a mapped trail use the Active Trek module (live map, quests, After Trek review
-            // and ticket reveal); the others fall back to the sample start / active screens.
-            if let trail = trekEnvironment.trails.trail(id: pass.trek.id) {
-                NavigationStack {
-                    TrailMapScreen(vm: trekEnvironment.controller(for: trail), scheduledTrekID: nil) {
-                        trekking = false
-                    }
-                }
-            } else {
-                TrekFlowView(pass: pass)
+        .fullScreenCover(item: $trekRun) { run in
+            TrekFlowView(run: run) { exit in leave(run, exit) }
+        }
+    }
+
+    private func isResumable(_ pass: TrekPlan) -> Bool {
+        appState.activeRun?.pass.id == pass.id && appState.activeRun?.hasStarted == true
+    }
+
+    /// Every exit lands on a tab root: the cover is dismissed first, then the app moves on.
+    private func leave(_ run: TrekRun, _ exit: TrekFlowExit) {
+        trekRun = nil
+        switch exit {
+        case .leave:
+            break   // tracking keeps running; the pass shows "Resume trek"
+        case .cancel:
+            if !run.hasStarted { appState.activeRun = nil }
+        case .file:
+            Task {
+                try? await Task.sleep(for: .milliseconds(350))
+                appState.file(run, animated: true)
+            }
+        case .planNext:
+            appState.file(run, animated: false)
+            appState.tab = .discover
+        case .partial:
+            Task {
+                try? await Task.sleep(for: .milliseconds(350))
+                appState.filePartial(run)
             }
         }
     }

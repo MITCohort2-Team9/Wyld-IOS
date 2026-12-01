@@ -32,6 +32,9 @@ struct ExploreView: View {
             NavigationStack(path: $store.path) {
                 ExploreHomeView()
                     .toolbar(.hidden, for: .navigationBar)
+                    // One bottom bar only: the Explore root draws its own (Discover circle + "Search trails"
+                    // pill), so the system tab bar is hidden there; sub-screens show the normal tab bar.
+                    .toolbar(store.path.isEmpty ? .hidden : .visible, for: .tabBar)
                     .navigationDestination(for: ExploreRoute.self) { route in
                         destination(route)
                             .toolbar(.hidden, for: .navigationBar)

@@ -307,11 +307,50 @@ struct PassGrid: View {
 
 struct CompletedTicketImage: View {
     let ticket: CompletedTrek
+    var cornerRadius: CGFloat = 10
+
     var body: some View {
-        Image(ticket.ticketImage)
-            .resizable()
-            .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
-            .accessibilityLabel("\(ticket.name) ticket, \(ticket.rarity.rawValue)")
+        if ticket.isPartial {
+            // Partial treks don't earn an Adventure Card: a plain stub instead of the art.
+            RoundedRectangle(cornerRadius: cornerRadius, style: .continuous)
+                .fill(Color(hex: 0x2A2520))
+                .overlay(RoundedRectangle(cornerRadius: cornerRadius, style: .continuous)
+                    .strokeBorder(style: StrokeStyle(lineWidth: 1.5, dash: [6, 5])).foregroundStyle(JourneyStyle.text.opacity(0.35)))
+                .overlay(alignment: .top) {
+                    VStack(spacing: 6) {
+                        Text("PARTIAL TREK").font(.martian(11, semibold: true)).foregroundStyle(JourneyStyle.text.opacity(0.7))
+                        Text(ticket.name.uppercased()).font(.playfair(22)).foregroundStyle(JourneyStyle.text)
+                            .multilineTextAlignment(.center).minimumScaleFactor(0.6)
+                        Text(ticket.date).font(.martian(11)).foregroundStyle(JourneyStyle.text.opacity(0.6))
+                    }
+                    .padding(.horizontal, 12)
+                    .padding(.top, 20)
+                }
+                .accessibilityElement(children: .ignore)
+                .accessibilityLabel("\(ticket.name), partial trek")
+        } else {
+            Image(ticket.ticketImage)
+                .resizable()
+                .clipShape(RoundedRectangle(cornerRadius: cornerRadius, style: .continuous))
+                .accessibilityLabel("\(ticket.name) ticket, \(ticket.rarity.rawValue)")
+        }
+    }
+}
+
+/// ST/01: a newly filed ticket drops onto the front of the stack (y −500 → 0, rotation −6° → 0).
+private struct DropInModifier: ViewModifier {
+    let active: Bool
+    func body(content: Content) -> some View {
+        content
+            .offset(y: active ? -500 : 0)
+            .rotationEffect(.degrees(active ? -6 : 0))
+    }
+}
+
+extension AnyTransition {
+    static var ticketDropIn: AnyTransition {
+        .asymmetric(insertion: .modifier(active: DropInModifier(active: true), identity: DropInModifier(active: false)),
+                    removal: .opacity)
     }
 }
 
@@ -320,13 +359,17 @@ struct CompletedStack: View {
     let tickets: [CompletedTrek]   // oldest first
     let lifted: CompletedTrek?
     let namespace: Namespace.ID
+    /// Ticket that plays the drop-in when it is added (FILE TO MY JOURNEY).
+    var droppingID: String? = nil
     let onTap: (CompletedTrek) -> Void
 
     var body: some View {
-        let n = tickets.count
+        // The five newest fill the five slots; when one is added the others shift back one slot.
+        let shown = Array(tickets.suffix(5))
+        let n = shown.count
         ScrollView {
             ZStack(alignment: .top) {
-                ForEach(Array(tickets.enumerated()), id: \.element.id) { i, ticket in
+                ForEach(Array(shown.enumerated()), id: \.element.id) { i, ticket in
                     let depth = CGFloat(n - 1 - i)
                     let w = 300 - 9 * depth, h = 600 - 18 * depth
                     let y = 74 * CGFloat(i)
@@ -347,6 +390,7 @@ struct CompletedStack: View {
                     }
                     .padding(.top, y)
                     .zIndex(Double(i))
+                    .transition(ticket.id == droppingID ? .ticketDropIn : .opacity)
                 }
             }
             .frame(maxWidth: .infinity)
@@ -372,9 +416,7 @@ struct TicketGrid: View {
                         if lifted?.id == ticket.id {
                             Color.clear.frame(width: 111, height: 247)
                         } else {
-                            Image(ticket.ticketImage)
-                                .resizable()
-                                .clipShape(RoundedRectangle(cornerRadius: 4, style: .continuous))
+                            CompletedTicketImage(ticket: ticket, cornerRadius: 4)
                                 .frame(width: 111, height: 247)
                                 .matchedGeometryEffect(id: ticket.id, in: namespace)
                                 .rarityGlow(ticket.rarity, strength: 0.5)
@@ -460,7 +502,9 @@ struct LiftedTicketOverlay: View {
 
     private var actions: some View {
         HStack(spacing: 8) {
-            JourneyCapsuleButton(title: "Open memory", width: turned ? 214 : 168, action: onOpenMemory)
+            if !ticket.isPartial {
+                JourneyCapsuleButton(title: "Open memory", width: turned ? 214 : 168, action: onOpenMemory)
+            }
             if ticket.backImage != nil {
                 JourneyCapsuleButton(title: turned ? "Turn back" : "Turn over", width: turned ? 131 : 168,
                                      fill: .white.opacity(0.14)) { setTurned(!turned) }
