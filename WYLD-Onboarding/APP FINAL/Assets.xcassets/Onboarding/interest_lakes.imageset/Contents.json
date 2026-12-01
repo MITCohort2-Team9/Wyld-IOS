@@ -1,0 +1,12 @@
+{
+  "images" : [
+    {
+      "filename" : "interest_lakes.png",
+      "idiom" : "universal"
+    }
+  ],
+  "info" : {
+    "author" : "xcode",
+    "version" : 1
+  }
+}
