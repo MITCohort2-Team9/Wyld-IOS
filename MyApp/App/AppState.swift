@@ -1,0 +1,57 @@
+import SwiftUI
+import Observation
+
+/// Top-level tabs. `search` uses the system search role (the separate circle in the iOS tab bar).
+enum AppTab: Hashable {
+    case discover, myJourney, community, search
+}
+
+/// A trek the person has scheduled. Shown on the boarding pass and in My Journey › Scheduled.
+struct ScheduledTrek: Identifiable, Hashable {
+    var id = UUID()
+    let trek: Trek
+    let route: String
+    let date: Date
+    let startTime: String
+    let meetPoint: String
+    let crewLabel: String
+    let serial: Int
+    /// Figma artwork for the sample passes; passes scheduled in the app draw `BoardingPassView` instead.
+    var stackImage: String? = nil
+    var detailImage: String? = nil
+    var crewDetail: String? = nil
+}
+
+/// Shared app state: selected tab, My Journey segment, saved / scheduled / completed treks.
+@Observable
+final class AppState {
+    var tab: AppTab = .discover
+    var journeySegment: JourneySegment = .scheduled
+
+    /// Oldest first; the last one is the newest and sits at the front of the stack.
+    var saved: [SavedTrek] = SavedTrek.samples
+    var scheduled: [ScheduledTrek] = ScheduledTrek.samples
+    var completed: [CompletedTrek] = CompletedTrek.samples
+
+    func isSaved(_ trek: Trek) -> Bool { saved.contains { $0.trek.id == trek.id } }
+
+    func toggleSaved(_ trek: Trek) {
+        if isSaved(trek) {
+            saved.removeAll { $0.trek.id == trek.id }
+        } else {
+            saved.append(SavedTrek(trek: trek, savedOn: .now))
+        }
+    }
+
+    /// Scheduling a saved trek moves it from Saved to Scheduled.
+    func schedule(_ pass: ScheduledTrek) {
+        saved.removeAll { $0.trek.id == pass.trek.id }
+        scheduled.append(pass)
+    }
+
+    func replaceScheduled(_ pass: ScheduledTrek) {
+        if let i = scheduled.firstIndex(where: { $0.id == pass.id }) { scheduled[i] = pass }
+    }
+
+    func nextSerial() -> Int { 33 + scheduled.count }
+}

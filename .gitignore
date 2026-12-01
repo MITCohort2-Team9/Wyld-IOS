@@ -1,0 +1,25 @@
+# macOS
+.DS_Store
+Macintosh HD
+
+# Xcode user-specific data
+xcuserdata/
+*.xcuserstate
+*.xcscmblueprint
+*.xccheckout
+
+# Build output
+build/
+DerivedData/
+*.ipa
+*.dSYM.zip
+*.dSYM
+
+# Swift Package Manager
+.build/
+.swiftpm/
+
+# Editors / temporary files
+*.swp
+*~
+*.tmp
