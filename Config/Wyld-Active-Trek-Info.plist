@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>NSLocationWhenInUseUsageDescription</key>
+	<string>WYLD uses your location during an active trek to draw your path, unlock checkpoints when you reach them and estimate your return time.</string>
+	<key>NSCameraUsageDescription</key>
+	<string>WYLD uses the camera to capture findings and quest evidence on the trail.</string>
+	<key>UIBackgroundModes</key>
+	<array>
+		<string>location</string>
+	</array>
+</dict>
+</plist>

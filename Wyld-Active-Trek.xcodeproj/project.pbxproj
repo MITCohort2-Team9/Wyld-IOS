@@ -1,0 +1,578 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 110;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		7A11C0DE30C0000100000003 /* MapLibre in Frameworks */ = {isa = PBXBuildFile; productRef = 7A11C0DE30C0000100000002 /* MapLibre */; };
+/* End PBXBuildFile section */
+
+/* Begin PBXContainerItemProxy section */
+		70263EA930BD74CC0057C2DD /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 70263E9330BD74BF0057C2DD /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 70263E9A30BD74BF0057C2DD;
+			remoteInfo = "Wyld-Active-Trek";
+		};
+		70263EB330BD74CC0057C2DD /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 70263E9330BD74BF0057C2DD /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 70263E9A30BD74BF0057C2DD;
+			remoteInfo = "Wyld-Active-Trek";
+		};
+/* End PBXContainerItemProxy section */
+
+/* Begin PBXFileReference section */
+		70263E9B30BD74BF0057C2DD /* Wyld-Active-Trek.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = "Wyld-Active-Trek.app"; sourceTree = BUILT_PRODUCTS_DIR; };
+		70263EA830BD74CC0057C2DD /* Wyld-Active-TrekTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = "Wyld-Active-TrekTests.xctest"; sourceTree = BUILT_PRODUCTS_DIR; };
+		70263EB230BD74CC0057C2DD /* Wyld-Active-TrekUITests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = "Wyld-Active-TrekUITests.xctest"; sourceTree = BUILT_PRODUCTS_DIR; };
+/* End PBXFileReference section */
+
+/* Begin PBXFileSystemSynchronizedRootGroup section */
+		70263E9D30BD74BF0057C2DD /* Wyld-Active-Trek */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			path = "Wyld-Active-Trek";
+			sourceTree = "<group>";
+		};
+		70263EAB30BD74CC0057C2DD /* Wyld-Active-TrekTests */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			path = "Wyld-Active-TrekTests";
+			sourceTree = "<group>";
+		};
+		70263EB530BD74CC0057C2DD /* Wyld-Active-TrekUITests */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			path = "Wyld-Active-TrekUITests";
+			sourceTree = "<group>";
+		};
+/* End PBXFileSystemSynchronizedRootGroup section */
+
+/* Begin PBXFrameworksBuildPhase section */
+		70263E9830BD74BF0057C2DD /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			files = (
+				7A11C0DE30C0000100000003 /* MapLibre in Frameworks */,
+			);
+		};
+		70263EA530BD74CC0057C2DD /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			files = (
+			);
+		};
+		70263EAF30BD74CC0057C2DD /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			files = (
+			);
+		};
+/* End PBXFrameworksBuildPhase section */
+
+/* Begin PBXGroup section */
+		70263E9230BD74BF0057C2DD = {
+			isa = PBXGroup;
+			children = (
+				70263E9D30BD74BF0057C2DD /* Wyld-Active-Trek */,
+				70263EAB30BD74CC0057C2DD /* Wyld-Active-TrekTests */,
+				70263EB530BD74CC0057C2DD /* Wyld-Active-TrekUITests */,
+				70263E9C30BD74BF0057C2DD /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+		70263E9C30BD74BF0057C2DD /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				70263E9B30BD74BF0057C2DD /* Wyld-Active-Trek.app */,
+				70263EA830BD74CC0057C2DD /* Wyld-Active-TrekTests.xctest */,
+				70263EB230BD74CC0057C2DD /* Wyld-Active-TrekUITests.xctest */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		70263E9A30BD74BF0057C2DD /* Wyld-Active-Trek */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 70263EBA30BD74CC0057C2DD /* Build configuration list for PBXNativeTarget "Wyld-Active-Trek" */;
+			buildPhases = (
+				70263E9730BD74BF0057C2DD /* Sources */,
+				70263E9830BD74BF0057C2DD /* Frameworks */,
+				70263E9930BD74BF0057C2DD /* Resources */,
+			);
+			buildRules = (
+			);
+			fileSystemSynchronizedGroups = (
+				70263E9D30BD74BF0057C2DD /* Wyld-Active-Trek */,
+			);
+			name = "Wyld-Active-Trek";
+			packageProductDependencies = (
+				7A11C0DE30C0000100000002 /* MapLibre */,
+			);
+			productName = "Wyld-Active-Trek";
+			productReference = 70263E9B30BD74BF0057C2DD /* Wyld-Active-Trek.app */;
+			productType = "com.apple.product-type.application";
+		};
+		70263EA730BD74CC0057C2DD /* Wyld-Active-TrekTests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 70263EBD30BD74CC0057C2DD /* Build configuration list for PBXNativeTarget "Wyld-Active-TrekTests" */;
+			buildPhases = (
+				70263EA430BD74CC0057C2DD /* Sources */,
+				70263EA530BD74CC0057C2DD /* Frameworks */,
+				70263EA630BD74CC0057C2DD /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				70263EAA30BD74CC0057C2DD /* PBXTargetDependency */,
+			);
+			fileSystemSynchronizedGroups = (
+				70263EAB30BD74CC0057C2DD /* Wyld-Active-TrekTests */,
+			);
+			name = "Wyld-Active-TrekTests";
+			productName = "Wyld-Active-TrekTests";
+			productReference = 70263EA830BD74CC0057C2DD /* Wyld-Active-TrekTests.xctest */;
+			productType = "com.apple.product-type.bundle.unit-test";
+		};
+		70263EB130BD74CC0057C2DD /* Wyld-Active-TrekUITests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 70263EC030BD74CC0057C2DD /* Build configuration list for PBXNativeTarget "Wyld-Active-TrekUITests" */;
+			buildPhases = (
+				70263EAE30BD74CC0057C2DD /* Sources */,
+				70263EAF30BD74CC0057C2DD /* Frameworks */,
+				70263EB030BD74CC0057C2DD /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				70263EB430BD74CC0057C2DD /* PBXTargetDependency */,
+			);
+			fileSystemSynchronizedGroups = (
+				70263EB530BD74CC0057C2DD /* Wyld-Active-TrekUITests */,
+			);
+			name = "Wyld-Active-TrekUITests";
+			productName = "Wyld-Active-TrekUITests";
+			productReference = 70263EB230BD74CC0057C2DD /* Wyld-Active-TrekUITests.xctest */;
+			productType = "com.apple.product-type.bundle.ui-testing";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		70263E9330BD74BF0057C2DD /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = 1;
+				LastSwiftUpdateCheck = 2710;
+				LastUpgradeCheck = 2710;
+				TargetAttributes = {
+					70263E9A30BD74BF0057C2DD = {
+						CreatedOnToolsVersion = 27.1;
+					};
+					70263EA730BD74CC0057C2DD = {
+						CreatedOnToolsVersion = 27.1;
+						TestTargetID = 70263E9A30BD74BF0057C2DD;
+					};
+					70263EB130BD74CC0057C2DD = {
+						CreatedOnToolsVersion = 27.1;
+						TestTargetID = 70263E9A30BD74BF0057C2DD;
+					};
+				};
+			};
+			buildConfigurationList = 70263E9630BD74BF0057C2DD /* Build configuration list for PBXProject "Wyld-Active-Trek" */;
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				en,
+				Base,
+			);
+			mainGroup = 70263E9230BD74BF0057C2DD;
+			minimizedProjectReferenceProxies = 1;
+			packageReferences = (
+				7A11C0DE30C0000100000001 /* XCRemoteSwiftPackageReference "maplibre-gl-native-distribution" */,
+			);
+			preferredProjectObjectVersion = 77;
+			productRefGroup = 70263E9C30BD74BF0057C2DD /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				70263E9A30BD74BF0057C2DD /* Wyld-Active-Trek */,
+				70263EA730BD74CC0057C2DD /* Wyld-Active-TrekTests */,
+				70263EB130BD74CC0057C2DD /* Wyld-Active-TrekUITests */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		70263E9930BD74BF0057C2DD /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			files = (
+			);
+		};
+		70263EA630BD74CC0057C2DD /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			files = (
+			);
+		};
+		70263EB030BD74CC0057C2DD /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			files = (
+			);
+		};
+/* End PBXResourcesBuildPhase section */
+
+/* Begin PBXSourcesBuildPhase section */
+		70263E9730BD74BF0057C2DD /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			files = (
+			);
+		};
+		70263EA430BD74CC0057C2DD /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			files = (
+			);
+		};
+		70263EAE30BD74CC0057C2DD /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			files = (
+			);
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin PBXTargetDependency section */
+		70263EAA30BD74CC0057C2DD /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 70263E9A30BD74BF0057C2DD /* Wyld-Active-Trek */;
+			targetProxy = 70263EA930BD74CC0057C2DD /* PBXContainerItemProxy */;
+		};
+		70263EB430BD74CC0057C2DD /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 70263E9A30BD74BF0057C2DD /* Wyld-Active-Trek */;
+			targetProxy = 70263EB330BD74CC0057C2DD /* PBXContainerItemProxy */;
+		};
+/* End PBXTargetDependency section */
+
+/* Begin XCBuildConfiguration section */
+		70263EB830BD74CC0057C2DD /* Debug configuration for PBXProject "Wyld-Active-Trek" */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				ASSETCATALOG_COMPILER_GENERATE_SWIFT_ASSET_SYMBOL_EXTENSIONS = YES;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++20";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_TESTABILITY = YES;
+				ENABLE_USER_SCRIPT_SANDBOXING = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu17;
+				GCC_DYNAMIC_NO_PIC = NO;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_OPTIMIZATION_LEVEL = 0;
+				GCC_PREPROCESSOR_DEFINITIONS = (
+					"DEBUG=1",
+					"$(inherited)",
+				);
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 27.0;
+				LOCALIZATION_PREFERS_STRING_CATALOGS = YES;
+				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
+				MTL_FAST_MATH = YES;
+				ONLY_ACTIVE_ARCH = YES;
+				SDKROOT = iphoneos;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "DEBUG $(inherited)";
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+			};
+			name = Debug;
+		};
+		70263EB930BD74CC0057C2DD /* Release configuration for PBXProject "Wyld-Active-Trek" */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				ASSETCATALOG_COMPILER_GENERATE_SWIFT_ASSET_SYMBOL_EXTENSIONS = YES;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++20";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				ENABLE_NS_ASSERTIONS = NO;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_USER_SCRIPT_SANDBOXING = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu17;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 27.0;
+				LOCALIZATION_PREFERS_STRING_CATALOGS = YES;
+				MTL_ENABLE_DEBUG_INFO = NO;
+				MTL_FAST_MATH = YES;
+				SDKROOT = iphoneos;
+				SWIFT_COMPILATION_MODE = wholemodule;
+				VALIDATE_PRODUCT = YES;
+			};
+			name = Release;
+		};
+		70263EBB30BD74CC0057C2DD /* Debug configuration for PBXNativeTarget "Wyld-Active-Trek" */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				ENABLE_PREVIEWS = YES;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = "Config/Wyld-Active-Trek-Info.plist";
+				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
+				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
+				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
+				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad = "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
+				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone = "UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = "Parth.Wyld-Active-Trek";
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				STRING_CATALOG_GENERATE_SYMBOLS = YES;
+				SWIFT_APPROACHABLE_CONCURRENCY = YES;
+				SWIFT_DEFAULT_ACTOR_ISOLATION = MainActor;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Debug;
+		};
+		70263EBC30BD74CC0057C2DD /* Release configuration for PBXNativeTarget "Wyld-Active-Trek" */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				ENABLE_PREVIEWS = YES;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = "Config/Wyld-Active-Trek-Info.plist";
+				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
+				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
+				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
+				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad = "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
+				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone = "UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = "Parth.Wyld-Active-Trek";
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				STRING_CATALOG_GENERATE_SYMBOLS = YES;
+				SWIFT_APPROACHABLE_CONCURRENCY = YES;
+				SWIFT_DEFAULT_ACTOR_ISOLATION = MainActor;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Release;
+		};
+		70263EBE30BD74CC0057C2DD /* Debug configuration for PBXNativeTarget "Wyld-Active-TrekTests" */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				GENERATE_INFOPLIST_FILE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 27.0;
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = "Parth.Wyld-Active-TrekTests";
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				STRING_CATALOG_GENERATE_SYMBOLS = NO;
+				SWIFT_APPROACHABLE_CONCURRENCY = YES;
+				SWIFT_EMIT_LOC_STRINGS = NO;
+				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/Wyld-Active-Trek.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/Wyld-Active-Trek";
+			};
+			name = Debug;
+		};
+		70263EBF30BD74CC0057C2DD /* Release configuration for PBXNativeTarget "Wyld-Active-TrekTests" */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				GENERATE_INFOPLIST_FILE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 27.0;
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = "Parth.Wyld-Active-TrekTests";
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				STRING_CATALOG_GENERATE_SYMBOLS = NO;
+				SWIFT_APPROACHABLE_CONCURRENCY = YES;
+				SWIFT_EMIT_LOC_STRINGS = NO;
+				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/Wyld-Active-Trek.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/Wyld-Active-Trek";
+			};
+			name = Release;
+		};
+		70263EC130BD74CC0057C2DD /* Debug configuration for PBXNativeTarget "Wyld-Active-TrekUITests" */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				GENERATE_INFOPLIST_FILE = YES;
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = "Parth.Wyld-Active-TrekUITests";
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				STRING_CATALOG_GENERATE_SYMBOLS = NO;
+				SWIFT_APPROACHABLE_CONCURRENCY = YES;
+				SWIFT_EMIT_LOC_STRINGS = NO;
+				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_TARGET_NAME = "Wyld-Active-Trek";
+			};
+			name = Debug;
+		};
+		70263EC230BD74CC0057C2DD /* Release configuration for PBXNativeTarget "Wyld-Active-TrekUITests" */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				GENERATE_INFOPLIST_FILE = YES;
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = "Parth.Wyld-Active-TrekUITests";
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				STRING_CATALOG_GENERATE_SYMBOLS = NO;
+				SWIFT_APPROACHABLE_CONCURRENCY = YES;
+				SWIFT_EMIT_LOC_STRINGS = NO;
+				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_TARGET_NAME = "Wyld-Active-Trek";
+			};
+			name = Release;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		70263E9630BD74BF0057C2DD /* Build configuration list for PBXProject "Wyld-Active-Trek" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				70263EB830BD74CC0057C2DD /* Debug configuration for PBXProject "Wyld-Active-Trek" */,
+				70263EB930BD74CC0057C2DD /* Release configuration for PBXProject "Wyld-Active-Trek" */,
+			);
+			defaultConfigurationName = Release;
+		};
+		70263EBA30BD74CC0057C2DD /* Build configuration list for PBXNativeTarget "Wyld-Active-Trek" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				70263EBB30BD74CC0057C2DD /* Debug configuration for PBXNativeTarget "Wyld-Active-Trek" */,
+				70263EBC30BD74CC0057C2DD /* Release configuration for PBXNativeTarget "Wyld-Active-Trek" */,
+			);
+			defaultConfigurationName = Release;
+		};
+		70263EBD30BD74CC0057C2DD /* Build configuration list for PBXNativeTarget "Wyld-Active-TrekTests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				70263EBE30BD74CC0057C2DD /* Debug configuration for PBXNativeTarget "Wyld-Active-TrekTests" */,
+				70263EBF30BD74CC0057C2DD /* Release configuration for PBXNativeTarget "Wyld-Active-TrekTests" */,
+			);
+			defaultConfigurationName = Release;
+		};
+		70263EC030BD74CC0057C2DD /* Build configuration list for PBXNativeTarget "Wyld-Active-TrekUITests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				70263EC130BD74CC0057C2DD /* Debug configuration for PBXNativeTarget "Wyld-Active-TrekUITests" */,
+				70263EC230BD74CC0057C2DD /* Release configuration for PBXNativeTarget "Wyld-Active-TrekUITests" */,
+			);
+			defaultConfigurationName = Release;
+		};
+/* End XCConfigurationList section */
+
+/* Begin XCRemoteSwiftPackageReference section */
+		7A11C0DE30C0000100000001 /* XCRemoteSwiftPackageReference "maplibre-gl-native-distribution" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/maplibre/maplibre-gl-native-distribution";
+			requirement = {
+				kind = exactVersion;
+				version = 6.31.0;
+			};
+		};
+/* End XCRemoteSwiftPackageReference section */
+
+/* Begin XCSwiftPackageProductDependency section */
+		7A11C0DE30C0000100000002 /* MapLibre */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 7A11C0DE30C0000100000001 /* XCRemoteSwiftPackageReference "maplibre-gl-native-distribution" */;
+			productName = MapLibre;
+		};
+/* End XCSwiftPackageProductDependency section */
+	};
+	rootObject = 70263E9330BD74BF0057C2DD /* Project object */;
+	validationLevel = 1;
+}

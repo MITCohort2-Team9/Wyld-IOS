@@ -23,3 +23,8 @@ DerivedData/
 *.swp
 *~
 *.tmp
+
+# From Wyld-Active-Trek
+*.xcuserdatad/
+*.moved-aside
+*.hmap
