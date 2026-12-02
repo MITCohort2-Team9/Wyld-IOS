@@ -1,40 +1,23 @@
 import SwiftUI
 import Observation
 
-/// Top-level tabs. `search` uses the system search role (the separate circle in the iOS tab bar).
-enum AppTab: Hashable {
-    case discover, myJourney, community, search
-}
-
-/// A trek the person has scheduled. Shown on the boarding pass and in My Journey › Scheduled.
-struct TrekPlan: Identifiable, Hashable {
-    var id = UUID()
-    let trek: Trek
-    let route: String
-    let date: Date
-    let startTime: String
-    let meetPoint: String
-    let crewLabel: String
-    let serial: Int
-    /// Figma artwork for the sample passes; passes scheduled in the app draw `BoardingPassView` instead.
-    var stackImage: String? = nil
-    var detailImage: String? = nil
-    var crewDetail: String? = nil
-}
-
-/// Shared app state: selected tab, My Journey segment, saved / scheduled / completed treks.
+// Shared app state: selected tab, My Journey segment, saved / scheduled / completed treks.
 @Observable
 final class AppState {
+    // Selected tab and My Journey segment.
     var tab: AppTab = .discover
     var journeySegment: JourneySegment = .scheduled
 
-    /// Oldest first; the last one is the newest and sits at the front of the stack.
+    // Saved, scheduled and completed treks (sample data to start with).
+    // Oldest first: the last item is the newest and sits at the front of the stack.
     var saved: [SavedTrek] = SavedTrek.samples
     var scheduled: [TrekPlan] = TrekPlan.samples
     var completed: [CompletedTrek] = CompletedTrek.samples
 
+    // True when the trek is in Saved.
     func isSaved(_ trek: Trek) -> Bool { saved.contains { $0.trek.id == trek.id } }
 
+    // Heart button: adds the trek to Saved, or removes it.
     func toggleSaved(_ trek: Trek) {
         if isSaved(trek) {
             saved.removeAll { $0.trek.id == trek.id }
@@ -43,29 +26,30 @@ final class AppState {
         }
     }
 
-    /// Scheduling a saved trek moves it from Saved to Scheduled.
+    // Scheduling a saved trek moves it from Saved to Scheduled.
     func schedule(_ pass: TrekPlan) {
         saved.removeAll { $0.trek.id == pass.trek.id }
         scheduled.append(pass)
     }
 
+    // Edit plan: swaps in the changed pass.
     func replaceScheduled(_ pass: TrekPlan) {
         if let i = scheduled.firstIndex(where: { $0.id == pass.id }) { scheduled[i] = pass }
     }
 
+    // Serial number printed on the next boarding pass.
     func nextSerial() -> Int { 33 + scheduled.count }
 
-    // MARK: Trek flow (TREKFLOW_HANDOFF)
-
-    /// The trek in progress. Kept when the person leaves the active screen so it can be resumed.
+    // The trek in progress. Kept when the person leaves the active screen so it can be resumed.
     var activeRun: TrekRun?
-    /// Findings submitted from the trek camera (C/01–C/04).
+    // Findings submitted from the trek camera (C/01–C/04).
     var findings: [TrekFinding] = []
-    /// Toast over My Journey ("Added to Completed · 6 tickets").
+    // Toast over My Journey ("Added to Completed · 6 tickets").
     var toast: JourneyToast?
-    /// Ticket that should play the drop-in animation when it is added to the Completed stack.
+    // Ticket that should play the drop-in animation when it is added to the Completed stack.
     var droppingTicketID: String?
 
+    // The running trek for this pass, or a new one if none is running.
     func run(for pass: TrekPlan) -> TrekRun {
         if let activeRun, activeRun.pass.id == pass.id { return activeRun }
         let run = TrekRun(pass: pass)
@@ -73,12 +57,13 @@ final class AppState {
         return run
     }
 
+    // Findings logged during this trek.
     func findings(of run: TrekRun) -> [TrekFinding] {
         findings.filter { run.findingIDs.contains($0.id) }
     }
 
-    /// FILE TO MY JOURNEY (ST/01–02): called once the trek flow has been dismissed.
-    /// Selects My Journey › Completed, drops the new ticket onto the stack and shows the toast.
+    // FILE TO MY JOURNEY (ST/01–02): called once the trek flow has been dismissed.
+    // Selects My Journey › Completed, drops the new ticket onto the stack and shows the toast.
     func file(_ run: TrekRun, animated: Bool) {
         let ticket = run.earnedTicket ?? run.makeTicket(findings: findings(of: run))
         scheduled.removeAll { $0.id == run.pass.id }
@@ -99,7 +84,7 @@ final class AppState {
         }
     }
 
-    /// "End as partial" (A/10): the pass moves to Completed as a partial trek — no card, no wrap.
+    // "End as partial" (A/10): the pass moves to Completed as a partial trek — no card, no wrap.
     func filePartial(_ run: TrekRun) {
         var ticket = run.makeTicket(findings: findings(of: run))
         ticket.isPartial = true
@@ -114,6 +99,7 @@ final class AppState {
         }
     }
 
+    // Shows a short message over My Journey for 2.5 seconds.
     func showToast(_ text: String) {
         let toast = JourneyToast(text: text)
         withAnimation(.easeOut(duration: 0.25)) { self.toast = toast }

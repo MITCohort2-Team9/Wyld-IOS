@@ -28,3 +28,8 @@ DerivedData/
 *.xcuserdatad/
 *.moved-aside
 *.hmap
+
+# Local backup folders (kept on this Mac only)
+Backup before Discover motion 2026-12-01/
+Backup before MVVM 2026-12-02/
+Backup*/
