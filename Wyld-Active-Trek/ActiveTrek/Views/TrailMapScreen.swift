@@ -523,7 +523,9 @@ struct TrailMapScreen: View {
     }
 
     private var bannerCoversControls: Bool {
-        switch vm.banner {
+        // The crew chip pushes every banner down into the controls column.
+        if !crew.isEmpty && mode == .trail { return true }
+        return switch vm.banner {
         case .offRoute, .restricted, .findingSubmitted: true
         default: false
         }

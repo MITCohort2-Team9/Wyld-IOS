@@ -234,7 +234,11 @@ struct TicketContent {
     var passDate: Date { scheduled?.date ?? session.startedAt }
     var numberText: String { String(format: "№ %03d", ticketNumber) }
     var questsText: String { "\(score.questsDone) / \(score.questsTotal)" }
-    var climbText: String { "+\(Int(session.climbMeters.rounded())) m" }
+    /// True when at least two fixes had a usable vertical accuracy (otherwise the climb is unknown, not zero).
+    var hasRecordedAltitude: Bool {
+        session.path.filter { $0.verticalAccuracy >= 0 && $0.verticalAccuracy < 15 }.count >= 2
+    }
+    var climbText: String { hasRecordedAltitude ? "+\(Int(session.climbMeters.rounded())) m" : "—" }
     var distanceText: String { WyldFormat.distance(session.distanceMeters) }
     var durationText: String { WyldFormat.duration(session.accumulatedActiveSeconds) }
     var crewText: String { scheduled?.crewName ?? "Solo" }

@@ -50,12 +50,13 @@ final class TrekRecord: Hashable, Identifiable {
     var activeSeconds: TimeInterval { session.elapsed(at: session.endedAt ?? .now) }
 
     /// Elevation is only trusted from fixes with a usable vertical accuracy.
-    private var verticalFixes: [TrackPoint] {
-        session.path.filter { $0.verticalAccuracy >= 0 && $0.verticalAccuracy < 15 }
+    /// `nil` when the phone never had a usable altitude (same rule as the Adventure Card).
+    var climbMeters: Double? { content.hasRecordedAltitude ? session.climbMeters : nil }
+    var highestAltitude: Double? {
+        content.hasRecordedAltitude
+            ? session.path.filter { $0.verticalAccuracy >= 0 && $0.verticalAccuracy < 15 }.map(\.altitude).max()
+            : nil
     }
-    /// `nil` when the phone never had a usable altitude.
-    var climbMeters: Double? { verticalFixes.count >= 2 ? session.climbMeters : nil }
-    var highestAltitude: Double? { verticalFixes.map(\.altitude).max() }
 
     var checkpointsReached: Int { session.reachedCheckpoints.count }
     var checkpointsTotal: Int { trail.checkpoints.count }
