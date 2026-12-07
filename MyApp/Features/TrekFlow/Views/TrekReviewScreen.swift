@@ -33,7 +33,7 @@ struct TrekReviewScreen: View {
                         JourneyCircleButton(systemImage: "chevron.left", size: 40, fill: .white.opacity(0.16),
                                             label: "Back") { askSkip = true }
                         Text("How was \(run.pass.trek.name.components(separatedBy: " ").first ?? run.pass.trek.name)?")
-                            .font(.playfair(28))
+                            .font(WyldType.display(30, relativeTo: .title))
                             .foregroundStyle(JourneyStyle.text)
                             .lineLimit(1)
                             .minimumScaleFactor(0.7)

@@ -134,6 +134,29 @@ struct TrekEngineTests {
         #expect(vm.banner == nil)
     }
 
+    @Test func gpsOnlyTrailTracksDistanceWithoutOffRoute() {
+        // A trail with just a trailhead (no mapped route), as the WYLD app builds for unmapped treks.
+        var trail = SampleTrailRepository.visapur
+        trail = Trail(id: "gps-only-test", name: "Test", destination: "Test", difficulty: .easy, distanceKm: 1,
+                      durationText: "~1 h", summary: "", elevationGainMeters: 0, startingPoint: "", access: "",
+                      heroImageName: nil, route: [trail.trailhead], checkpoints: [], specialPlaces: [],
+                      restrictedAreas: [], questTemplates: [], isSampleData: true)
+        #expect(!trail.isMapped)
+        let vm = env.controller(for: trail)
+        vm.restore(TrekSession(id: UUID(), trailID: trail.id, startedAt: .now.addingTimeInterval(-600),
+                               status: .active, lastResumedAt: .now.addingTimeInterval(-600),
+                               routeLengthMeters: vm.geometry.length, quests: []))
+        // Walk ~600 m away from the trailhead.
+        for i in 0..<7 {
+            vm.handle(fix(Coordinate(trail.trailhead.latitude - Double(i) * 0.0008, trail.trailhead.longitude),
+                          secondsAgo: Double(60 - i * 5)))
+        }
+        #expect(!vm.isOffRoute)
+        #expect(vm.banner == nil)
+        #expect((vm.session?.distanceMeters ?? 0) > 500)
+        #expect(vm.progressFraction == 0)
+    }
+
     @Test func pauseStopsTheClockAndEndSavesPartial() {
         let vm = makeController()
         vm.pause()

@@ -23,7 +23,7 @@ struct ScheduleSheet: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 22) {
                 Text("Schedule \(trek.name)")
-                    .font(.system(size: 24, weight: .bold))
+                    .font(WyldType.display(28, relativeTo: .title))
                     .foregroundStyle(Color.wyld.textPrimary)
                     .padding(.top, 8)
 

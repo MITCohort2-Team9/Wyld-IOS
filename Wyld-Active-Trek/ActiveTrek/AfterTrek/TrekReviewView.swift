@@ -134,7 +134,7 @@ struct TrekReviewView: View {
                     AfterTrekCircleButton(systemImage: "chevron.left", label: "Back", action: onBack)
                 }
                 Text("How was \(trail.shortDestination)?")
-                    .font(.wyld(.playfairDisplay, size: 28, weight: 700, relativeTo: .title1))
+                    .font(WyldFont.headline(30, relativeTo: .title))
                     .foregroundStyle(AfterTrekPalette.text)
                     .accessibilityAddTraits(.isHeader)
                 Spacer(minLength: 0)

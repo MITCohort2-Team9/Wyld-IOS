@@ -24,7 +24,7 @@ struct WelcomeView: View {
 
             VStack(spacing: 10) {
                 Text("Welcome to\nWYLD")
-                    .font(.title.bold())
+                    .font(WyldType.display(34, relativeTo: .title))
                     .multilineTextAlignment(.center)
                 Text("Find trails, waterfalls and wild places around Pune.")
                     .font(.subheadline)

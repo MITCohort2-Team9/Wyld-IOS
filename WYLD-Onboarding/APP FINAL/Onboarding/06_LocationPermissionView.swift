@@ -23,7 +23,7 @@ struct LocationPermissionView: View {
             .padding(.bottom, 28)
 
             Text("Allow your location")
-                .font(.title3.bold())
+                .font(WyldType.display(26, relativeTo: .title3))
             Text("Let us use your location to track your adventures and discover nearby places on the map.")
                 .font(.footnote)
                 .foregroundStyle(.secondary)

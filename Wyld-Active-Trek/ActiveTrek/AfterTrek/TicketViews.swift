@@ -175,7 +175,7 @@ struct TicketStamp: View {
                         .stroke(ink, style: StrokeStyle(lineWidth: h * 0.018, lineJoin: .round))
                         .frame(width: w * 0.62, height: h * 0.18)
                     Text(trail.shortDestination.uppercased())
-                        .font(.wyldFixed(.playfairDisplay, size: h * 0.19, weight: 900))
+                        .font(.headlineFixed(h * 0.19, fallbackWeight: 900))
                         .lineLimit(1).minimumScaleFactor(0.5)
                     Text(dateLine)
                         .font(.wyldFixed(.martianMono, size: h * 0.065, weight: 600))
@@ -276,7 +276,7 @@ struct BoardingPassBody: View {
                         }
                     Text(toCode)
                 }
-                .font(.wyldFixed(.playfairDisplay, size: 27, weight: 900))
+                .font(.headlineFixed(27, fallbackWeight: 900))
                 .padding(.top, -2)
                 Spacer(minLength: 0)
                 Text("\(content.trail.genre) · \(content.season)".uppercased())
@@ -323,7 +323,7 @@ struct BoardingPassStub: View {
                 .font(.wyldFixed(.martianMono, size: 7.5, weight: 600)).tracking(1)
                 .padding(.top, 14)
             Text(content.date.formatted(.dateTime.day()))
-                .font(.wyldFixed(.playfairDisplay, size: 40, weight: 900))
+                .font(.headlineFixed(40, fallbackWeight: 900))
                 .padding(.top, -2)
             Text(content.date.formatted(.dateTime.weekday(.abbreviated)).uppercased() + " · "
                  + content.date.formatted(.dateTime.month(.abbreviated)).uppercased())
@@ -477,7 +477,7 @@ struct AdventureCardFront: View {
                 .font(.wyldFixed(.martianMono, size: 5.5, weight: 600)).tracking(1.2)
                 .foregroundStyle(tier.ink)
             Text(content.trail.destination.uppercased())
-                .font(.wyldFixed(.playfairDisplay, size: 21, weight: 900))
+                .font(.headlineFixed(21, fallbackWeight: 900))
                 .foregroundStyle(TicketInk.ink)
                 .lineLimit(1).minimumScaleFactor(0.6)
             Text(content.subtitle)
@@ -524,7 +524,7 @@ struct AdventureCardFront: View {
         VStack(alignment: .leading, spacing: 0) {
             HStack(alignment: .firstTextBaseline) {
                 Text("ADMIT ONE")
-                    .font(.wyldFixed(.playfairDisplay, size: 12.5, weight: 800))
+                    .font(.headlineFixed(12.5, fallbackWeight: 800))
                 Spacer()
                 Text(content.numberText).font(.wyldFixed(.martianMono, size: 7, weight: 600))
             }

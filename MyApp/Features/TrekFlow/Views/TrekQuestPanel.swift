@@ -46,7 +46,7 @@ struct TrekQuestPanel: View {
                     .foregroundStyle(TrekColor.purple)
                     .frame(width: 28, height: 28)
                     .background(Color(hex: 0xE9DFF5), in: RoundedRectangle(cornerRadius: 8, style: .continuous))
-                Text("Quests").font(.anek(20)).foregroundStyle(JourneyStyle.mapText)
+                Text("Quests").font(WyldType.display(22, relativeTo: .title2)).foregroundStyle(JourneyStyle.mapText)
                 Spacer()
                 Text("40% complete").font(.martian(12)).foregroundStyle(TrekColor.purple)
                 Button { snap(to: isExpanded ? Self.collapsed : Self.expanded, velocity: 0) } label: {

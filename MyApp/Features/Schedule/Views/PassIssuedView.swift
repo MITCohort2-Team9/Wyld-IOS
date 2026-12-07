@@ -42,7 +42,7 @@ struct PassIssuedView: View {
                 .padding(.horizontal, 16)
 
                 Text("You're going to \(trek.name)")
-                    .font(.system(size: 26, weight: .bold))
+                    .font(WyldType.display(30, relativeTo: .title))
                     .foregroundStyle(Color.wyld.textPrimary)
                     .multilineTextAlignment(.center)
                     .padding(.top, 18)

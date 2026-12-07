@@ -15,7 +15,7 @@ struct CompletedTicketImage: View {
                 .overlay(alignment: .top) {
                     VStack(spacing: 6) {
                         Text("PARTIAL TREK").font(.martian(11, semibold: true)).foregroundStyle(JourneyStyle.text.opacity(0.7))
-                        Text(ticket.name.uppercased()).font(.playfair(22)).foregroundStyle(JourneyStyle.text)
+                        Text(ticket.name.uppercased()).font(WyldType.display(24, relativeTo: .title)).foregroundStyle(JourneyStyle.text)
                             .multilineTextAlignment(.center).minimumScaleFactor(0.6)
                         Text(ticket.date).font(.martian(11)).foregroundStyle(JourneyStyle.text.opacity(0.6))
                     }

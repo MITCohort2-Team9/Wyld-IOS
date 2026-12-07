@@ -12,9 +12,10 @@ func dismissKeyboard() {
 
 /// Shared colors and styling for the WYLD brand.
 enum WyldTheme {
-    static let forest = Color(red: 0.24, green: 0.38, blue: 0.27)
-    static let mint = Color(red: 0.86, green: 0.92, blue: 0.87)
-    static let error = Color(red: 0.80, green: 0.22, blue: 0.20)
+    // WYLD vintage palette: deep olive-forest, olive-tinted paper, muted burgundy.
+    static let forest = Color(red: 0x3F / 255, green: 0x5A / 255, blue: 0x2A / 255)
+    static let mint = Color(red: 0xE6 / 255, green: 0xE4 / 255, blue: 0xCC / 255)
+    static let error = Color(red: 0x8C / 255, green: 0x3A / 255, blue: 0x2E / 255)
     static let fieldBorder = Color.secondary.opacity(0.25)
     static let horizontalPadding: CGFloat = 24
 }

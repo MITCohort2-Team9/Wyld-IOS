@@ -99,7 +99,7 @@ struct DiscoverCardView: View {
     private var info: some View {
         VStack(alignment: .leading, spacing: 4) {
             Text(trek.name)
-                .font(.system(size: 30, weight: .bold))
+                .font(WyldType.display(32, relativeTo: .title))
                 .foregroundStyle(Color.wyld.textOnPhoto)
                 .lineLimit(2)
                 .minimumScaleFactor(0.8)

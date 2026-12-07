@@ -54,7 +54,7 @@ struct StampsView: View {
     private var header: some View {
         HStack(spacing: 12) {
             JourneyCircleButton(systemImage: "chevron.left", size: 40, label: "Back") { dismiss() }
-            Text("Stamps").font(.anek(34, extraBold: true)).foregroundStyle(JourneyStyle.text)
+            Text("Stamps").font(WyldType.display(36, relativeTo: .largeTitle)).foregroundStyle(JourneyStyle.text)
                 .accessibilityAddTraits(.isHeader)
             Spacer()
             JourneyCircleButton(systemImage: "map", label: "Atlas", action: onAtlas)

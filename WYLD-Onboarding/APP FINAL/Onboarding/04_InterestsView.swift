@@ -32,7 +32,7 @@ struct InterestsView: View {
                 WyldLogo(size: 18)
                     .padding(.bottom, 8)
                 Text("Choose your interests")
-                    .font(.title3.bold())
+                    .font(WyldType.display(26, relativeTo: .title3))
                 Text("Discover places that match what you love.")
                     .font(.footnote)
                     .foregroundStyle(.secondary)

@@ -34,7 +34,7 @@ enum ExploreFont {
     }
 
     // Named Figma text styles
-    static let displayL = anek(34, weight: 800)          // GS/Display L (tracking −0.17)
-    static let titleS = anek(20, weight: 700)            // GS/Title S
+    static let displayL = WyldType.displayFixed(38)     // GS/Display L — vintage headline face
+    static let titleS = WyldType.displayFixed(23)       // GS/Title S — vintage headline face
     static let stamp = martian(11, weight: 600)          // GS/Stamp (tracking 0.66, uppercase)
 }

@@ -79,7 +79,7 @@ struct TrekRevealScreen: View {
     // "Trek complete" title (only before the tear).
     private var titleBlock: some View {
         VStack(spacing: 8) {
-            Text("Trek complete").font(.playfair(26)).foregroundStyle(JourneyStyle.text)
+            Text("Trek complete").font(WyldType.display(28, relativeTo: .title)).foregroundStyle(JourneyStyle.text)
             if phase == .pass {
                 Text("\(ticket.duration) · \(ticket.distance)\(ticket.climb.map { " · \($0)" } ?? ""). Tear off the stub of your boarding pass to reveal your Adventure Card.")
                     .font(.system(size: 14))

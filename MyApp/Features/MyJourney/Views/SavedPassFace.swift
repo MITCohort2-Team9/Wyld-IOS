@@ -14,7 +14,7 @@ struct SavedPassFace: View {
                     TrekPhotoView(imageName: trek.photo.imageNames[0])
                         .overlay(alignment: .topLeading) {
                             Text("PNQ → \(trek.pass.code)")
-                                .font(.system(size: 22, weight: .heavy))
+                                .font(WyldType.displayFixed(24))
                                 .foregroundStyle(.white)
                                 .padding(10)
                         }

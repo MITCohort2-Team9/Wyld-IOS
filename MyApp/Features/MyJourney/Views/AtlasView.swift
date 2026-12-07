@@ -45,7 +45,7 @@ struct AtlasView: View {
         }
         .overlay(alignment: .top) {
             HStack {
-                Text("My Journey").font(.anek(34)).foregroundStyle(.white).accessibilityAddTraits(.isHeader)
+                Text("My Journey").font(WyldType.display(36, relativeTo: .largeTitle)).foregroundStyle(.white).accessibilityAddTraits(.isHeader)
                 Spacer()
                 JourneyCircleButton(systemImage: "map", fill: .white, tint: JourneyStyle.ink, label: "Close map") { dismiss() }
                     .accessibilityAddTraits(.isSelected)

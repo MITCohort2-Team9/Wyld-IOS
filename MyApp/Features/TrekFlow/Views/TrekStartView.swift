@@ -56,7 +56,7 @@ struct TrekStartView: View {
                 .padding(.top, 18)
                 .accessibilityHidden(true)
             Text("Track this trek with your location")
-                .font(.anek(24))
+                .font(WyldType.display(26, relativeTo: .title2))
                 .foregroundStyle(JourneyStyle.mapText)
                 .padding(.top, 18)
             Text("We use GPS to draw your path, unlock checkpoints when you reach them and estimate your return time. Location is used only while a trek is active, and you can stop at any time.")

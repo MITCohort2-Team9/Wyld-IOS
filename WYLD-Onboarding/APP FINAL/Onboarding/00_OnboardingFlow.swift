@@ -17,14 +17,15 @@ struct OnboardingFlow: View {
             case .auth:
                 NavigationStack(path: $model.authPath) {
                     WelcomeView()
+                        .paperBackground()
                         .navigationDestination(for: AuthRoute.self) { route in
-                            destination(for: route)
+                            destination(for: route).paperBackground()
                         }
                 }
             case .interests:
-                InterestsView()
+                InterestsView().paperBackground()
             case .location:
-                LocationPermissionView()
+                LocationPermissionView().paperBackground()
             case .finished:
                 FinishedView()
             }

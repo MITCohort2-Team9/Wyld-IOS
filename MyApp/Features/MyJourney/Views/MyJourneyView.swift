@@ -124,7 +124,7 @@ struct MyJourneyView: View {
     private var header: some View {
         HStack(spacing: 8) {
             Text("My Journey")
-                .font(.system(size: 34, weight: .bold))
+                .font(WyldType.display(38, relativeTo: .largeTitle))
                 .foregroundStyle(JourneyStyle.text)
                 .accessibilityAddTraits(.isHeader)
             Spacer()

@@ -104,7 +104,7 @@ struct StubRevealView: View {
             if phase < .revealed {
                 VStack(spacing: 6) {
                     Text("Trek complete")
-                        .font(.wyldFixed(.playfairDisplay, size: 26, weight: 700))
+                        .font(.headlineFixed(26, fallbackWeight: 700))
                         .foregroundStyle(AfterTrekPalette.text)
                         .accessibilityAddTraits(.isHeader)
                     Text(phase == .sealed

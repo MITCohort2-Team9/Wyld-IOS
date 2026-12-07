@@ -11,7 +11,7 @@ struct TrekQuestListView: View {
                 HStack(spacing: 12) {
                     JourneyCircleButton(systemImage: "chevron.left", size: 40, fill: .black.opacity(0.06),
                                         tint: JourneyStyle.mapText, label: "Back") { dismiss() }
-                    Text("All 5 quests").font(.anek(24)).foregroundStyle(JourneyStyle.mapText)
+                    Text("All 5 quests").font(WyldType.display(26, relativeTo: .title2)).foregroundStyle(JourneyStyle.mapText)
                 }
                 .padding(.bottom, 16)
                 ForEach(TrekQuestItem.all, id: \.title) { quest in

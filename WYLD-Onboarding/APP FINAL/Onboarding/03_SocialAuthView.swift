@@ -13,7 +13,7 @@ struct SocialAuthView: View {
             Spacer()
 
             Text("Welcome to\nWYLD")
-                .font(.title2.bold())
+                .font(WyldType.display(30, relativeTo: .title2))
                 .multilineTextAlignment(.center)
                 .padding(.bottom, 32)
 

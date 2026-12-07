@@ -82,7 +82,7 @@ struct SeasonRecapView: View {
                 }
                 .clipped()
             VStack(alignment: .leading, spacing: 18) {
-                Text("Your monsoon,\n2026").font(.anek(40, extraBold: true)).foregroundStyle(cream)
+                Text("Your monsoon,\n2026").font(WyldType.display(42, relativeTo: .largeTitle)).foregroundStyle(cream)
                 Text("Six treks between the first rains and the last of the bloom.")
                     .font(.system(size: 17)).foregroundStyle(cream.opacity(0.85))
             }
@@ -95,7 +95,7 @@ struct SeasonRecapView: View {
     // Slide 2: everywhere you went, with totals.
     private var everywhere: some View {
         VStack(alignment: .leading, spacing: 0) {
-            Text("Everywhere you went").font(.anek(34, extraBold: true)).foregroundStyle(cream)
+            Text("Everywhere you went").font(WyldType.display(36, relativeTo: .largeTitle)).foregroundStyle(cream)
                 .padding(.top, 86)
             Image("Journey/recap-area-map")
                 .resizable()
@@ -124,7 +124,7 @@ struct SeasonRecapView: View {
     private func total(_ label: String, _ value: String) -> some View {
         VStack(alignment: .leading, spacing: 6) {
             Text(label).font(.martian(12)).foregroundStyle(cream.opacity(0.8))
-            Text(value).font(.system(size: 24, weight: .bold)).foregroundStyle(cream)
+            Text(value).font(WyldType.display(28, relativeTo: .title2)).foregroundStyle(cream)
         }
         .accessibilityElement(children: .combine)
     }
@@ -134,7 +134,7 @@ struct SeasonRecapView: View {
         VStack(alignment: .leading, spacing: 0) {
             Text("YOUR TRAIL STYLE").font(.martian(12, semibold: true)).foregroundStyle(Color(hex: 0xB892F2))
                 .padding(.top, 96)
-            Text("Fort collector").font(.anek(40, extraBold: true)).foregroundStyle(cream)
+            Text("Fort collector").font(WyldType.display(42, relativeTo: .largeTitle)).foregroundStyle(cream)
                 .padding(.top, 10)
             Text("Rajmachi and Visapur, plus a turned-back attempt at Lohagad. This is our reading of your season, not a ranking.")
                 .font(.system(size: 17)).foregroundStyle(cream.opacity(0.85))
@@ -157,7 +157,7 @@ struct SeasonRecapView: View {
     // Slide 4: the cards you kept.
     private var cardsKept: some View {
         VStack(alignment: .leading, spacing: 0) {
-            Text("Cards you kept").font(.anek(34, extraBold: true)).foregroundStyle(cream)
+            Text("Cards you kept").font(WyldType.display(36, relativeTo: .largeTitle)).foregroundStyle(cream)
                 .padding(.top, 86)
             ZStack {
                 ForEach(Array(kept.enumerated()), id: \.element.id) { i, ticket in

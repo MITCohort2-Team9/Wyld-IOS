@@ -50,7 +50,7 @@ struct ExplorePlaceDetailView: View {
                 .frame(height: 28)
                 .background(Capsule().fill(.white.opacity(0.88)))
             Text(place.name)
-                .font(.system(size: 34, weight: .bold))
+                .font(WyldType.displayFixed(38))
                 .foregroundStyle(.white)
                 .frame(height: 41, alignment: .leading)
                 .padding(.top, 8)
@@ -129,7 +129,7 @@ struct ExplorePlaceDetailView: View {
                 stats(cw: cw).offset(y: 48)
                 weather.frame(width: cw, height: 116).offset(x: 24, y: 112)
 
-                Text("Trail map").font(.system(size: 22, weight: .bold)).foregroundStyle(ExploreColor.detailInk).offset(x: 24, y: 252)
+                Text("Trail map").font(WyldType.displayFixed(26)).foregroundStyle(ExploreColor.detailInk).offset(x: 24, y: 252)
                 label(detail.routeCountText, 14, .semibold)
                     .frame(width: cw, alignment: .trailing).offset(x: 24, y: 258)
                 ExploreTrailMapPreview(style: detail.mapStyle, routeCount: detail.routes.count,
@@ -138,7 +138,7 @@ struct ExplorePlaceDetailView: View {
                 routeChips.frame(width: w).offset(y: 492)
                 label("Sample routes · details on the map", 12, .regular).offset(x: 24, y: 534)
 
-                Text("What to expect now").font(.system(size: 22, weight: .bold)).foregroundStyle(ExploreColor.detailInk).offset(x: 24, y: 574)
+                Text("What to expect now").font(WyldType.displayFixed(26)).foregroundStyle(ExploreColor.detailInk).offset(x: 24, y: 574)
                 finds.frame(width: w, height: 214).offset(y: 612)
                 label("Community reports · sample data", 12, .regular).offset(x: 24, y: 836)
 

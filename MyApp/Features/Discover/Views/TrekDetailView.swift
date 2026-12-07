@@ -172,7 +172,7 @@ struct TrekDetailView: View {
             PhotoTagPill(text: trek.tag)
             VStack(alignment: .leading, spacing: 4) {
                 Text(trek.name)
-                    .font(.system(size: 34, weight: .bold))
+                    .font(WyldType.display(38, relativeTo: .largeTitle))
                     .foregroundStyle(Color.wyld.textOnPhoto)
                 Text(trek.location)
                     .font(.system(size: 14))
@@ -302,7 +302,7 @@ struct TrekDetailView: View {
     private var trailMap: some View {
         VStack(alignment: .leading, spacing: 0) {
             HStack(alignment: .firstTextBaseline) {
-                Text("Trail map").font(.system(size: 22, weight: .bold)).foregroundStyle(Color.wyld.textPrimary)
+                Text("Trail map").font(WyldType.display(26, relativeTo: .title2)).foregroundStyle(Color.wyld.textPrimary)
                 Spacer()
                 Text("\(trek.routes.count) routes").font(.system(size: 13)).foregroundStyle(Color.wyld.textSecondary)
             }
@@ -345,7 +345,7 @@ struct TrekDetailView: View {
     // "What to expect now": community finds.
     private var expectNow: some View {
         VStack(alignment: .leading, spacing: 0) {
-            Text("What to expect now").font(.system(size: 22, weight: .bold)).foregroundStyle(Color.wyld.textPrimary)
+            Text("What to expect now").font(WyldType.display(26, relativeTo: .title2)).foregroundStyle(Color.wyld.textPrimary)
             ScrollView(.horizontal) {
                 HStack(spacing: 12) {
                     ForEach(Array(trek.finds.enumerated()), id: \.offset) { i, find in

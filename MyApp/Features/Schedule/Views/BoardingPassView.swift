@@ -41,7 +41,7 @@ struct BoardingPassView: View {
                         Image(systemName: "arrow.right").font(.system(size: 14, weight: .bold))
                         Text(trek.pass.code)
                     }
-                    .font(.system(size: 22, weight: .bold, design: .serif))
+                    .font(WyldType.displayFixed(24))
                 }
                 .foregroundStyle(.white)
                 .padding(8)
@@ -94,7 +94,7 @@ struct BoardingPassView: View {
         VStack(spacing: 2) {
             Text("DAY").font(.system(size: 8, weight: .bold)).opacity(0.8)
             Text(scheduled.date.formatted(.dateTime.day()))
-                .font(.system(size: 30, weight: .bold, design: .serif))
+                .font(WyldType.displayFixed(32))
             Text("\(scheduled.date.formatted(.dateTime.weekday(.abbreviated)).uppercased()) · \(scheduled.date.formatted(.dateTime.month(.abbreviated)).uppercased())")
                 .font(.system(size: 7, weight: .bold))
                 .opacity(0.85)

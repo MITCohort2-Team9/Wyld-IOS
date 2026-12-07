@@ -2,8 +2,8 @@ import SwiftUI
 import UIKit
 import CoreText
 
-// Design tokens from the Figma file "MID-FIDILITY" → HIGH-FIDELITY REDESIGN — REVIEW
-// (variables collection used by Section 14 · Active Trek).
+// Design tokens for Section 14 · Active Trek, remapped onto the WYLD vintage palette
+// (parchment, cream, sepia, olive, forest brown, charcoal ink, antique gold, burgundy).
 
 extension Color {
     init(hex: UInt32, opacity: Double = 1) {
@@ -19,48 +19,48 @@ extension Color {
 
 enum WyldColor {
     // Backgrounds
-    static let bgBase = Color(hex: 0xF4EFE4)          // bg/base
-    static let bgSurface = Color(hex: 0xFBF8F2)       // bg/surface
-    static let bgRaised = Color.white                 // bg/raised
+    static let bgBase = Color(hex: 0xF3EAD7)          // bg/base
+    static let bgSurface = Color(hex: 0xFBF6EA)       // bg/surface
+    static let bgRaised = Color(hex: 0xFFFCF4)                // bg/raised
 
     // Text
-    static let textPrimary = Color(hex: 0x1B1814)     // text/primary
-    static let textSecondary = Color(hex: 0x4D463D)   // text/secondary
-    static let textTertiary = Color(hex: 0x6B6357)    // text/tertiary
+    static let textPrimary = Color(hex: 0x2B2118)     // text/primary
+    static let textSecondary = Color(hex: 0x5A4D3D)   // text/secondary
+    static let textTertiary = Color(hex: 0x6E5E48)    // text/tertiary
     static let textOnPhoto = Color.white              // text/on-photo
 
     // Lines & fills
-    static let lineInk = Color(hex: 0x1B1814)         // line/ink
-    static let lineSeparator = Color(hex: 0xD8CFBF)   // line/separator
+    static let lineInk = Color(hex: 0x2B2118)         // line/ink
+    static let lineSeparator = Color(hex: 0xDDCFB2)   // line/separator
     static let lineGlassRim = Color.white.opacity(0.6) // line/glass-rim
     static let glassFill = Color.white.opacity(0.72)  // glass/fill
     static let fillGrabber = Color(hex: 0x6B6357, opacity: 0.45) // fill/grabber
-    static let fillSegmented = Color(hex: 0x1B1814, opacity: 0.07) // fill/segmented
+    static let fillSegmented = Color(hex: 0x2B2118, opacity: 0.07) // fill/segmented
 
     // Map
-    static let routeMain = Color(hex: 0x1E5B3A)       // route/main
-    static let mapRecorded = Color(hex: 0x6A3FA0)     // map/recorded
+    static let routeMain = Color(hex: 0x3F5A2A)       // route/main
+    static let mapRecorded = Color(hex: 0x7A2E2E)     // map/recorded
     static let bandViewpoint = Color(hex: 0x24304F)   // band/viewpoint
     static let userLocation = Color(hex: 0x1A73E8)
-    static let tabActive = Color(hex: 0x244C35)
+    static let tabActive = Color(hex: 0x3F5A2A)
 
     // Accent & status
-    static let accentYellow = Color(hex: 0xF2C230)    // accent/yellow
+    static let accentYellow = Color(hex: 0xC9A55A)    // accent/yellow
     static let onYellow = Color(hex: 0x1B1814)        // accent/on-yellow
-    static let statusSuccess = Color(hex: 0x2E7A39)   // status/success
-    static let statusSuccessSoft = Color(hex: 0xDCEEDD)
-    static let statusInfo = Color(hex: 0x1F5A8A)
-    static let statusInfoSoft = Color(hex: 0xDCE8F2)
-    static let statusWarning = Color(hex: 0x9A5800)
-    static let statusWarningSoft = Color(hex: 0xF8E7C8)
-    static let rewardViolet = Color(hex: 0x6A3FA0)    // reward/violet
-    static let rewardVioletSoft = Color(hex: 0xE9DFF5) // reward/violet-soft
+    static let statusSuccess = Color(hex: 0x56692F)   // status/success
+    static let statusSuccessSoft = Color(hex: 0xE4E6CF)
+    static let statusInfo = Color(hex: 0x3E5A6B)
+    static let statusInfoSoft = Color(hex: 0xDFE4E3)
+    static let statusWarning = Color(hex: 0x8B5A1E)
+    static let statusWarningSoft = Color(hex: 0xF3E2C0)
+    static let rewardViolet = Color(hex: 0x6B4A2A)    // reward/violet
+    static let rewardVioletSoft = Color(hex: 0xEBDDC2) // reward/violet-soft
 
     // Actions
-    static let actionPrimary = Color(hex: 0xB83220)   // action/primary
-    static let actionLedge = Color(hex: 0x1B1814)     // action/ledge
-    static let actionPrimaryText = Color(hex: 0xB83220) // action/primary-text
-    static let actionDangerSoft = Color(hex: 0xF7DCD6)
+    static let actionPrimary = Color(hex: 0x8C3A2E)   // action/primary
+    static let actionLedge = Color(hex: 0x3B2F22)     // action/ledge
+    static let actionPrimaryText = Color(hex: 0x8C3A2E) // action/primary-text
+    static let actionDangerSoft = Color(hex: 0xF2DDD3)
 }
 
 // MARK: - Fonts
@@ -136,15 +136,32 @@ extension Font {
     }
 }
 
+extension Font {
+    /// Printed-artefact headline (tickets, passes, stamps): Old Newspaper Types at a
+    /// fixed size when the app bundles it, else Playfair Display at `fallbackWeight`.
+    static func headlineFixed(_ size: CGFloat, fallbackWeight: CGFloat = 900) -> Font {
+        UIFont(name: "OldNewspaperTypes", size: size) != nil
+            ? .custom("OldNewspaperTypes", fixedSize: size * 1.08)
+            : .wyldFixed(.playfairDisplay, size: size, weight: fallbackWeight)
+    }
+}
+
 enum WyldFont {
-    /// GS/Display L — Anek Latin ExtraBold 34/38
-    static var displayL: Font { .wyld(.anekLatin, size: 34, weight: 800, relativeTo: .largeTitle) }
-    /// GS/Title — Anek Latin Bold 24/28
-    static var title: Font { .wyld(.anekLatin, size: 24, weight: 700, relativeTo: .title2) }
-    /// GS/Title S — Anek Latin Bold 20/24
-    static var titleS: Font { .wyld(.anekLatin, size: 20, weight: 700, relativeTo: .title3) }
-    /// GS/Stat — Anek Latin Bold 28/30
-    static var stat: Font { .wyld(.anekLatin, size: 28, weight: 700, relativeTo: .title1) }
+    /// Vintage headline face (Old Newspaper Types, bundled by the WYLD app). Falls
+    /// back to the system serif where it isn't bundled (e.g. the standalone module).
+    static func headline(_ size: CGFloat, relativeTo style: Font.TextStyle) -> Font {
+        UIFont(name: "OldNewspaperTypes", size: size) != nil
+            ? .custom("OldNewspaperTypes", size: size, relativeTo: style)
+            : .system(style, design: .serif).weight(.bold)
+    }
+    /// GS/Display L — headline face 36
+    static var displayL: Font { headline(36, relativeTo: .largeTitle) }
+    /// GS/Title — headline face 26
+    static var title: Font { headline(26, relativeTo: .title2) }
+    /// GS/Title S — headline face 22
+    static var titleS: Font { headline(22, relativeTo: .title3) }
+    /// GS/Stat — headline face 30 (large statistics)
+    static var stat: Font { headline(30, relativeTo: .title) }
     /// GS/Mono — Martian Mono Medium 12/16
     static var mono: Font { .wyld(.martianMono, size: 12, weight: 500, relativeTo: .caption1) }
     /// GS/Stamp — Martian Mono SemiBold 11/14, 6% tracking, uppercase

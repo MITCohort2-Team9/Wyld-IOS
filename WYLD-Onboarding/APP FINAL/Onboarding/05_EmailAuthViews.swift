@@ -45,7 +45,7 @@ private struct EmailAuthScaffold<Content: View, Footer: View>: View {
     private var form: some View {
         VStack(alignment: .leading, spacing: 0) {
             Text(title)
-                .font(.title2.bold())
+                .font(WyldType.display(30, relativeTo: .title2))
                 .padding(.bottom, subtitle == nil ? 24 : 0)
             if let subtitle {
                 Text(subtitle)
@@ -238,7 +238,7 @@ struct CheckEmailView: View {
                 .padding(.bottom, 20)
 
             Text("Check your email")
-                .font(.title2.bold())
+                .font(WyldType.display(30, relativeTo: .title2))
             Text("We sent a reset link to \(email). It expires in 30 minutes.")
                 .font(.footnote)
                 .foregroundStyle(.secondary)

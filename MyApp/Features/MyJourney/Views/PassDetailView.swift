@@ -31,7 +31,7 @@ struct PassDetailView: View {
             HStack(alignment: .top, spacing: 12) {
                 JourneyCircleButton(systemImage: "chevron.left", size: 40, fill: .white.opacity(0.16), label: "Back") { dismiss() }
                 Text(pass.trek.name)
-                    .font(.playfair(30))
+                    .font(WyldType.display(32, relativeTo: .title))
                     .foregroundStyle(JourneyStyle.text)
                     .lineLimit(1)
                     .minimumScaleFactor(0.7)

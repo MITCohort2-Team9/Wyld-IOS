@@ -40,7 +40,7 @@ struct DiscoverView: View {
     private var header: some View {
         VStack(alignment: .leading, spacing: 2) {
             Text("Discover")
-                .font(.system(size: 34, weight: .bold))
+                .font(WyldType.display(38, relativeTo: .largeTitle))
                 .foregroundStyle(Color.wyld.textPrimary)
             Text("Treks, forts and waterfalls near Pune")
                 .font(.system(size: 14))
