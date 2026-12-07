@@ -1,0 +1,19 @@
+Old Newspaper Types — by Manfred Klein (© M. Klein, 2007)
+File: MyApp/Resources/Fonts/OldNewspaperTypes.ttf (PostScript name: OldNewspaperTypes)
+Downloaded from DaFont: https://www.dafont.com/oldnewspapertypes.font
+The archive contained no licence file.
+
+Licence status — READ BEFORE AN APP STORE RELEASE
+Manfred Klein's published terms say his fonts are free for private and charity
+use, and that commercial use is welcome with a donation (e.g. to Médecins Sans
+Frontières) if there is any profit. The same terms also say the fonts may NOT be
+included in any products, commercial or shareware, without prior permission:
+  https://open.windriver.com/info/uni-license-list/licenses/MANFRED-KLEIN-FONTS-TOS.html
+FontSpace lists it as "Freeware, commercial use requires donation".
+
+Bundling the font inside an app counts as including it in a product. It is fine
+for a college project or prototype, but get written permission from the
+designer before shipping WYLD publicly, or swap in an OFL font (e.g. IM Fell
+English, Old Standard TT). The display font is used only through
+`WyldType.display(...)` in MyApp/Resources/Theme/WyldVintage.swift, so swapping
+it is a one-line change there.

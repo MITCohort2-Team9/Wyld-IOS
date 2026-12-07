@@ -26,9 +26,16 @@ final class TrekRun: Identifiable {
     var rating = "Great"
     var selectedFinds: Set<String> = ["review-find-karvi", "review-find-whistling-thrush", "review-find-blue-mormon"]
     var reviewNote = ""
+    // The review's selection has been seeded from the recorded finds.
+    var reviewSeeded = false
 
     // The ticket revealed in RV/01–04; the same one is filed to My Journey.
     var earnedTicket: CompletedTrek?
+    // The trek as recorded by Active Trek (live GPS). Set when the trek ends; every
+    // after-trek screen reads its numbers from here. nil only for the old sample flow.
+    var record: TrekRecord?
+    // Other people on this trek (from the plan). Their positions are simulated.
+    var crew: [CrewMember] { pass.crewMembers }
     // The stub has been torn, so ‹ from the Adventure Card returns to the rarity reveal (RV/04).
     var revealDone = false
 
@@ -59,8 +66,10 @@ final class TrekRun: Identifiable {
         quests[i].status = .submitted
     }
 
-    // The ticket this trek earns (sample numbers for Visapur; others use the trek's own stats).
+    // The ticket this trek earns. A recorded trek uses its own numbers; the old sample
+    // flow (treks without any trail data) keeps the Figma sample numbers.
     func makeTicket(findings: [TrekFinding]) -> CompletedTrek {
+        if let record { return CompletedTrek(record: record, trek: pass.trek, isPartial: record.session.status == .partial) }
         let trek = pass.trek
         let base = CompletedTrek.samples.first { $0.id == trek.id }
         let image = "Journey/ticket-front-\(trek.id)"

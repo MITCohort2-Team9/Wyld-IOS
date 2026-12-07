@@ -12,7 +12,11 @@ struct FlipTicket: View {
         ZStack {
             CompletedTicketImage(ticket: ticket)
                 .modifier(FaceVisibility(angle: angle, isFront: true, crossfadeTurned: reduceMotion ? turned : nil))
-            if let back = ticket.backImage {
+            if let record = ticket.record {
+                RecordTicketBack(record: record)
+                    .scaleEffect(x: reduceMotion ? 1 : -1)
+                    .modifier(FaceVisibility(angle: angle, isFront: false, crossfadeTurned: reduceMotion ? turned : nil))
+            } else if let back = ticket.backImage {
                 Image(back)
                     .resizable()
                     .scaleEffect(x: reduceMotion ? 1 : -1)

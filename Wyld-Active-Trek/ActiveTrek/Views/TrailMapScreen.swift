@@ -13,6 +13,14 @@ struct TrailMapScreen: View {
     var scheduledTrekID: UUID?
     /// Returns to the My Journey list; defaults to popping this screen only.
     var onExitToJourney: (() -> Void)? = nil
+    /// Group trek crew (other members). Their positions are SIMULATED — see CrewSimulation.
+    var crew: [CrewMember] = []
+    /// Embedded use (the WYLD app's trek flow): called by the back button instead of `dismiss()`.
+    var onClose: (() -> Void)? = nil
+    /// Embedded use: receives the finished session instead of this screen's own
+    /// after-trek flow. Completed treks are handed over at once; partial ones after
+    /// the "trek saved" summary (which can still resume the trek).
+    var onEnded: ((TrekSession) -> Void)? = nil
 
     @Namespace private var mapScope
     /// Apple Maps camera (satellite / hybrid styles).
@@ -40,7 +48,7 @@ struct TrailMapScreen: View {
     }
 
     enum TrailSheet: Identifiable {
-        case permission, mapStyle, layers
+        case permission, mapStyle, layers, crew
         case detourReview(Detour)
         var id: String {
             switch self {
@@ -48,6 +56,7 @@ struct TrailMapScreen: View {
             case .mapStyle: "style"
             case .layers: "layers"
             case .detourReview(let d): "detour-\(d.id)"
+            case .crew: "crew"
             }
         }
     }
@@ -83,6 +92,7 @@ struct TrailMapScreen: View {
                 EndTrekDialog(
                     progressPercent: vm.progressPercentText,
                     reachedEnd: vm.progressFraction >= 0.95,
+                    isRouteMapped: trail.isMapped,
                     onKeepGoing: { withAnimation { showEndDialog = false } },
                     onComplete: { finish(complete: true) },
                     onPartial: { finish(complete: false) }
@@ -125,7 +135,7 @@ struct TrailMapScreen: View {
             FindingCaptureFlow(vm: vm, quest: request.quest)
         }
         .fullScreenCover(item: $endedSession) { session in
-            if session.status == .completed {
+            if session.status == .completed && onEnded == nil {
                 AfterTrekFlow(trail: trail, session: session) {
                     endedSession = nil
                     vm.resetAfterFinish()
@@ -137,6 +147,10 @@ struct TrailMapScreen: View {
                     findingsCount: session.findingIDs.count,
                     onDone: {
                         endedSession = nil
+                        if let onEnded {
+                            onEnded(session)
+                            return
+                        }
                         vm.resetAfterFinish()
                         if let onExitToJourney { onExitToJourney() } else { dismiss() }
                     },
@@ -173,8 +187,9 @@ struct TrailMapScreen: View {
         return VintageMapView(
             controller: atlas,
             overlays: AtlasOverlays(
-                routeAhead: split.ahead.map { Coordinate($0) },
-                routeDone: split.done.map { Coordinate($0) },
+                routeAhead: trail.isMapped ? split.ahead.map { Coordinate($0) } : [],
+                // GPS-only trail: there is no mapped route, so draw the path you've walked.
+                routeDone: trail.isMapped ? split.done.map { Coordinate($0) } : walkedTrack.map { Coordinate($0) },
                 isTrekActive: vm.hasStarted,
                 detours: (vm.session?.detours ?? []).map { $0.points.map(\.coordinate) },
                 closedAreas: prefs.showRestrictedAreas
@@ -199,7 +214,13 @@ struct TrailMapScreen: View {
             }
         }
         markers.append(AtlasMarker(id: "start", coordinate: trail.trailhead.clCoordinate, view: AnyView(RouteStartPin())))
-        markers.append(AtlasMarker(id: "end", coordinate: trail.endPoint.clCoordinate, view: AnyView(RouteEndPin())))
+        if trail.isMapped {
+            markers.append(AtlasMarker(id: "end", coordinate: trail.endPoint.clCoordinate, view: AnyView(RouteEndPin())))
+        }
+        for position in crewPositions {
+            markers.append(AtlasMarker(id: position.id, coordinate: position.coordinate,
+                                       view: AnyView(CrewMemberPin(member: position.member).allowsHitTesting(false))))
+        }
         if prefs.showSpecialPlaces {
             for place in trail.specialPlaces {
                 markers.append(AtlasMarker(id: "place-\(place.id)", coordinate: place.coordinate.clCoordinate, anchor: .bottom,
@@ -251,7 +272,11 @@ struct TrailMapScreen: View {
     private var appleMap: some View {
         let split = vm.routeSplit
         return Map(position: $camera, scope: mapScope) {
-            if split.ahead.count > 1 {
+            if !trail.isMapped, walkedTrack.count > 1 {
+                MapPolyline(coordinates: walkedTrack)
+                    .stroke(WyldColor.routeMain, style: StrokeStyle(lineWidth: 6, lineCap: .round, lineJoin: .round))
+            }
+            if trail.isMapped, split.ahead.count > 1 {
                 MapPolyline(coordinates: split.ahead)
                     .stroke(WyldColor.routeMain.opacity(vm.hasStarted ? 0.4 : 1),
                             style: StrokeStyle(lineWidth: 7, lineCap: .round, lineJoin: .round))
@@ -283,8 +308,17 @@ struct TrailMapScreen: View {
 
             Annotation("Trailhead", coordinate: trail.trailhead.clCoordinate) { RouteStartPin() }
                 .annotationTitles(.hidden)
-            Annotation("End of trail", coordinate: trail.endPoint.clCoordinate) { RouteEndPin() }
+            if trail.isMapped {
+                Annotation("End of trail", coordinate: trail.endPoint.clCoordinate) { RouteEndPin() }
+                    .annotationTitles(.hidden)
+            }
+
+            ForEach(crewPositions) { position in
+                Annotation(position.member.name, coordinate: position.coordinate) {
+                    CrewMemberPin(member: position.member)
+                }
                 .annotationTitles(.hidden)
+            }
 
             if prefs.showCheckpoints {
                 ForEach(trail.checkpoints) { checkpoint in
@@ -325,7 +359,7 @@ struct TrailMapScreen: View {
     /// Whole trail in view, clear of the top bar, right-hand controls and bottom card.
     private func showOverview(animated: Bool = true) {
         camera = .region(trailRegion)
-        atlas.fit(trail.route.map(\.clCoordinate),
+        atlas.fit(overviewCoordinates,
                   // During a trek the map's content inset already clears the bottom panels.
                   padding: UIEdgeInsets(top: 70, left: 44, bottom: vm.hasStarted ? 30 : 210, right: 76),
                   animated: animated)
@@ -336,8 +370,32 @@ struct TrailMapScreen: View {
         atlas.follow(env.location.lastLocation?.coordinate, animated: animated)
     }
 
+    /// The mapped route, or for a GPS-only trail the trailhead with ~1 km around it
+    /// plus anything already walked (a single point would zoom the map right in).
+    private var overviewCoordinates: [CLLocationCoordinate2D] {
+        guard !trail.isMapped else { return trail.route.map(\.clCoordinate) }
+        let h = trail.trailhead
+        let box = [CLLocationCoordinate2D(latitude: h.latitude - 0.006, longitude: h.longitude - 0.006),
+                   CLLocationCoordinate2D(latitude: h.latitude + 0.006, longitude: h.longitude + 0.006)]
+        return box + walkedTrack
+    }
+
+    /// Your own GPS track (drawn on GPS-only trails, which have no mapped route).
+    private var walkedTrack: [CLLocationCoordinate2D] {
+        (vm.session?.path ?? []).map(\.coordinate.clCoordinate)
+    }
+
+    /// SIMULATED crew positions (group trek), hidden when the layer is off.
+    private var crewPositions: [CrewPosition] {
+        guard !crew.isEmpty, prefs.showGroupMembers else { return [] }
+        return CrewSimulation.positions(crew: crew, progressMeters: vm.session?.routeProgressMeters ?? 0,
+                                        geometry: vm.geometry, userLocation: env.location.lastLocation,
+                                        isMapped: trail.isMapped)
+    }
+
     private var trailRegion: MKCoordinateRegion {
-        let lats = trail.route.map(\.latitude), lons = trail.route.map(\.longitude)
+        let points = overviewCoordinates
+        let lats = points.map(\.latitude), lons = points.map(\.longitude)
         let minLat = lats.min() ?? 0, maxLat = lats.max() ?? 0
         let minLon = lons.min() ?? 0, maxLon = lons.max() ?? 0
         // Fit the route to ~80% of the width; on a tall phone the height has room to spare,
@@ -356,7 +414,8 @@ struct TrailMapScreen: View {
             ZStack {
                 HStack {
                     GlassCircleButton(systemImage: "chevron.left", accessibilityLabel: "Back") {
-                        if mode == .discoveries { withAnimation { mode = .trail } } else { dismiss() }
+                        if mode == .discoveries { withAnimation { mode = .trail } }
+                        else if let onClose { onClose() } else { dismiss() }
                     }
                     Spacer()
                 }
@@ -370,6 +429,9 @@ struct TrailMapScreen: View {
             }
 
             if mode == .trail {
+                if !crew.isEmpty {
+                    CrewChip(count: crew.count) { sheet = .crew }
+                }
                 if let detour = vm.activeDetour {
                     DetourChip(detour: detour,
                                onPause: vm.toggleDetourPause,
@@ -480,6 +542,9 @@ struct TrailMapScreen: View {
                 if !questsExpanded {
                     TimelineView(.periodic(from: .now, by: 1)) { context in
                         ActiveStatsCard(
+                            isRouteMapped: trail.isMapped,
+                            distanceMeters: vm.session?.distanceMeters ?? 0,
+                            climbMeters: vm.session?.climbMeters ?? 0,
                             progressFraction: vm.progressFraction,
                             progressText: vm.progressPercentText,
                             returnEstimate: vm.returnEstimate(at: context.date),
@@ -568,8 +633,13 @@ struct TrailMapScreen: View {
         case .layers:
             MapLayersSheet(preferences: Binding(get: { env.mapPreferences.preferences },
                                                 set: { env.mapPreferences.preferences = $0 }),
-                           isGroupTrek: false,
+                           isGroupTrek: !crew.isEmpty,
                            connectivity: env.connectivity)
+                .presentationDetents([.medium, .large])
+                .presentationCornerRadius(28)
+                .presentationBackground(WyldColor.bgSurface)
+        case .crew:
+            CrewSheet(positions: crewPositions)
                 .presentationDetents([.medium, .large])
                 .presentationCornerRadius(28)
                 .presentationBackground(WyldColor.bgSurface)
@@ -657,7 +727,13 @@ struct TrailMapScreen: View {
 
     private func finish(complete: Bool) {
         withAnimation { showEndDialog = false }
-        endedSession = vm.end(complete: complete)
+        guard let ended = vm.end(complete: complete) else { return }
+        // Embedded: a completed trek goes straight to the app's after-trek flow.
+        if ended.status == .completed, let onEnded {
+            onEnded(ended)
+        } else {
+            endedSession = ended
+        }
     }
 
     private func distanceText(to place: SpecialPlace) -> String {

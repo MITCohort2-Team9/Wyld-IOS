@@ -7,8 +7,11 @@ struct TrekReviewScreen: View {
     let onContinue: () -> Void
 
     @Environment(AppState.self) private var appState
+    @Environment(AppEnvironment.self) private var env
     @State private var askSkip = false
     @State private var camera: TrekCameraRequest?
+    // Recorded trek: "+ Something else" opens the Active Trek camera on the ended session.
+    @State private var capturingFind = false
     @State private var location = LocationPermission()
 
     private let ratings = ["Rough", "Okay", "Good", "Great", "Wow"]
@@ -66,9 +69,22 @@ struct TrekReviewScreen: View {
                         .padding(.top, 28)
 
                     LazyVGrid(columns: columns, spacing: 10) {
-                        ForEach(finds, id: \.image) { find in
-                            tile(id: find.image, label: find.label) {
-                                Image("Journey/\(find.image)").resizable().scaledToFill()
+                        if let record = run.record {
+                            // The explorer's own finds from this trek.
+                            ForEach(record.findings) { finding in
+                                tile(id: finding.id.uuidString, label: TrekRecord.label(of: finding)) {
+                                    if let photo = env.store.photo(named: finding.photoFileName) {
+                                        Image(uiImage: photo).resizable().scaledToFill()
+                                    } else {
+                                        WyldPalette.forestBrown
+                                    }
+                                }
+                            }
+                        } else {
+                            ForEach(finds, id: \.image) { find in
+                                tile(id: find.image, label: find.label) {
+                                    Image("Journey/\(find.image)").resizable().scaledToFill()
+                                }
                             }
                         }
                         ForEach(appState.findings(of: run)) { finding in
@@ -76,7 +92,9 @@ struct TrekReviewScreen: View {
                                 Image(uiImage: finding.image).resizable().scaledToFill()
                             }
                         }
-                        Button { camera = TrekCameraRequest(quest: nil) } label: {
+                        Button {
+                            if run.record != nil { capturingFind = true } else { camera = TrekCameraRequest(quest: nil) }
+                        } label: {
                             Text("+ Something else")
                                 .font(.system(size: 11, weight: .semibold))
                                 .foregroundStyle(JourneyStyle.text)
@@ -90,7 +108,9 @@ struct TrekReviewScreen: View {
                     .frame(maxWidth: .infinity)
                     .padding(.top, 14)
 
-                    Text("\(run.selectedFinds.count) finds from your log are pre-selected. Unverified finds stay “Reported”.")
+                    Text(run.record?.findings.isEmpty == true
+                         ? "You didn’t log any finds on this trek. Add one you remember with “+ Something else”."
+                         : "\(run.selectedFinds.count) finds from your log are pre-selected. Unverified finds stay “Reported”.")
                         .font(.system(size: 12))
                         .foregroundStyle(JourneyStyle.text.opacity(0.6))
                         .padding(.horizontal, 20)
@@ -115,7 +135,10 @@ struct TrekReviewScreen: View {
             .scrollDismissesKeyboard(.interactively)
             .safeAreaInset(edge: .bottom) {
                 JourneyCapsuleButton(title: "Continue", width: 353, height: 54, fill: JourneyStyle.laterite,
-                                     font: .system(size: 17, weight: .semibold), action: onContinue)
+                                     font: .system(size: 17, weight: .semibold)) {
+                    saveReview()
+                    onContinue()
+                }
                     .padding(.vertical, 8)
             }
         }
@@ -133,7 +156,19 @@ struct TrekReviewScreen: View {
                 camera = nil
             }
         }
+        .fullScreenCover(isPresented: $capturingFind, onDismiss: refreshRecord) {
+            if let record = run.record {
+                FindingCaptureFlow(vm: env.controller(for: record.trail), quest: nil)
+            }
+        }
         .onAppear {
+            if let record = run.record {
+                // Real finds replace the sample selection; all pre-selected.
+                if !run.reviewSeeded {
+                    run.selectedFinds = Set(record.findings.map(\.id.uuidString))
+                    run.reviewSeeded = true
+                }
+            }
             for finding in appState.findings(of: run) { run.selectedFinds.insert(finding.id.uuidString) }
         }
     }
@@ -162,5 +197,31 @@ struct TrekReviewScreen: View {
         .buttonStyle(.plain)
         .accessibilityLabel(label)
         .accessibilityAddTraits(selected ? .isSelected : [])
+    }
+
+    // A find added from the review joins the session: rebuild the record and ticket.
+    private func refreshRecord() {
+        guard let record = run.record else { return }
+        let before = Set(record.findings.map(\.id))
+        let updated = TrekRecord.make(session: record.session, trail: record.trail, env: env, crew: record.crew)
+        for finding in updated.findings where !before.contains(finding.id) {
+            run.selectedFinds.insert(finding.id.uuidString)
+        }
+        run.record = updated
+        run.earnedTicket = run.makeTicket(findings: [])
+    }
+
+    // Saves "Tell the next explorer" with the trek and queues it for upload.
+    private func saveReview() {
+        guard let record = run.record else { return }
+        let review = TrekReview(
+            sessionID: record.session.id, trailID: record.trail.id,
+            rating: TrekReview.Rating(rawValue: run.rating.lowercased()),
+            confirmedFindingIDs: record.findings.map(\.id).filter { run.selectedFinds.contains($0.uuidString) },
+            seenDiscoveryIDs: [], otherSightings: [],
+            note: run.reviewNote, createdAt: .now)
+        guard !review.isEmpty else { return }
+        env.store.save(review)
+        env.sync.enqueue(.review(session: record.session.id))
     }
 }

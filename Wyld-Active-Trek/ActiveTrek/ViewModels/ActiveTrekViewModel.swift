@@ -271,7 +271,8 @@ final class ActiveTrekViewModel {
             }
         }
 
-        evaluateOffRoute(offset: projection.offset, accuracy: fix.horizontalAccuracy)
+        // A GPS-only trail has no route to be off.
+        if trail.isMapped { evaluateOffRoute(offset: projection.offset, accuracy: fix.horizontalAccuracy) }
         evaluateRestrictions(near: fix)
 
         fixesSinceSave += 1

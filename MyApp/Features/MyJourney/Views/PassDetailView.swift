@@ -6,6 +6,7 @@ struct PassDetailView: View {
     let onDirections: () -> Void
 
     @Environment(AppState.self) private var appState
+    @Environment(AppEnvironment.self) private var trekEnvironment
     @Environment(\.dismiss) private var dismiss
     @State private var editing = false
     // The trek flow shows full screen while this is set.
@@ -96,9 +97,11 @@ struct PassDetailView: View {
         }
     }
 
-    // True when this pass has a trek already running.
+    // True when this pass has a trek already running (also after a relaunch, when
+    // Active Trek restores the unfinished session from disk).
     private func isResumable(_ pass: TrekPlan) -> Bool {
-        appState.activeRun?.pass.id == pass.id && appState.activeRun?.hasStarted == true
+        if appState.activeRun?.pass.id == pass.id && appState.activeRun?.hasStarted == true { return true }
+        return trekEnvironment.trekInProgress?.trailID == pass.trek.id
     }
 
     // Handles how the trek flow was left: closes it first, then files the trek or switches tab.

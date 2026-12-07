@@ -5,6 +5,8 @@ import SwiftUI
 struct EndTrekDialog: View {
     let progressPercent: String
     let reachedEnd: Bool
+    /// False on a GPS-only trail: there's no route end to reach, so both endings are offered plainly.
+    var isRouteMapped = true
     let onKeepGoing: () -> Void
     let onComplete: () -> Void
     let onPartial: () -> Void
@@ -16,7 +18,9 @@ struct EndTrekDialog: View {
             VStack(spacing: 0) {
                 VStack(spacing: 8) {
                     Text("End this trek?").font(.headline).foregroundStyle(WyldColor.textPrimary)
-                    Text(reachedEnd
+                    Text(!isRouteMapped
+                         ? "Finishing saves your walk, time and finds as a completed trek. Partial treks don’t become a story card."
+                         : reachedEnd
                          ? "You’ve reached the end of the mapped route. Finishing saves the trek with your route and finds."
                          : "You’ve covered \(progressPercent) and haven’t reached the top. Ending now saves it as a partial trek — partial treks don’t become a story card.")
                         .font(.footnote)
@@ -28,7 +32,10 @@ struct EndTrekDialog: View {
                 .padding(.vertical, 18)
 
                 option("Keep going", color: WyldColor.actionPrimaryText, weight: .semibold, action: onKeepGoing)
-                if reachedEnd {
+                if !isRouteMapped {
+                    option("Finish trek", color: WyldColor.textPrimary, action: onComplete)
+                    option("End as partial", color: WyldColor.actionPrimaryText, action: onPartial)
+                } else if reachedEnd {
                     option("Finish trek", color: WyldColor.textPrimary, action: onComplete)
                 } else {
                     option("I finished — mark complete", color: WyldColor.textPrimary, action: onComplete)

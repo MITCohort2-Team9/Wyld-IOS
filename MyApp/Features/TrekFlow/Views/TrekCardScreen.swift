@@ -8,6 +8,7 @@ struct TrekCardScreen: View {
     let onDone: () -> Void
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(AppEnvironment.self) private var env
     @State private var turned = false
     @State private var savedToast = false
     @State private var toastText = "Saved to Photos"
@@ -39,12 +40,12 @@ struct TrekCardScreen: View {
                     .rarityGlow(ticket.rarity)
                     .padding(.top, 20)
                     .onTapGesture {
-                        guard ticket.backImage != nil else { return }
+                        guard ticket.hasBack else { return }
                         withAnimation(reduceMotion ? .easeInOut(duration: 0.25) : .easeInOut(duration: 0.6)) { turned.toggle() }
                     }
                     .accessibilityAddTraits(.isButton)
-                    .accessibilityHint(ticket.backImage == nil ? "" : "Flips the card")
-                if ticket.backImage != nil {
+                    .accessibilityHint(ticket.hasBack ? "Flips the card" : "")
+                if ticket.hasBack {
                     Text("Tap the card to flip it")
                         .font(.system(size: 12))
                         .foregroundStyle(JourneyStyle.text.opacity(0.55))
@@ -74,8 +75,7 @@ struct TrekCardScreen: View {
     // Writes the visible face of the ticket to Photos (NSPhotoLibraryAddUsageDescription).
     // Asks for add-only access first, so the toast only says "Saved" when it really was.
     private func save() {
-        let name = turned ? (ticket.backImage ?? ticket.ticketImage) : ticket.ticketImage
-        guard let image = UIImage(named: name) else { return }
+        guard let image = renderedFace() else { return }
         Task {
             let status = await PHPhotoLibrary.requestAuthorization(for: .addOnly)
             if status == .authorized || status == .limited {
@@ -88,5 +88,19 @@ struct TrekCardScreen: View {
             try? await Task.sleep(for: .seconds(2))
             withAnimation(.easeIn(duration: 0.3)) { savedToast = false }
         }
+    }
+
+    // The visible face as an image: the artwork for sample tickets, or the drawn
+    // card / back for recorded ones (rendered at 3× for a crisp photo).
+    private func renderedFace() -> UIImage? {
+        guard let record = ticket.record else {
+            return UIImage(named: turned ? (ticket.backImage ?? ticket.ticketImage) : ticket.ticketImage)
+        }
+        let face: AnyView = turned
+            ? AnyView(RecordTicketBack(record: record).environment(env).frame(width: 280, height: 622))
+            : AnyView(RecordTicketFront(record: record).frame(width: 280, height: 562))
+        let renderer = ImageRenderer(content: face)
+        renderer.scale = 3
+        return renderer.uiImage
     }
 }

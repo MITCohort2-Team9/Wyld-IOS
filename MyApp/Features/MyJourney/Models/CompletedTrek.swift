@@ -1,6 +1,7 @@
 import SwiftUI
 
-// A finished trek, shown as a tall ticket. All numbers are SAMPLE data from the Figma file.
+// A finished trek, shown as a tall ticket. The `samples` are SAMPLE data from the Figma file;
+// tickets filed from a real trek carry a `record` with the recorded numbers.
 struct CompletedTrek: Identifiable, Hashable {
     let id: String
     let name: String
@@ -26,6 +27,12 @@ struct CompletedTrek: Identifiable, Hashable {
     let steps: String
     // Ended as partial (A/10): no Adventure Card art and no wrap.
     var isPartial = false
+    // Set for treks recorded with Active Trek: the ticket, its back and Wrapped are
+    // drawn from this real data instead of the sample artwork.
+    var record: TrekRecord? = nil
+
+    // The ticket has a back to flip to (sample artwork, or drawn from a record).
+    var hasBack: Bool { backImage != nil || record != nil }
 
     var findImages: [String] { (1...3).map { "Finds/find-\(findsTrekID)-\($0)" } }
     var summary: String {

@@ -47,6 +47,11 @@ struct Trail: Identifiable, Codable, Hashable, Sendable {
     /// True when geometry/content is illustrative sample data rather than surveyed data.
     var isSampleData: Bool
 
+    /// False for a GPS-only trail: just a trailhead, no mapped route. The trek is
+    /// still tracked (distance, time, climb, finds) but has no route progress,
+    /// checkpoints or off-route warnings.
+    var isMapped: Bool { route.count > 1 }
+
     var trailhead: Coordinate { route.first ?? Coordinate(0, 0) }
     var endPoint: Coordinate { route.last ?? Coordinate(0, 0) }
     var metaLine: String {

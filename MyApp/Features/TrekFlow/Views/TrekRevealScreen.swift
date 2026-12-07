@@ -57,7 +57,10 @@ struct TrekRevealScreen: View {
             topBar
         }
         .sensoryFeedback(.success, trigger: tearHaptic)
-        .sheet(isPresented: $showsRarityInfo) { TrekRarityInfoSheet() }
+        .sheet(isPresented: $showsRarityInfo) {
+            // A recorded trek explains its own score; sample tickets keep the tier list.
+            if let score = ticket.record?.score { RarityInfoSheet(score: score) } else { TrekRarityInfoSheet() }
+        }
     }
 
     // Back and the rarity info button.
@@ -198,8 +201,7 @@ struct TrekRevealScreen: View {
     private var ticketView: some View {
         let width: CGFloat = phase == .reveal ? 240 : 168
         let top: CGFloat = phase == .reveal ? JourneyStyle.y(195) : JourneyStyle.y(135)
-        return Image(ticket.ticketImage)
-            .resizable()
+        return TicketFrontFace(ticket: ticket)
             .frame(width: width, height: width * 2)
             .clipShape(RoundedRectangle(cornerRadius: 8, style: .continuous))
             .rarityGlow(ticket.rarity, strength: phase == .reveal ? (glowPulse ? 1.6 : 1) : 0.6)
@@ -226,7 +228,7 @@ struct TrekRevealScreen: View {
             .padding(.leading, 64)
             .padding(.top, JourneyStyle.y(98))
             Spacer()
-            Text("\(ticket.rarity.rawValue.uppercased()) · SCORE 48")
+            Text("\(ticket.rarity.rawValue.uppercased()) · SCORE \(ticket.record?.score.total ?? 48)")
                 .font(.martian(12))
                 .foregroundStyle(ticket.rarity == .rare ? Color(hex: 0x6EA8FF) : ticket.rarity.color)
             Button("How rarity works") { showsRarityInfo = true }

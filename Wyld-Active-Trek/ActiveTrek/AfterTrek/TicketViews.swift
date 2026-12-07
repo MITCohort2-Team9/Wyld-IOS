@@ -446,11 +446,17 @@ struct AdventureCardFront: View {
 
     private var artWindow: some View {
         ZStack(alignment: .top) {
-            Image(content.artImageName)
-                .resizable()
-                .scaledToFill()
-                .frame(width: 216, height: artHeight)
-                .clipped()
+            if UIImage(named: content.artImageName) != nil {
+                Image(content.artImageName)
+                    .resizable()
+                    .scaledToFill()
+                    .frame(width: 216, height: artHeight)
+                    .clipped()
+            } else {
+                // No illustration for this trail yet: an engraved contour plate instead.
+                ContourPlate(seed: content.trail.id)
+                    .frame(width: 216, height: artHeight)
+            }
             // Tier colour grade and sheen over the illustration.
             tier.glow.opacity(0.08).blendMode(.color)
             LinearGradient(colors: [.white.opacity(0.0), .white.opacity(0.18), .white.opacity(0.0)],
@@ -572,5 +578,40 @@ struct AdventureCardFront: View {
                 .lineLimit(1).minimumScaleFactor(0.7)
         }
         .frame(minWidth: 54, alignment: .leading)
+    }
+}
+
+
+/// Parchment with hand-engraved-looking contour rings, for trails without ticket art.
+/// Deterministic per `seed`, so the same trail always gets the same plate.
+struct ContourPlate: View {
+    let seed: String
+
+    var body: some View {
+        Canvas { context, size in
+            context.fill(Path(CGRect(origin: .zero, size: size)), with: .color(Color(hex: 0xEFE3C8)))
+            var hash: UInt64 = 1469598103934665603
+            for b in seed.utf8 { hash = (hash ^ UInt64(b)) &* 1099511628211 }
+            func next() -> Double { hash = hash &* 6364136223846793005 &+ 1442695040888963407; return Double(hash >> 33) / Double(1 << 31) }
+            let ink = Color(hex: 0x6B5432)
+            for peak in 0..<3 {
+                let cx = size.width * (0.2 + next() * 0.6), cy = size.height * (0.35 + next() * 0.5)
+                let base = 10 + next() * 10
+                for ring in 0..<9 {
+                    let r = base + Double(ring) * (9 + Double(peak) * 2)
+                    var path = Path()
+                    let steps = 48
+                    for i in 0...steps {
+                        let a = Double(i) / Double(steps) * 2 * .pi
+                        let wobble = 1 + 0.12 * sin(a * 3 + Double(peak)) + 0.06 * sin(a * 5 + Double(ring))
+                        let p = CGPoint(x: cx + cos(a) * r * wobble * 1.25, y: cy + sin(a) * r * wobble * 0.8)
+                        if i == 0 { path.move(to: p) } else { path.addLine(to: p) }
+                    }
+                    context.stroke(path, with: .color(ink.opacity(ring % 5 == 0 ? 0.55 : 0.25)),
+                                   lineWidth: ring % 5 == 0 ? 0.9 : 0.5)
+                }
+            }
+        }
+        .accessibilityHidden(true)
     }
 }

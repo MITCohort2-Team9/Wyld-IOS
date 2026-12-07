@@ -67,7 +67,7 @@ struct LiftedTicketOverlay: View {
             if !ticket.isPartial {
                 JourneyCapsuleButton(title: "Open memory", width: turned ? 214 : 168, action: onOpenMemory)
             }
-            if ticket.backImage != nil {
+            if ticket.hasBack {
                 JourneyCapsuleButton(title: turned ? "Turn back" : "Turn over", width: turned ? 131 : 168,
                                      fill: .white.opacity(0.14)) { setTurned(!turned) }
             }

@@ -206,6 +206,10 @@ struct ElapsedNotch: View {
 }
 
 struct ActiveStatsCard: View {
+    /// False on a GPS-only trail: shows distance and climb instead of route progress.
+    var isRouteMapped = true
+    var distanceMeters: Double = 0
+    var climbMeters: Double = 0
     let progressFraction: Double
     let progressText: String
     let returnEstimate: TimeInterval?
@@ -217,18 +221,30 @@ struct ActiveStatsCard: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
-            HStack(alignment: .top) {
-                stat("Complete", progressText, color: WyldColor.routeMain)
-                Spacer(minLength: 8)
-                stat("Return to start", returnEstimate.map { "~" + WyldFormat.duration($0) } ?? "—")
+            if isRouteMapped {
+                HStack(alignment: .top) {
+                    stat("Complete", progressText, color: WyldColor.routeMain)
+                    Spacer(minLength: 8)
+                    stat("Return to start", returnEstimate.map { "~" + WyldFormat.duration($0) } ?? "—")
+                }
+                WyldProgressBar(value: progressFraction, tint: WyldColor.routeMain)
+                Text(returnEstimate == nil
+                     ? "Return time appears once there’s enough of your pace to estimate from."
+                     : "Return time is an estimate from your pace and the mapped route.")
+                    .font(.caption)
+                    .foregroundStyle(WyldColor.textTertiary)
+                    .fixedSize(horizontal: false, vertical: true)
+            } else {
+                HStack(alignment: .top) {
+                    stat("Distance", WyldFormat.distance(distanceMeters), color: WyldColor.routeMain)
+                    Spacer(minLength: 8)
+                    stat("Climb", "+\(Int(climbMeters.rounded())) m")
+                }
+                Text("No mapped route here yet — your walk is recorded from GPS.")
+                    .font(.caption)
+                    .foregroundStyle(WyldColor.textTertiary)
+                    .fixedSize(horizontal: false, vertical: true)
             }
-            WyldProgressBar(value: progressFraction, tint: WyldColor.routeMain)
-            Text(returnEstimate == nil
-                 ? "Return time appears once there’s enough of your pace to estimate from."
-                 : "Return time is an estimate from your pace and the mapped route.")
-                .font(.caption)
-                .foregroundStyle(WyldColor.textTertiary)
-                .fixedSize(horizontal: false, vertical: true)
             HStack(spacing: 8) {
                 if isPaused {
                     PillButton(title: "Resume", kind: .primary, action: onResume)

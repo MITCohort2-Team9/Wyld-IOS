@@ -24,6 +24,9 @@ struct CompletedTicketImage: View {
                 }
                 .accessibilityElement(children: .ignore)
                 .accessibilityLabel("\(ticket.name), partial trek")
+        } else if let record = ticket.record {
+            // Recorded trek: the live Adventure Card with the trek's own numbers.
+            RecordTicketFront(record: record)
         } else {
             Image(ticket.ticketImage)
                 .resizable()

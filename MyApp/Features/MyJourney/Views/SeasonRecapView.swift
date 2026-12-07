@@ -163,7 +163,7 @@ struct SeasonRecapView: View {
                 ForEach(Array(kept.enumerated()), id: \.element.id) { i, ticket in
                     Color.clear
                         .frame(width: 168, height: 246)
-                        .overlay(alignment: .top) { Image(ticket.ticketImage).resizable().scaledToFill() }
+                        .overlay(alignment: .top) { TicketFrontFace(ticket: ticket).scaledToFill() }
                         .clipShape(RoundedRectangle(cornerRadius: 8, style: .continuous))
                         .rarityGlow(ticket.rarity, strength: 0.7)
                         .rotationEffect(.degrees([-8, 0, 8][min(i, 2)]))

@@ -7,6 +7,8 @@ struct TrekFlowView: View {
     let run: TrekRun
     let onExit: (TrekFlowExit) -> Void
 
+    @Environment(AppEnvironment.self) private var env
+
     @State private var location = LocationPermission()
     @State private var path: [TrekFlowRoute]
 
@@ -20,26 +22,43 @@ struct TrekFlowView: View {
         ZStack {
             switch run.stage {
             case .trek:
-                NavigationStack(path: $path) {
-                    TrekStartView(run: run, location: location, onClose: { onExit(.cancel) }) {
-                        run.hasStarted = true
-                        path = [.active]
-                    }
-                    .navigationDestination(for: TrekFlowRoute.self) { route in
-                        switch route {
-                        case .active:
-                            TrekActiveView(run: run, location: location, path: $path, onExit: onExit)
-                        case .allQuests:
-                            TrekQuestListView()
-                        }
-                    }
+                if let trail = env.trails.trail(id: run.pass.trek.id) {
+                    // Active Trek: live map, GPS tracking, checkpoints, quests, finds.
+                    ActiveTrekStage(run: run, trail: trail, onExit: exit)
+                        .transition(.opacity)
+                } else {
+                    sampleTrek
                 }
-                .transition(.opacity)
             case .review, .reveal, .card, .wrapped:
-                TrekAfterFlow(run: run, onExit: onExit)
+                TrekAfterFlow(run: run, onExit: exit)
                     .transition(.opacity)
             }
         }
         .animation(.easeInOut(duration: 0.35), value: run.stage)
+    }
+
+    // Leaving the flow also clears a finished trek off the trail map.
+    private func exit(_ how: TrekFlowExit) {
+        if let trail = env.trails.trail(id: run.pass.trek.id) { env.controller(for: trail).resetAfterFinish() }
+        onExit(how)
+    }
+
+    // The original sample start / active screens, kept for treks with no trail data at all.
+    private var sampleTrek: some View {
+        NavigationStack(path: $path) {
+            TrekStartView(run: run, location: location, onClose: { onExit(.cancel) }) {
+                run.hasStarted = true
+                path = [.active]
+            }
+            .navigationDestination(for: TrekFlowRoute.self) { route in
+                switch route {
+                case .active:
+                    TrekActiveView(run: run, location: location, path: $path, onExit: onExit)
+                case .allQuests:
+                    TrekQuestListView()
+                }
+            }
+        }
+        .transition(.opacity)
     }
 }
