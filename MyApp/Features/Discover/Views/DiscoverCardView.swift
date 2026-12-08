@@ -6,8 +6,8 @@ struct DiscoverCardView: View {
     let trek: Trek
     let isFront: Bool
     let isPaused: Bool
-    // Front card: open the trail page. Peeking card: the deck brings it forward.
-    let onOpen: () -> Void
+    // Front card: open the trail page at the photo showing. Peeking card: the deck brings it forward.
+    let onOpen: (_ photoIndex: Int) -> Void
 
     @Environment(AppState.self) private var appState
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
@@ -37,7 +37,7 @@ struct DiscoverCardView: View {
             .contentShape(RoundedRectangle(cornerRadius: 28, style: .continuous))
             .onTapGesture(coordinateSpace: .local) { location in
                 // Peeking cards: any tap brings them forward (the deck decides via onOpen).
-                guard isFront else { onOpen(); return }
+                guard isFront else { onOpen(photoIndex); return }
                 handleTap(at: location.x, width: geo.size.width)
             }
         }
@@ -48,7 +48,7 @@ struct DiscoverCardView: View {
         .accessibilityLabel("\(trek.name), \(trek.location). \(trek.difficulty), \(trek.distanceLabel), \(trek.durationLabel), rated \(String(format: "%.1f", trek.rating)).")
         .accessibilityHint("Opens the trail page")
         .accessibilityAddTraits(.isButton)
-        .accessibilityAction { onOpen() }
+        .accessibilityAction { onOpen(photoIndex) }
         .accessibilityAction(named: "Next photo") { showPhoto(photoIndex + 1) }
         .accessibilityAction(named: appState.isSaved(trek) ? "Remove from saved" : "Save") { appState.toggleSaved(trek) }
     }
@@ -125,7 +125,7 @@ struct DiscoverCardView: View {
         } else if x > width * 0.75 {
             showPhoto(photoIndex + 1)
         } else {
-            onOpen()
+            onOpen(photoIndex)
         }
     }
 

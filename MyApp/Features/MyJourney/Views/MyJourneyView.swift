@@ -69,7 +69,7 @@ struct MyJourneyView: View {
 
             VStack(spacing: 0) {
                 header
-                    .padding(.top, JourneyStyle.y(56) - 2)
+                    .padding(.top, TabHeader.top)
                 controls
                     .padding(.top, 12)
                     .opacity(lifted == nil ? 1 : 0)
@@ -123,12 +123,7 @@ struct MyJourneyView: View {
     // "My Journey" title with the recap, Atlas and Stamps buttons.
     private var header: some View {
         HStack(spacing: 8) {
-            Text("My Journey")
-                .font(WyldType.display(38, relativeTo: .largeTitle))
-                .foregroundStyle(JourneyStyle.text)
-                .lineLimit(1)
-                .minimumScaleFactor(0.6)
-                .accessibilityAddTraits(.isHeader)
+            TabTitle(text: "My Journey", color: JourneyStyle.text)
             Spacer(minLength: 4)
             if appState.journeySegment == .completed {
                 JourneyCircleButton(systemImage: "sparkle", label: "Season recap") { showRecap = true }
@@ -137,7 +132,7 @@ struct MyJourneyView: View {
             JourneyCircleButton(systemImage: "map", label: "Atlas") { model.push(.atlas) }
             JourneyCircleButton(systemImage: "square.dashed", label: "Stamps") { model.push(.stamps) }
         }
-        .padding(.leading, 20)
+        .padding(.leading, TabHeader.leading)
         .padding(.trailing, 16)
         .animation(.easeOut(duration: 0.25), value: appState.journeySegment)
     }

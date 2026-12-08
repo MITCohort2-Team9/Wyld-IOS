@@ -5,6 +5,12 @@ import SwiftUI
 struct TrekDetailView: View {
     let trek: Trek
 
+    // Opens on the photo the Discover card was showing.
+    init(trek: Trek, startPhoto: Int = 0) {
+        self.trek = trek
+        _heroPhoto = State(initialValue: max(0, min(startPhoto, trek.photo.imageNames.count - 1)))
+    }
+
     @Environment(AppState.self) private var appState
     @Environment(\.dismiss) private var dismiss
     // How far the page has scrolled (drives the hero and header).
@@ -19,6 +25,8 @@ struct TrekDetailView: View {
     @State private var issued: TrekPlan?
     // A pass scheduled in the sheet waits here until the sheet has closed.
     @State private var pendingIssue: TrekPlan?
+    // Full-screen photos or finds.
+    @State private var story: StoryLaunch?
     // Hero photo and its progress bar. Kept in the view because they animate together.
     @State private var heroPhoto = 0
     @State private var heroProgress: CGFloat = 0
@@ -31,6 +39,11 @@ struct TrekDetailView: View {
     private let margin: CGFloat = 24
     private let photoDuration: Double = 3.2
     private let crossfade: Double = 0.9
+    // Inner padding of every card on the sheet (weather, offline, notes).
+    private let cardPadding: CGFloat = 16
+    // Story bars sit right under the status bar; the buttons go below them, as on Instagram.
+    private var barTop: CGFloat { safeTop + 6 }
+    private var controlsTop: CGFloat { barTop + 3 + 10 }
 
     var body: some View {
         ZStack(alignment: .top) {
@@ -78,10 +91,23 @@ struct TrekDetailView: View {
         .sheet(isPresented: $showMap) {
             TrailMapSheet(trek: trek, selectedRoute: $selectedRoute)
         }
+        .fullScreenCover(item: $story) { launch in
+            PhotoStoryViewer(trek: trek, items: launch.items, start: launch.start)
+        }
+    }
+
+    // Opens the photos full screen at the one showing.
+    private func openPhotos() {
+        story = StoryLaunch(items: trek.photoStories, start: heroPhoto)
+    }
+
+    // Opens a "What to expect now" find full screen.
+    private func openFind(_ i: Int) {
+        story = StoryLaunch(items: trek.findStories, start: i)
     }
 
     // Full-width photo at the top. It scrolls at half speed and stretches when pulled down.
-    // Tap the left or right third to change photo.
+    // Tap it to see the photos full screen.
     private var heroBlock: some View {
         let pull = max(0, -scrollY)
         let photoOffset = scrollY < 0 ? scrollY : scrollY * 0.5
@@ -111,21 +137,18 @@ struct TrekDetailView: View {
                 heroText
             }
             .contentShape(Rectangle())
-            .onTapGesture(coordinateSpace: .local) { location in
-                let w = geo.size.width
-                if location.x < w / 3 { showHeroPhoto(heroPhoto - 1) }
-                else if location.x > w * 2 / 3 { showHeroPhoto(heroPhoto + 1) }
-            }
+            .onTapGesture { openPhotos() }
             .overlay(alignment: .top) {
                 StoryProgressBar(count: photos.count, index: heroPhoto, progress: heroProgress)
-                    .padding(.horizontal, margin)
-                    .padding(.top, safeTop + 8 + 40 + 12)
+                    .padding(.horizontal, 12)
+                    .padding(.top, barTop)
                     .offset(y: photoOffset)
                     .opacity(heroTextOpacity)
             }
         }
         .frame(height: heroHeight)
         .accessibilityElement(children: .contain)
+        .accessibilityAction(named: "View photos full screen") { openPhotos() }
         .accessibilityAction(named: "Next photo") { showHeroPhoto(heroPhoto + 1) }
         .accessibilityAction(named: "Previous photo") { showHeroPhoto(heroPhoto - 1) }
     }
@@ -174,10 +197,13 @@ struct TrekDetailView: View {
                 Text(trek.name)
                     .font(WyldType.display(38, relativeTo: .largeTitle))
                     .foregroundStyle(Color.wyld.textOnPhoto)
-                Text(trek.location)
-                    .font(NewspaperFont.system(size: 14))
-                    .foregroundStyle(Color.wyld.textOnPhotoSecondary)
-                PhotoStatPill(text: trek.ratingLabel)
+                HStack(alignment: .center) {
+                    Text(trek.location)
+                        .font(NewspaperFont.system(size: 14))
+                        .foregroundStyle(Color.wyld.textOnPhotoSecondary)
+                    Spacer(minLength: 8)
+                    PhotoStatPill(text: trek.ratingLabel)
+                }
             }
         }
         .padding(.horizontal, margin)
@@ -192,7 +218,7 @@ struct TrekDetailView: View {
         let headerOpacity = Double(min(1, max(0, (scrollY - (heroHeight - 160)) / 60)))
         return ZStack {
             Rectangle().fill(.regularMaterial)
-                .frame(height: safeTop + 56)
+                .frame(height: controlsTop + 48)
                 .opacity(headerOpacity)
                 .overlay(alignment: .bottom) {
                     Text(trek.name)
@@ -200,7 +226,7 @@ struct TrekDetailView: View {
                         .foregroundStyle(Color.wyld.textPrimary)
                         .padding(.bottom, 18)
                         .opacity(headerOpacity)
-                        .frame(height: 56, alignment: .bottom)
+                        .frame(height: 48, alignment: .bottom)
                 }
             HStack {
                 PhotoGlassButton(systemImage: WYLDIcon.back.sfSymbol) { dismiss() }
@@ -215,8 +241,8 @@ struct TrekDetailView: View {
                 .glassEffect(.regular.interactive(), in: .circle)
             }
             .padding(.horizontal, 16)
-            .padding(.top, safeTop + 8)
-            .frame(maxHeight: safeTop + 56, alignment: .top)
+            .padding(.top, controlsTop)
+            .frame(maxHeight: controlsTop + 48, alignment: .top)
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
     }
@@ -224,13 +250,13 @@ struct TrekDetailView: View {
     // The white sheet with all the trek sections.
     private var sheet: some View {
         VStack(alignment: .leading, spacing: 0) {
-            trekInfo.padding(.top, 24)
-            weather.padding(.top, 26)
+            trekInfo.padding(.top, 28)
+            weather.padding(.top, 24)
             trailMap.padding(.top, 24)
-            expectNow.padding(.top, 26)
-            offlineCard.padding(.top, 26)
-            difficultyNote.padding(.top, 16)
-            knowBeforeYouGo.padding(.top, 16)
+            expectNow.padding(.top, 24)
+            offlineCard.padding(.top, 24)
+            difficultyNote.padding(.top, 12)
+            knowBeforeYouGo.padding(.top, 12)
         }
         .padding(.horizontal, margin)
         .padding(.bottom, 40)
@@ -293,8 +319,7 @@ struct TrekDetailView: View {
                 }
             }
         }
-        .padding(.horizontal, 14)
-        .frame(height: 116)
+        .padding(cardPadding)
         .background(Color.wyld.surfaceMuted, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
     }
 
@@ -306,10 +331,10 @@ struct TrekDetailView: View {
                 Spacer()
                 Text("\(trek.routes.count) routes").font(NewspaperFont.system(size: 13)).foregroundStyle(Color.wyld.textSecondary)
             }
-            TrailMapPreview(routeCount: trek.routes.count, selected: selectedRoute, seed: trek.mapSeed)
+            TrailMapView(trek: trek, selectedRoute: selectedRoute, onTapFind: openFind)
                 .frame(height: 190)
-                .padding(.top, 12)
                 .clipShape(RoundedRectangle(cornerRadius: 20, style: .continuous))
+                .padding(.top, 12)
                 .overlay(alignment: .bottomLeading) {
                     Button { showMap = true } label: {
                         Text("Open map")
@@ -336,7 +361,7 @@ struct TrekDetailView: View {
             .scrollClipDisabled()
             .padding(.top, 12)
 
-            Text("Sample routes · details on the map")
+            Text("Sample routes · photo pins show what to expect now")
                 .font(NewspaperFont.system(size: 12)).foregroundStyle(Color.wyld.textSecondary)
                 .padding(.top, 8)
         }
@@ -349,7 +374,11 @@ struct TrekDetailView: View {
             ScrollView(.horizontal) {
                 HStack(spacing: 12) {
                     ForEach(Array(trek.finds.enumerated()), id: \.offset) { i, find in
-                        FindCard(find: find, imageName: trek.findImageName(i))
+                        Button { openFind(i) } label: {
+                            FindCard(find: find, imageName: trek.findImageName(i))
+                        }
+                        .buttonStyle(PressScaleStyle())
+                        .accessibilityHint("Opens the photo full screen with where it was seen")
                     }
                 }
                 .scrollTargetLayout()
@@ -390,8 +419,7 @@ struct TrekDetailView: View {
             .buttonStyle(PressScaleStyle())
             .disabled(download != .idle)
         }
-        .padding(.horizontal, 14)
-        .frame(height: 64)
+        .padding(cardPadding)
         .overlay(RoundedRectangle(cornerRadius: 16, style: .continuous).stroke(Color.wyld.separator))
         .sensoryFeedback(.success, trigger: download == .done)
     }
@@ -403,7 +431,7 @@ struct TrekDetailView: View {
             Text("Difficulty is community-based: it reflects how people who completed this trek rated it.")
                 .font(NewspaperFont.system(size: 12)).foregroundStyle(Color.wyld.textTertiary)
         }
-        .padding(14)
+        .padding(cardPadding)
         .frame(maxWidth: .infinity, alignment: .leading)
         .background(Color.wyld.surfaceMuted, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
     }
@@ -443,7 +471,7 @@ struct TrekDetailView: View {
                 .transition(.opacity.combined(with: .move(edge: .top)))
             }
         }
-        .padding(16)
+        .padding(cardPadding)
         .background(Color.wyld.alertBackground, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
         .clipped()
     }

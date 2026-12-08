@@ -82,16 +82,12 @@ struct TrailMapPreview: View {
             ctx.stroke(lane, with: .color(street), style: StrokeStyle(lineWidth: 4, lineCap: .round))
 
             // 5 · Routes (placeholder geometry)
-            let start = CGPoint(x: w * 0.14, y: h * 0.84)
-            let summit = CGPoint(x: w * 0.76, y: h * 0.3)
-            let routes: [Path] = [
-                curve(start, summit, CGPoint(x: w * 0.36, y: h * 0.78), CGPoint(x: w * 0.52, y: h * 0.36)),
-                curve(start, summit, CGPoint(x: w * 0.2, y: h * 0.42), CGPoint(x: w * 0.46, y: h * 0.18)),
-                curve(summit, CGPoint(x: w * 0.58, y: h * 0.98), CGPoint(x: w * 0.9, y: h * 0.58), CGPoint(x: w * 0.62, y: h * 0.8)),
-            ]
+            let routes = TrailMapGeometry.routes(in: size).map(\.path)
+            let start = TrailMapGeometry.start(in: size)
+            let summit = TrailMapGeometry.summit(in: size)
             let count = min(routeCount, routes.count)
             for i in 0..<count where i != selected {
-                ctx.stroke(routes[i], with: .color(routeDark.opacity(0.55)), style: StrokeStyle(lineWidth: 2, lineCap: .round, dash: [5, 5]))
+                ctx.stroke(routes[i], with: .color(routeDark.opacity(0.35)), style: StrokeStyle(lineWidth: 2, lineCap: .round, dash: [5, 5]))
             }
             if selected < count {
                 ctx.stroke(routes[selected], with: .color(routeGreen), style: StrokeStyle(lineWidth: 13, lineCap: .round, lineJoin: .round))
@@ -107,14 +103,6 @@ struct TrailMapPreview: View {
         }
         .animation(.snappy, value: selected)
         .accessibilityLabel("Illustrated trail map, sample routes")
-    }
-
-    // A curved line from a to b.
-    private func curve(_ a: CGPoint, _ b: CGPoint, _ c1: CGPoint, _ c2: CGPoint) -> Path {
-        var p = Path()
-        p.move(to: a)
-        p.addCurve(to: b, control1: c1, control2: c2)
-        return p
     }
 
     // Soft irregular closed shape.
@@ -135,5 +123,49 @@ struct TrailMapPreview: View {
         }
         p.closeSubpath()
         return p
+    }
+}
+
+// The placeholder route curves on the illustrated map, shared by the drawing, the route
+// labels and the "What to expect now" pins so they all line up.
+enum TrailMapGeometry {
+    // One route: a cubic curve from a to b.
+    struct Curve {
+        let a: CGPoint, c1: CGPoint, c2: CGPoint, b: CGPoint
+
+        var path: Path {
+            var p = Path()
+            p.move(to: a)
+            p.addCurve(to: b, control1: c1, control2: c2)
+            return p
+        }
+
+        // The point a fraction t (0…1) of the way along the curve.
+        func point(at t: CGFloat) -> CGPoint {
+            let u = 1 - t
+            let x = u * u * u * a.x + 3 * u * u * t * c1.x + 3 * u * t * t * c2.x + t * t * t * b.x
+            let y = u * u * u * a.y + 3 * u * u * t * c1.y + 3 * u * t * t * c2.y + t * t * t * b.y
+            return CGPoint(x: x, y: y)
+        }
+    }
+
+    static func start(in size: CGSize) -> CGPoint { CGPoint(x: size.width * 0.14, y: size.height * 0.84) }
+    static func summit(in size: CGSize) -> CGPoint { CGPoint(x: size.width * 0.76, y: size.height * 0.3) }
+
+    static func routes(in size: CGSize) -> [Curve] {
+        let w = size.width, h = size.height
+        let start = start(in: size), summit = summit(in: size)
+        return [
+            Curve(a: start, c1: CGPoint(x: w * 0.36, y: h * 0.78), c2: CGPoint(x: w * 0.52, y: h * 0.36), b: summit),
+            Curve(a: start, c1: CGPoint(x: w * 0.2, y: h * 0.42), c2: CGPoint(x: w * 0.46, y: h * 0.18), b: summit),
+            Curve(a: summit, c1: CGPoint(x: w * 0.9, y: h * 0.58), c2: CGPoint(x: w * 0.62, y: h * 0.8), b: CGPoint(x: w * 0.58, y: h * 0.98)),
+        ]
+    }
+
+    // Where a route's name label sits.
+    static func labelPoint(route: Int, in size: CGSize) -> CGPoint {
+        let all = routes(in: size)
+        guard all.indices.contains(route) else { return summit(in: size) }
+        return all[route].point(at: 0.5)
     }
 }

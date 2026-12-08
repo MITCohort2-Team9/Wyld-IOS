@@ -44,14 +44,14 @@ struct AtlasView: View {
                 .allowsHitTesting(false)
         }
         .overlay(alignment: .top) {
+            // Same back button as the trail page.
             HStack {
-                Text("My Journey").font(WyldType.display(36, relativeTo: .largeTitle)).foregroundStyle(.white).accessibilityAddTraits(.isHeader)
+                PhotoGlassButton(systemImage: WYLDIcon.back.sfSymbol) { dismiss() }
+                    .accessibilityLabel("Back")
                 Spacer()
-                JourneyCircleButton(systemImage: "map", fill: .white, tint: JourneyStyle.ink, label: "Close map") { dismiss() }
-                    .accessibilityAddTraits(.isSelected)
             }
-            .padding(.leading, 20)
-            .padding(.trailing, 16)
+            .padding(.horizontal, 16)
+            .padding(.top, 8)
         }
         .toolbar(.hidden, for: .navigationBar)
         .swipeBackEnabled()

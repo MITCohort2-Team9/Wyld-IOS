@@ -7,16 +7,19 @@ struct DiscoverView: View {
     @State private var path: [Trek] = []
     // Which card is in front.
     @State private var model = DiscoverViewModel()
+    // The photo each card showed when it was opened, so the trail page starts on it.
+    @State private var openedPhoto: [String: Int] = [:]
     @Namespace private var zoom
 
     var body: some View {
         NavigationStack(path: $path) {
             VStack(alignment: .leading, spacing: 0) {
                 header
-                    .padding(.horizontal, 20)
-                    .padding(.top, 8)
+                    .padding(.horizontal, TabHeader.leading)
+                    .padding(.top, TabHeader.top)
 
-                DiscoverDeck(model: model, zoomNamespace: zoom) { trek in
+                DiscoverDeck(model: model, zoomNamespace: zoom) { trek, photo in
+                    openedPhoto[trek.id] = photo
                     path.append(trek)
                 }
                 .padding(.top, 18)
@@ -29,7 +32,7 @@ struct DiscoverView: View {
             .background { DiscoverBackdrop(photoName: model.current.photo.imageNames[0]) }
             .toolbar(.hidden, for: .navigationBar)
             .navigationDestination(for: Trek.self) { trek in
-                TrekDetailView(trek: trek)
+                TrekDetailView(trek: trek, startPhoto: openedPhoto[trek.id] ?? 0)
                     .navigationTransition(.zoom(sourceID: trek.id, in: zoom))
                     .toolbar(.hidden, for: .tabBar)
             }
@@ -39,9 +42,7 @@ struct DiscoverView: View {
     // Title, subtitle, "For you" line and the counter.
     private var header: some View {
         VStack(alignment: .leading, spacing: 2) {
-            Text("Discover")
-                .font(WyldType.display(38, relativeTo: .largeTitle))
-                .foregroundStyle(Color.wyld.textPrimary)
+            TabTitle(text: "Discover")
             Text("Treks, forts and waterfalls near Pune")
                 .font(NewspaperFont.system(size: 14))
                 .foregroundStyle(Color.wyld.textSecondary)

@@ -22,8 +22,8 @@ struct ExploreHomeView: View {
                     }
                     offlineNotice
                 }
-                .padding(.horizontal, 20)
-                .padding(.top, 56 + topAdjust)
+                .padding(.horizontal, TabHeader.leading)
+                .padding(.top, TabHeader.top)
                 .padding(.bottom, 130)
             }
             .scrollIndicators(.hidden)
@@ -37,7 +37,7 @@ struct ExploreHomeView: View {
             .padding(.bottom, 16)
             .animation(.easeInOut(duration: 0.2), value: store.filters.activeCount)
         }
-        .ignoresSafeArea(edges: [.top, .bottom])
+        .ignoresSafeArea(edges: .bottom)
         .background(ExploreColor.bgBase.ignoresSafeArea())
     }
 
@@ -45,7 +45,7 @@ struct ExploreHomeView: View {
     private var header: some View {
         Button { store.isSearching = true } label: {
             HStack {
-                ExploreDisplayTitle(text: "Explore")
+                TabTitle(text: "Explore", color: ExploreColor.textPrimary)
                 Spacer(minLength: 8)
                 HStack(spacing: 5) {
                     Image(systemName: "location")

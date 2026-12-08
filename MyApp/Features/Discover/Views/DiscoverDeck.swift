@@ -5,7 +5,7 @@ import SwiftUI
 struct DiscoverDeck: View {
     let model: DiscoverViewModel
     let zoomNamespace: Namespace.ID
-    let onOpen: (Trek) -> Void
+    let onOpen: (Trek, _ photoIndex: Int) -> Void
 
     // How far the front card has been dragged. Kept here because it drives the animation.
     @State private var dragX: CGFloat = 0
@@ -34,8 +34,8 @@ struct DiscoverDeck: View {
                             trek: trek,
                             isFront: isFront,
                             isPaused: isDragging,
-                            onOpen: {
-                                if isFront { onOpen(trek) } else { step(rel > 0 ? 1 : -1) }
+                            onOpen: { photo in
+                                if isFront { onOpen(trek, photo) } else { step(rel > 0 ? 1 : -1) }
                             }
                         )
                         .matchedTransitionSource(id: trek.id, in: zoomNamespace) { source in
