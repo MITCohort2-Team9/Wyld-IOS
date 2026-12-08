@@ -1,6 +1,6 @@
 import SwiftUI
 
-// The Discover tab: blurred photo background, header with a "1 / 4" counter, the card deck and page dots.
+// The Discover tab: blurred photo background, header and the card deck.
 // Tapping the front card zooms it open into the trail page.
 struct DiscoverView: View {
     // Treks pushed on top of Discover (the trail page).
@@ -23,11 +23,7 @@ struct DiscoverView: View {
                     path.append(trek)
                 }
                 .padding(.top, 18)
-
-                PageDots(count: model.treks.count, index: model.index)
-                    .frame(maxWidth: .infinity)
-                    .padding(.top, 14)
-                    .padding(.bottom, 12)
+                .padding(.bottom, 16)
             }
             .background { DiscoverBackdrop(photoName: model.current.photo.imageNames[0]) }
             .toolbar(.hidden, for: .navigationBar)
@@ -39,26 +35,17 @@ struct DiscoverView: View {
         }
     }
 
-    // Title, subtitle, "For you" line and the counter.
+    // Title, subtitle and the "For you" line.
     private var header: some View {
         VStack(alignment: .leading, spacing: 2) {
             TabTitle(text: "Discover")
             Text("Treks, forts and waterfalls near Pune")
                 .font(NewspaperFont.system(size: 14))
                 .foregroundStyle(Color.wyld.textSecondary)
-            HStack {
-                Text("For you · Hiking, Waterfalls, Viewpoints")
-                    .font(NewspaperFont.system(size: 13, weight: .semibold))
-                    .foregroundStyle(Color.wyld.forestMid)
-                Spacer()
-                Text(model.counterText)
-                    .font(NewspaperFont.system(size: 13, weight: .medium))
-                    .monospacedDigit()
-                    .foregroundStyle(Color.wyld.textSecondary)
-                    .contentTransition(.numericText(value: Double(model.index)))
-                    .animation(.snappy, value: model.index)
-            }
-            .padding(.top, 10)
+            Text("For you · Hiking, Waterfalls, Viewpoints")
+                .font(NewspaperFont.system(size: 13, weight: .semibold))
+                .foregroundStyle(Color.wyld.forestMid)
+                .padding(.top, 10)
         }
     }
 }
