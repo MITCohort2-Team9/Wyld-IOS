@@ -28,10 +28,8 @@ struct CompletedTicketImage: View {
             // Recorded trek: the live Adventure Card with the trek's own numbers.
             RecordTicketFront(record: record)
         } else {
-            Image(ticket.ticketImage)
-                .resizable()
-                .clipShape(RoundedRectangle(cornerRadius: cornerRadius, style: .continuous))
-                .accessibilityLabel("\(ticket.name) ticket, \(ticket.rarity.rawValue)")
+            // Sample ticket: drawn live from its own text (not the Figma picture).
+            SampleTicketFront(ticket: ticket)
         }
     }
 }

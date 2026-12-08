@@ -58,17 +58,17 @@ struct CheckpointPin: View {
             switch state {
             case .locked:
                 DropPin(fill: AtlasPalette.oxbloodFaded, width: 26) {
-                    Image(systemName: "lock.fill").font(.system(size: 6.5, weight: .bold))
+                    Image(systemName: "lock.fill").font(NewspaperFont.system(size: 6.5, weight: .bold))
                         .foregroundStyle(AtlasPalette.oxbloodFaded)
                 }
             case .available:
                 DropPin(fill: AtlasPalette.oxblood, width: 32) {
-                    Image(systemName: "flag.fill").font(.system(size: 8, weight: .bold))
+                    Image(systemName: "flag.fill").font(NewspaperFont.system(size: 8, weight: .bold))
                         .foregroundStyle(AtlasPalette.oxblood)
                 }
             case .completed:
                 DropPin(fill: AtlasPalette.oxblood, width: 28) {
-                    Image(systemName: "checkmark").font(.system(size: 7.5, weight: .heavy))
+                    Image(systemName: "checkmark").font(NewspaperFont.system(size: 7.5, weight: .heavy))
                         .foregroundStyle(AtlasPalette.oxblood)
                 }
             }
@@ -87,7 +87,7 @@ struct SpecialPlacePin: View {
     var body: some View {
         DropPin(fill: AtlasPalette.olive, width: 28) {
             Image(systemName: place.kind.systemImage)
-                .font(.system(size: 7, weight: .bold))
+                .font(NewspaperFont.system(size: 7, weight: .bold))
                 .foregroundStyle(AtlasPalette.olive)
         }
         .scaleEffect(isSelected ? 1.18 : 1, anchor: .bottom)
@@ -109,7 +109,7 @@ struct AtlasLabel: View {
 
     var body: some View {
         Text(text)
-            .font(.system(size: 11, weight: .medium, design: .serif).italic())
+            .font(NewspaperFont.system(size: 11, weight: .medium, design: .serif).italic())
             .foregroundStyle(Color(hex: 0x4A4238))
             .shadow(color: AtlasPalette.paperColor, radius: 0.8)
             .shadow(color: AtlasPalette.paperColor, radius: 0.8)

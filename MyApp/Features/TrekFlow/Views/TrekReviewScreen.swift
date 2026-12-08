@@ -41,7 +41,7 @@ struct TrekReviewScreen: View {
                     }
                     .padding(.leading, 16)
                     Text("Takes 20 seconds. Helps the next person decide.")
-                        .font(.system(size: 14))
+                        .font(NewspaperFont.system(size: 14))
                         .foregroundStyle(JourneyStyle.text.opacity(0.65))
                         .padding(.leading, 20)
                         .padding(.top, 4)
@@ -50,7 +50,7 @@ struct TrekReviewScreen: View {
                         ForEach(ratings, id: \.self) { rating in
                             Button { withAnimation(.easeOut(duration: 0.2)) { run.rating = rating } } label: {
                                 Text(rating)
-                                    .font(.system(size: 14, weight: .medium))
+                                    .font(NewspaperFont.system(size: 14, weight: .medium))
                                     .foregroundStyle(JourneyStyle.text)
                                     .frame(width: 66, height: 40)
                                     .background(run.rating == rating ? JourneyStyle.laterite : .white.opacity(0.08), in: Capsule())
@@ -63,7 +63,7 @@ struct TrekReviewScreen: View {
                     .padding(.top, 24)
 
                     Text("What did you actually see?")
-                        .font(.system(size: 17, weight: .semibold))
+                        .font(NewspaperFont.system(size: 17, weight: .semibold))
                         .foregroundStyle(JourneyStyle.text)
                         .padding(.leading, 20)
                         .padding(.top, 28)
@@ -96,7 +96,7 @@ struct TrekReviewScreen: View {
                             if run.record != nil { capturingFind = true } else { camera = TrekCameraRequest(quest: nil) }
                         } label: {
                             Text("+ Something else")
-                                .font(.system(size: 11, weight: .semibold))
+                                .font(NewspaperFont.system(size: 11, weight: .semibold))
                                 .foregroundStyle(JourneyStyle.text)
                                 .frame(width: 111, height: 120, alignment: .bottomLeading)
                                 .padding(.leading, 8).padding(.bottom, 8)
@@ -111,7 +111,7 @@ struct TrekReviewScreen: View {
                     Text(run.record?.findings.isEmpty == true
                          ? "You didn’t log any finds on this trek. Add one you remember with “+ Something else”."
                          : "\(run.selectedFinds.count) finds from your log are pre-selected. Unverified finds stay “Reported”.")
-                        .font(.system(size: 12))
+                        .font(NewspaperFont.system(size: 12))
                         .foregroundStyle(JourneyStyle.text.opacity(0.6))
                         .padding(.horizontal, 20)
                         .padding(.top, 14)
@@ -120,7 +120,7 @@ struct TrekReviewScreen: View {
                               prompt: Text("Tell the next explorer (optional)").foregroundStyle(JourneyStyle.text.opacity(0.5)),
                               axis: .vertical)
                         .lineLimit(2...3)
-                        .font(.system(size: 15))
+                        .font(NewspaperFont.system(size: 15))
                         .foregroundStyle(JourneyStyle.text)
                         .padding(14)
                         .frame(width: 353, alignment: .topLeading)
@@ -135,7 +135,7 @@ struct TrekReviewScreen: View {
             .scrollDismissesKeyboard(.interactively)
             .safeAreaInset(edge: .bottom) {
                 JourneyCapsuleButton(title: "Continue", width: 353, height: 54, fill: JourneyStyle.laterite,
-                                     font: .system(size: 17, weight: .semibold)) {
+                                     font: NewspaperFont.system(size: 17, weight: .semibold)) {
                     saveReview()
                     onContinue()
                 }
@@ -187,7 +187,7 @@ struct TrekReviewScreen: View {
                 .overlay(alignment: .bottomLeading) {
                     LinearGradient(colors: [.clear, .black.opacity(0.6)], startPoint: .center, endPoint: .bottom)
                         .overlay(alignment: .bottomLeading) {
-                            Text(label).font(.system(size: 11, weight: .semibold)).foregroundStyle(.white).padding(8)
+                            Text(label).font(NewspaperFont.system(size: 11, weight: .semibold)).foregroundStyle(.white).padding(8)
                         }
                 }
                 .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))

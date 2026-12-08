@@ -7,7 +7,7 @@ struct PhotoStatPill: View {
 
     var body: some View {
         Text(text)
-            .font(.system(size: 12, weight: .semibold))
+            .font(NewspaperFont.system(size: 12, weight: .semibold))
             .foregroundStyle(Color.wyld.textOnPhoto)
             .padding(.horizontal, 10)
             .frame(height: 26)

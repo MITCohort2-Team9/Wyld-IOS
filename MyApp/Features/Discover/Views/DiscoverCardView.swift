@@ -104,7 +104,7 @@ struct DiscoverCardView: View {
                 .lineLimit(2)
                 .minimumScaleFactor(0.8)
             Text(trek.location)
-                .font(.system(size: 14))
+                .font(NewspaperFont.system(size: 14))
                 .foregroundStyle(Color.wyld.textOnPhotoSecondary)
             HStack(spacing: 6) {
                 PhotoStatPill(text: trek.difficulty, fill: Color.wyld.difficulty(trek.difficulty))

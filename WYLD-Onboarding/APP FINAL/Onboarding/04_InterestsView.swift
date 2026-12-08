@@ -34,7 +34,7 @@ struct InterestsView: View {
                 Text("Choose your interests")
                     .font(WyldType.display(26, relativeTo: .title3))
                 Text("Discover places that match what you love.")
-                    .font(.footnote)
+                    .font(NewspaperFont.font(.footnote))
                     .foregroundStyle(.secondary)
             }
             .multilineTextAlignment(.center)
@@ -66,7 +66,7 @@ struct InterestsView: View {
         .safeAreaInset(edge: .bottom) {
             VStack(spacing: 12) {
                 Text(statusText)
-                    .font(.caption.weight(showMinimumHint ? .semibold : .regular))
+                    .font(NewspaperFont.font(.caption).weight(showMinimumHint ? .semibold : .regular))
                     .foregroundStyle(showMinimumHint ? WyldTheme.error : .secondary)
                     .contentTransition(.numericText())
                     .keyframeAnimator(initialValue: 0.0, trigger: nudgeCount) { content, offset in
@@ -129,14 +129,14 @@ private struct InterestTile: View {
                 }
                 .overlay(alignment: .bottomLeading) {
                     Text(interest.title)
-                        .font(.caption.weight(.semibold))
+                        .font(NewspaperFont.font(.caption).weight(.semibold))
                         .foregroundStyle(.white)
                         .padding(8)
                 }
                 .overlay(alignment: .topTrailing) {
                     if isSelected {
                         Image(systemName: "checkmark")
-                            .font(.caption2.bold())
+                            .font(NewspaperFont.font(.caption2).bold())
                             .foregroundStyle(.white)
                             .frame(width: 24, height: 24)
                             .background(WyldTheme.forest, in: .circle)

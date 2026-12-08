@@ -47,7 +47,7 @@ struct ExploreTrailMapPreview: View {
     // "Open map" button label.
     private var openMapLabel: some View {
         Text("Open map")
-            .font(.system(size: 14, weight: .semibold))
+            .font(NewspaperFont.system(size: 14, weight: .semibold))
             .foregroundStyle(ExploreColor.schedule)
             .frame(width: 112, height: 36)
             .background(Capsule().fill(.white))

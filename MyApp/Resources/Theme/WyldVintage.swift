@@ -47,7 +47,7 @@ enum WyldPalette {
 enum WyldType {
     /// PostScript name of Old Newspaper Types (display name "Old Newspaper Types";
     /// the PostScript name has no spaces — checked with CoreText).
-    static let displayFontName = "OldNewspaperTypes"
+    static let displayFontName = NewspaperFont.name
 
     /// Headline face. Grows with Dynamic Type relative to `style`.
     static func display(_ size: CGFloat, relativeTo style: Font.TextStyle = .title) -> Font {
@@ -62,7 +62,7 @@ enum WyldType {
 
     /// Small caps-style label: mono, uppercase, tracked (like a printed form).
     static func label(_ size: CGFloat = 11) -> Font {
-        .custom("MartianMono-SemiBold", size: size, relativeTo: .caption)
+        NewspaperFont.scaled(size, relativeTo: .caption)
     }
 
     /// True once the display font is registered (UIAppFonts in MyApp-Info.plist).
@@ -208,7 +208,7 @@ struct VintageStamp: View {
                 .minimumScaleFactor(0.6)
             if let subtitle {
                 Text(subtitle.uppercased())
-                    .font(.custom("MartianMono-SemiBold", fixedSize: 7.5))
+                    .font(NewspaperFont.fixed(7.5))
                     .tracking(0.8)
                     .lineLimit(1)
                     .minimumScaleFactor(0.6)

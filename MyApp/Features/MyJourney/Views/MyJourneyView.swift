@@ -93,7 +93,7 @@ struct MyJourneyView: View {
         .overlay(alignment: .top) {
             if let toast = appState.toast {
                 Text(toast.text)
-                    .font(.system(size: 13, weight: .semibold))
+                    .font(NewspaperFont.system(size: 13, weight: .semibold))
                     .foregroundStyle(JourneyStyle.ink)
                     .frame(width: 240, height: 40)
                     .background(JourneyStyle.text, in: Capsule())
@@ -107,7 +107,7 @@ struct MyJourneyView: View {
         .sensoryFeedback(.success, trigger: appState.toast?.id) { _, new in new != nil }
         .overlay(alignment: .bottom) {
             Text(hint)
-                .font(.system(size: 12))
+                .font(NewspaperFont.system(size: 12))
                 .foregroundStyle(JourneyStyle.text.opacity(0.55))
                 .padding(.bottom, 14)
                 .opacity(lifted == nil && !model.showsGrid ? 1 : 0)
@@ -126,8 +126,10 @@ struct MyJourneyView: View {
             Text("My Journey")
                 .font(WyldType.display(38, relativeTo: .largeTitle))
                 .foregroundStyle(JourneyStyle.text)
+                .lineLimit(1)
+                .minimumScaleFactor(0.6)
                 .accessibilityAddTraits(.isHeader)
-            Spacer()
+            Spacer(minLength: 4)
             if appState.journeySegment == .completed {
                 JourneyCircleButton(systemImage: "sparkle", label: "Season recap") { showRecap = true }
                     .transition(.scale.combined(with: .opacity))
@@ -162,7 +164,7 @@ struct MyJourneyView: View {
                     }
                 } label: {
                     Text(segment.rawValue)
-                        .font(.system(size: 13, weight: selected ? .semibold : .regular))
+                        .font(NewspaperFont.system(size: 13, weight: selected ? .semibold : .regular))
                         .foregroundStyle(selected ? JourneyStyle.ink : JourneyStyle.text)
                         .frame(width: 96, height: 32)
                         .background {
@@ -199,7 +201,7 @@ struct MyJourneyView: View {
             withAnimation(.easeOut(duration: 0.25)) { action() }
         } label: {
             Image(systemName: symbol)
-                .font(.system(size: 11, weight: .bold))
+                .font(NewspaperFont.system(size: 11, weight: .bold))
                 .foregroundStyle(selected ? JourneyStyle.ink : JourneyStyle.text)
                 .frame(width: 26, height: 26)
                 .background(selected ? JourneyStyle.text : .clear, in: Circle())

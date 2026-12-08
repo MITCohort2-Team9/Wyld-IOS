@@ -22,11 +22,11 @@ struct ExploreSearchView: View {
             HStack(spacing: 10) {
                 HStack(spacing: 8) {
                     Image(systemName: "magnifyingglass")
-                        .font(.system(size: 14, weight: .medium))
+                        .font(NewspaperFont.system(size: 14, weight: .medium))
                         .foregroundStyle(ExploreColor.textTertiary)
                         .frame(width: 16, height: 16)
                     TextField("", text: $store.searchText)
-                        .font(.system(size: 17))
+                        .font(NewspaperFont.system(size: 17))
                         .foregroundStyle(ExploreColor.textPrimary)
                         .tint(ExploreColor.textPrimary)
                         .focused($focused)
@@ -41,7 +41,7 @@ struct ExploreSearchView: View {
                 .overlay(Capsule().strokeBorder(ExploreColor.textPrimary, lineWidth: 1.5))
 
                 Button("Cancel") { close() }
-                    .font(.system(size: 17))
+                    .font(NewspaperFont.system(size: 17))
                     .foregroundStyle(ExploreColor.actionPrimaryText)
             }
             .padding(.horizontal, 20)
@@ -64,12 +64,12 @@ struct ExploreSearchView: View {
         VStack(alignment: .leading, spacing: 0) {
             HStack {
                 Text("Recent")
-                    .font(.system(size: 17, weight: .semibold))
+                    .font(NewspaperFont.system(size: 17, weight: .semibold))
                     .foregroundStyle(ExploreColor.textPrimary)
                 Spacer()
                 // "Clear recent" has no prototype connection in Figma.
                 Text("Clear recent")
-                    .font(.system(size: 15))
+                    .font(NewspaperFont.system(size: 15))
                     .foregroundStyle(ExploreColor.actionPrimaryText)
             }
             .padding(.vertical, 6)
@@ -92,11 +92,11 @@ struct ExploreSearchView: View {
     private func recentRow(_ title: String, action: (() -> Void)?) -> some View {
         let row = HStack(spacing: 12) {
             Image(systemName: "clock")
-                .font(.system(size: 12))
+                .font(NewspaperFont.system(size: 12))
                 .foregroundStyle(ExploreColor.textTertiary)
                 .frame(width: 14, height: 14)
             Text(title)
-                .font(.system(size: 17))
+                .font(NewspaperFont.system(size: 17))
                 .foregroundStyle(ExploreColor.textPrimary)
                 .frame(maxWidth: .infinity, alignment: .leading)
         }
@@ -115,7 +115,7 @@ struct ExploreSearchView: View {
     private var browseByType: some View {
         VStack(alignment: .leading, spacing: 8) {
             Text("Browse by type")
-                .font(.system(size: 17, weight: .semibold))
+                .font(NewspaperFont.system(size: 17, weight: .semibold))
                 .foregroundStyle(ExploreColor.textPrimary)
             // Chips have no prototype connection in Figma (shown as designed).
             ExploreFlowLayout(spacing: 8) {

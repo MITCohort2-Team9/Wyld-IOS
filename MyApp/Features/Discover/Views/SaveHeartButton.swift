@@ -9,7 +9,7 @@ struct SaveHeartButton: View {
     var body: some View {
         Button(action: action) {
             Image(systemName: isSaved ? "heart.fill" : "heart")
-                .font(.system(size: 17, weight: .semibold))
+                .font(NewspaperFont.system(size: 17, weight: .semibold))
                 .foregroundStyle(isSaved ? Color.wyld.difficultyHard : Color.wyld.textPrimary)
                 .symbolEffect(.bounce, value: isSaved)
                 .contentTransition(.symbolEffect(.replace))

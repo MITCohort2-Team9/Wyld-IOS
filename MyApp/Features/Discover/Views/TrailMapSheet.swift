@@ -17,7 +17,7 @@ struct TrailMapSheet: View {
                         withAnimation(.snappy) { selectedRoute = i }
                     } label: {
                         HStack {
-                            Text(route).font(.system(size: 16, weight: .semibold)).foregroundStyle(Color.wyld.textPrimary)
+                            Text(route).font(NewspaperFont.system(size: 16, weight: .semibold)).foregroundStyle(Color.wyld.textPrimary)
                             Spacer()
                             if i == selectedRoute {
                                 Image(systemName: "checkmark.circle.fill").foregroundStyle(Color.wyld.forest)
@@ -29,7 +29,7 @@ struct TrailMapSheet: View {
                     .buttonStyle(.plain)
                 }
                 Text("Illustration with placeholder paths · real routes come from OpenStreetMap in the map module.")
-                    .font(.system(size: 12)).foregroundStyle(Color.wyld.textSecondary)
+                    .font(NewspaperFont.system(size: 12)).foregroundStyle(Color.wyld.textSecondary)
                 Spacer()
             }
             .padding(20)

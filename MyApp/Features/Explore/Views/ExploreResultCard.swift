@@ -9,11 +9,11 @@ struct ExploreResultCard: View {
             ExploreCoverPhoto(hash: row.photo).frame(height: 150)
             VStack(alignment: .leading, spacing: 3) {
                 Text(row.title)
-                    .font(.system(size: 17, weight: .semibold))
+                    .font(NewspaperFont.system(size: 17, weight: .semibold))
                     .foregroundStyle(ExploreColor.textPrimary)
                     .frame(height: 22)
                 Text(row.meta)
-                    .font(.system(size: 13))
+                    .font(NewspaperFont.system(size: 13))
                     .foregroundStyle(ExploreColor.textSecondary)
                     .frame(height: 18)
                 Text(row.status.uppercased())

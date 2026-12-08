@@ -12,7 +12,7 @@ struct ExploreHomeBottomBar: View {
         HStack(spacing: 12) {
             Button(action: onDiscover) {
                 Image(systemName: "safari")
-                    .font(.system(size: 21))
+                    .font(NewspaperFont.system(size: 21))
                     .foregroundStyle(ExploreColor.safariIcon)
                     .frame(width: 62, height: 62)
                     .background(pillBackground(Circle()))
@@ -24,7 +24,7 @@ struct ExploreHomeBottomBar: View {
                 Button(action: onSearch) {
                     HStack(spacing: 10) {
                         Image(systemName: "magnifyingglass")
-                            .font(.system(size: 17, weight: .medium))
+                            .font(NewspaperFont.system(size: 17, weight: .medium))
                             .frame(width: 20, height: 20)
                         Text("Search trails").font(ExploreFont.inter(17))
                     }
@@ -39,13 +39,13 @@ struct ExploreHomeBottomBar: View {
                 // Filter button at the right end of the pill (smaller than Figma's 52 pt, per review).
                 Button(action: onFilters) {
                     Image(systemName: "line.3.horizontal.decrease")
-                        .font(.system(size: 15, weight: .medium))
+                        .font(NewspaperFont.system(size: 15, weight: .medium))
                         .foregroundStyle(ExploreColor.filterIcon)
                         .frame(width: 40, height: 40)
                         .overlay(alignment: .topTrailing) {
                             if activeFilters > 0 {
                                 Text("\(activeFilters)")
-                                    .font(.system(size: 10, weight: .semibold))
+                                    .font(NewspaperFont.system(size: 10, weight: .semibold))
                                     .foregroundStyle(.white)
                                     .frame(width: 16, height: 16)
                                     .background(Circle().fill(ExploreColor.primaryButton))

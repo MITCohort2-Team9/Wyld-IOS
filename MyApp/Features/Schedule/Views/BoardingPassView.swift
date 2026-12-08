@@ -35,10 +35,10 @@ struct BoardingPassView: View {
                         Spacer()
                         Text(trek.name)
                     }
-                    .font(.system(size: 9, weight: .semibold))
+                    .font(NewspaperFont.system(size: 9, weight: .semibold))
                     HStack(spacing: 6) {
                         Text("PNQ")
-                        Image(systemName: "arrow.right").font(.system(size: 14, weight: .bold))
+                        Image(systemName: "arrow.right").font(NewspaperFont.system(size: 14, weight: .bold))
                         Text(trek.pass.code)
                     }
                     .font(WyldType.displayFixed(24))
@@ -49,7 +49,7 @@ struct BoardingPassView: View {
             .clipShape(RoundedRectangle(cornerRadius: 8, style: .continuous))
 
             Text(trek.pass.genre)
-                .font(.system(size: 8, weight: .bold, design: .monospaced))
+                .font(NewspaperFont.system(size: 8, weight: .bold, design: .monospaced))
                 .foregroundStyle(paper)
                 .padding(.horizontal, 6).padding(.vertical, 2)
                 .background(ink, in: Capsule())
@@ -60,9 +60,9 @@ struct BoardingPassView: View {
                 field("Crew", scheduled.crewLabel)
             }
             HStack {
-                Text("BOARDING PASS · WYLD").font(.system(size: 8, weight: .bold, design: .monospaced))
+                Text("BOARDING PASS · WYLD").font(NewspaperFont.system(size: 8, weight: .bold, design: .monospaced))
                 Spacer()
-                Text("Available offline").font(.system(size: 8))
+                Text("Available offline").font(NewspaperFont.system(size: 8))
             }
             .foregroundStyle(ink.opacity(0.8))
         }
@@ -73,8 +73,8 @@ struct BoardingPassView: View {
     // A small label with its value under it.
     private func field(_ label: String, _ value: String) -> some View {
         VStack(alignment: .leading, spacing: 1) {
-            Text(label).font(.system(size: 8)).foregroundStyle(ink.opacity(0.7))
-            Text(value).font(.system(size: 10, weight: .semibold)).foregroundStyle(ink).lineLimit(1).minimumScaleFactor(0.7)
+            Text(label).font(NewspaperFont.system(size: 8)).foregroundStyle(ink.opacity(0.7))
+            Text(value).font(NewspaperFont.system(size: 10, weight: .semibold)).foregroundStyle(ink).lineLimit(1).minimumScaleFactor(0.7)
         }
     }
 
@@ -92,17 +92,17 @@ struct BoardingPassView: View {
     // The stub: day, date and the sealed rarity window.
     private var stub: some View {
         VStack(spacing: 2) {
-            Text("DAY").font(.system(size: 8, weight: .bold)).opacity(0.8)
+            Text("DAY").font(NewspaperFont.system(size: 8, weight: .bold)).opacity(0.8)
             Text(scheduled.date.formatted(.dateTime.day()))
                 .font(WyldType.displayFixed(32))
             Text("\(scheduled.date.formatted(.dateTime.weekday(.abbreviated)).uppercased()) · \(scheduled.date.formatted(.dateTime.month(.abbreviated)).uppercased())")
-                .font(.system(size: 7, weight: .bold))
+                .font(NewspaperFont.system(size: 7, weight: .bold))
                 .opacity(0.85)
             SealedRarityWindow()
                 .frame(width: 54, height: 46)
                 .padding(.top, 4)
             Text("№ \(String(format: "%03d", scheduled.serial))")
-                .font(.system(size: 8, weight: .bold, design: .monospaced))
+                .font(NewspaperFont.system(size: 8, weight: .bold, design: .monospaced))
                 .opacity(0.8)
         }
         .foregroundStyle(.white)

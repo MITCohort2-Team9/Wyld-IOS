@@ -17,13 +17,13 @@ struct EndTrekDialog: View {
                 .onTapGesture(perform: onKeepGoing)
             VStack(spacing: 0) {
                 VStack(spacing: 8) {
-                    Text("End this trek?").font(.headline).foregroundStyle(WyldColor.textPrimary)
+                    Text("End this trek?").font(NewspaperFont.font(.headline)).foregroundStyle(WyldColor.textPrimary)
                     Text(!isRouteMapped
                          ? "Finishing saves your walk, time and finds as a completed trek. Partial treks don’t become a story card."
                          : reachedEnd
                          ? "You’ve reached the end of the mapped route. Finishing saves the trek with your route and finds."
                          : "You’ve covered \(progressPercent) and haven’t reached the top. Ending now saves it as a partial trek — partial treks don’t become a story card.")
-                        .font(.footnote)
+                        .font(NewspaperFont.font(.footnote))
                         .foregroundStyle(WyldColor.textSecondary)
                         .multilineTextAlignment(.center)
                         .fixedSize(horizontal: false, vertical: true)
@@ -54,7 +54,7 @@ struct EndTrekDialog: View {
     private func option(_ title: String, color: Color, weight: Font.Weight = .regular, action: @escaping () -> Void) -> some View {
         Button(action: action) {
             Text(title)
-                .font(.body.weight(weight))
+                .font(NewspaperFont.font(.body).weight(weight))
                 .foregroundStyle(color)
                 .frame(maxWidth: .infinity)
                 .frame(height: 44)
@@ -85,7 +85,7 @@ struct CheckpointPreviewCard: View {
                 Spacer()
                 closeButton(onClose)
             }
-            Text(message).font(.footnote).foregroundStyle(WyldColor.textSecondary)
+            Text(message).font(NewspaperFont.font(.footnote)).foregroundStyle(WyldColor.textSecondary)
                 .fixedSize(horizontal: false, vertical: true)
             ForEach(quests) { quest in
                 Button { onQuest(quest) } label: { QuestRow(quest: quest) }
@@ -152,20 +152,20 @@ struct SpecialPlacePreviewCard: View {
                     Button(action: onDetails) {
                         HStack(spacing: 2) {
                             Text("Directions")
-                            Image(systemName: "chevron.right").font(.system(size: 10, weight: .bold))
+                            Image(systemName: "chevron.right").font(NewspaperFont.system(size: 10, weight: .bold))
                         }
-                        .font(.subheadline.weight(.semibold))
+                        .font(NewspaperFont.font(.subheadline).weight(.semibold))
                         .foregroundStyle(WyldColor.actionPrimaryText)
                     }
                     .buttonStyle(.plain)
                 }
                 Text(place.name).font(WyldFont.titleS).foregroundStyle(WyldColor.textPrimary)
-                Text(place.summary).font(.footnote).foregroundStyle(WyldColor.textSecondary).lineLimit(2)
+                Text(place.summary).font(NewspaperFont.font(.footnote)).foregroundStyle(WyldColor.textSecondary).lineLimit(2)
                 Text(distanceText).font(WyldFont.mono).foregroundStyle(WyldColor.textPrimary).lineLimit(1)
                     .minimumScaleFactor(0.8)
                 HStack {
                     Text(place.verification)
-                        .font(.caption2)
+                        .font(NewspaperFont.font(.caption2))
                         .foregroundStyle(WyldColor.statusWarning)
                         .padding(.horizontal, 8).padding(.vertical, 3)
                         .background(WyldColor.statusWarningSoft, in: Capsule())
@@ -184,7 +184,7 @@ struct SpecialPlacePreviewCard: View {
 private func closeButton(_ action: @escaping () -> Void) -> some View {
     Button(action: action) {
         Image(systemName: "xmark")
-            .font(.system(size: 11, weight: .bold))
+            .font(NewspaperFont.system(size: 11, weight: .bold))
             .foregroundStyle(WyldColor.textSecondary)
             .frame(width: 30, height: 30)
             .background(WyldColor.fillSegmented, in: Circle())
@@ -227,7 +227,7 @@ struct TrekEndedView: View {
             Text(isPartial
                  ? "You covered \(Int((session.progressFraction * 100).rounded()))% of \(trail.destination) in \(WyldFormat.spokenDuration(duration)). Partial treks stay in My Journey with your route and finds, but they don’t earn a ticket. Finish the route next time to collect it."
                  : "You walked \(trail.name) in \(WyldFormat.spokenDuration(duration)). Your route and finds are saved to My Journey.")
-                .font(.subheadline)
+                .font(NewspaperFont.font(.subheadline))
                 .foregroundStyle(WyldColor.textSecondary)
                 .multilineTextAlignment(.center)
                 .fixedSize(horizontal: false, vertical: true)
@@ -276,8 +276,8 @@ struct TrekEndedView: View {
 
     private func stat(_ value: String, _ label: String) -> some View {
         VStack(alignment: .leading, spacing: 2) {
-            Text(value).font(.headline).foregroundStyle(WyldColor.textPrimary)
-            Text(label).font(.caption2).foregroundStyle(WyldColor.textTertiary)
+            Text(value).font(NewspaperFont.font(.headline)).foregroundStyle(WyldColor.textPrimary)
+            Text(label).font(NewspaperFont.font(.caption2)).foregroundStyle(WyldColor.textTertiary)
         }
     }
 }

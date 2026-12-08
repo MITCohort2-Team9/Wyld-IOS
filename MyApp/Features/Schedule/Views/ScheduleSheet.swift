@@ -42,10 +42,10 @@ struct ScheduleSheet: View {
                         }
                         if model.time == "Custom" {
                             DatePicker("Custom start", selection: $model.customTime, displayedComponents: .hourAndMinute)
-                                .font(.system(size: 14))
+                                .font(NewspaperFont.system(size: 14))
                                 .transition(.opacity.combined(with: .move(edge: .top)))
                         }
-                        Text(trek.startTip).font(.system(size: 12)).foregroundStyle(Color.wyld.textSecondary)
+                        Text(trek.startTip).font(NewspaperFont.system(size: 12)).foregroundStyle(Color.wyld.textSecondary)
                     }
                 }
 
@@ -87,7 +87,7 @@ struct ScheduleSheet: View {
         HStack(spacing: 10) {
             Capsule().fill(Color.wyld.forest).frame(width: 18, height: 4)
             Text("\(trek.routes[model.route]) route")
-                .font(.system(size: 14, weight: .medium))
+                .font(NewspaperFont.system(size: 14, weight: .medium))
                 .foregroundStyle(Color.wyld.textPrimary)
             Spacer()
             Menu {
@@ -95,7 +95,7 @@ struct ScheduleSheet: View {
                     Button(name) { model.route = i }
                 }
             } label: {
-                Text("Change").font(.system(size: 14, weight: .semibold)).foregroundStyle(Color.wyld.forestMid)
+                Text("Change").font(NewspaperFont.system(size: 14, weight: .semibold)).foregroundStyle(Color.wyld.forestMid)
             }
         }
         .padding(.horizontal, 14).frame(height: 44)
@@ -105,7 +105,7 @@ struct ScheduleSheet: View {
     // A small grey title above a block of controls.
     private func section<Content: View>(_ title: String, @ViewBuilder content: () -> Content) -> some View {
         VStack(alignment: .leading, spacing: 10) {
-            Text(title).font(.system(size: 13, weight: .semibold)).foregroundStyle(Color.wyld.textSecondary)
+            Text(title).font(NewspaperFont.system(size: 13, weight: .semibold)).foregroundStyle(Color.wyld.textSecondary)
             content()
         }
     }
@@ -118,10 +118,10 @@ struct ScheduleSheet: View {
     // One row in the meet point / crew / reminder card.
     private func rowLabel(_ title: String, value: String) -> some View {
         HStack {
-            Text(title).font(.system(size: 15, weight: .semibold)).foregroundStyle(Color.wyld.textPrimary)
+            Text(title).font(NewspaperFont.system(size: 15, weight: .semibold)).foregroundStyle(Color.wyld.textPrimary)
             Spacer()
-            Text(value).font(.system(size: 15)).foregroundStyle(Color.wyld.textSecondary)
-            Image(systemName: "chevron.right").font(.system(size: 12, weight: .semibold)).foregroundStyle(Color.wyld.textSecondary)
+            Text(value).font(NewspaperFont.system(size: 15)).foregroundStyle(Color.wyld.textSecondary)
+            Image(systemName: "chevron.right").font(NewspaperFont.system(size: 12, weight: .semibold)).foregroundStyle(Color.wyld.textSecondary)
         }
         .padding(.horizontal, 16).frame(height: 52)
         .contentShape(Rectangle())

@@ -10,7 +10,7 @@ struct ExploreDistanceSlider: View {
         VStack(alignment: .leading, spacing: 0) {
             HStack(alignment: .firstTextBaseline) {
                 Text("Distance from you")
-                    .font(.system(size: 17, weight: .semibold))
+                    .font(NewspaperFont.system(size: 17, weight: .semibold))
                     .foregroundStyle(ExploreColor.textPrimary)
                 Spacer()
                 Text(stop.headerText)

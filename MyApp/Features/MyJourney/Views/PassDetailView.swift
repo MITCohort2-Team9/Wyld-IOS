@@ -42,7 +42,7 @@ struct PassDetailView: View {
             .padding(.trailing, 20)
 
             Text(subtitle(pass))
-                .font(.system(size: 14))
+                .font(NewspaperFont.system(size: 14))
                 .foregroundStyle(JourneyStyle.text.opacity(0.7))
                 .padding(.leading, 20)
                 .padding(.top, 6)
@@ -66,14 +66,14 @@ struct PassDetailView: View {
 
             HStack(spacing: 13) {
                 JourneyCapsuleButton(title: "Directions", width: 170, height: 48, fill: JourneyStyle.glass,
-                                     font: .system(size: 16, weight: .semibold), action: onDirections)
+                                     font: NewspaperFont.system(size: 16, weight: .semibold), action: onDirections)
                 JourneyCapsuleButton(title: "Edit plan", width: 170, height: 48, fill: JourneyStyle.glass,
-                                     font: .system(size: 16, weight: .semibold)) { editing = true }
+                                     font: NewspaperFont.system(size: 16, weight: .semibold)) { editing = true }
             }
             .frame(maxWidth: .infinity)
 
             JourneyCapsuleButton(title: isResumable(pass) ? "Resume trek" : "Start trek", height: 54,
-                                 font: .system(size: 16, weight: .semibold)) { trekRun = appState.run(for: pass) }
+                                 font: NewspaperFont.system(size: 16, weight: .semibold)) { trekRun = appState.run(for: pass) }
                 .padding(.horizontal, 20)
                 .padding(.top, 12)
                 .padding(.bottom, 8)
@@ -128,20 +128,16 @@ struct PassDetailView: View {
         }
     }
 
-    // The pass artwork, or a drawn pass for ones made in the app.
+    // The drawn pass (live text in the WYLD typeface; the Figma pictures aren't used).
     @ViewBuilder private func passArt(_ pass: TrekPlan) -> some View {
-        if let image = pass.detailImage {
-            Image(image).resizable().accessibilityLabel("\(pass.trek.name) boarding pass")
-        } else {
-            BoardingPassView(scheduled: pass).frame(width: 359)
-        }
+        BoardingPassView(scheduled: pass).frame(width: 359)
     }
 
     // A label with its value.
     private func infoRow(_ label: String, _ value: String) -> some View {
         VStack(alignment: .leading, spacing: 2) {
-            Text(label).font(.system(size: 12)).foregroundStyle(JourneyStyle.text.opacity(0.6))
-            Text(value).font(.system(size: 14, weight: .semibold)).foregroundStyle(JourneyStyle.text).lineLimit(1)
+            Text(label).font(NewspaperFont.system(size: 12)).foregroundStyle(JourneyStyle.text.opacity(0.6))
+            Text(value).font(NewspaperFont.system(size: 14, weight: .semibold)).foregroundStyle(JourneyStyle.text).lineLimit(1)
         }
         .padding(.horizontal, 14)
         .frame(maxWidth: .infinity, minHeight: 50, alignment: .leading)

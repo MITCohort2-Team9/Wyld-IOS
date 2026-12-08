@@ -16,7 +16,7 @@ struct LocationPermissionView: View {
                 Circle().fill(WyldTheme.mint).frame(width: 92, height: 92)
                 Circle().fill(Color(red: 0.74, green: 0.84, blue: 0.77)).frame(width: 58, height: 58)
                 Image(systemName: "location.fill")
-                    .font(.title2)
+                    .font(NewspaperFont.font(.title2))
                     .foregroundStyle(WyldTheme.forest)
             }
             .accessibilityHidden(true)
@@ -25,7 +25,7 @@ struct LocationPermissionView: View {
             Text("Allow your location")
                 .font(WyldType.display(26, relativeTo: .title3))
             Text("Let us use your location to track your adventures and discover nearby places on the map.")
-                .font(.footnote)
+                .font(NewspaperFont.font(.footnote))
                 .foregroundStyle(.secondary)
                 .multilineTextAlignment(.center)
                 .padding(.top, 8)
@@ -48,7 +48,7 @@ struct LocationPermissionView: View {
                     .frame(maxWidth: .infinity, minHeight: 44)
                     .contentShape(.rect)
             }
-            .font(.caption.weight(.bold))
+            .font(NewspaperFont.font(.caption).weight(.bold))
             .tracking(1.2)
             .textCase(.uppercase)
             .foregroundStyle(.secondary)
@@ -94,7 +94,7 @@ private struct MountainIllustration: View {
 
                 // Flag on the tallest front peak.
                 Image(systemName: "flag.fill")
-                    .font(.caption)
+                    .font(NewspaperFont.font(.caption))
                     .foregroundStyle(WyldTheme.forest)
                     .position(
                         x: proxy.size.width * 0.55 + 6,

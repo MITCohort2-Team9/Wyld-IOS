@@ -70,16 +70,16 @@ struct FindingCaptureFlow: View {
             Spacer()
             VStack(spacing: 14) {
                 Image(systemName: "camera")
-                    .font(.system(size: 34, weight: .light))
+                    .font(NewspaperFont.system(size: 34, weight: .light))
                     .foregroundStyle(.white.opacity(0.8))
                 Text("The camera isn’t available on this device.")
-                    .font(.headline).foregroundStyle(.white)
+                    .font(NewspaperFont.font(.headline)).foregroundStyle(.white)
                 Text("Choose a photo you’ve taken instead. Location and time are taken from now, when you add it.")
-                    .font(.footnote).foregroundStyle(.white.opacity(0.7))
+                    .font(NewspaperFont.font(.footnote)).foregroundStyle(.white.opacity(0.7))
                     .multilineTextAlignment(.center)
                 PhotosPicker(selection: $pickerItem, matching: .images) {
                     Text("Choose from Photos")
-                        .font(.headline).foregroundStyle(WyldColor.textPrimary)
+                        .font(NewspaperFont.font(.headline)).foregroundStyle(WyldColor.textPrimary)
                         .padding(.horizontal, 24).frame(height: 48)
                         .background(.white, in: Capsule())
                 }
@@ -94,7 +94,7 @@ struct FindingCaptureFlow: View {
         HStack(spacing: 12) {
             Button { dismiss() } label: {
                 Image(systemName: "xmark")
-                    .font(.system(size: 12, weight: .bold))
+                    .font(NewspaperFont.system(size: 12, weight: .bold))
                     .foregroundStyle(.white)
                     .frame(width: 32, height: 32)
                     .background(.black.opacity(0.35), in: Circle())
@@ -102,7 +102,7 @@ struct FindingCaptureFlow: View {
             .accessibilityLabel("Close")
             if let quest {
                 Label("Quest · \(quest.title)", systemImage: "flag")
-                    .font(.footnote.weight(.semibold))
+                    .font(NewspaperFont.font(.footnote).weight(.semibold))
                     .foregroundStyle(.white)
                     .padding(.horizontal, 12).padding(.vertical, 8)
                     .background(.black.opacity(0.45), in: Capsule())
@@ -145,7 +145,7 @@ struct FindingCaptureFlow: View {
                                 }
                             } label: {
                                 Label(findingType == nil ? "Choose type" : "Change", systemImage: "pencil")
-                                    .font(.subheadline.weight(.semibold))
+                                    .font(NewspaperFont.font(.subheadline).weight(.semibold))
                                     .foregroundStyle(WyldColor.actionPrimaryText)
                             }
                         }
@@ -166,7 +166,7 @@ struct FindingCaptureFlow: View {
                     WyldTextField(placeholder: "Add a short note (optional)", text: $note)
 
                     if let errorMessage {
-                        Text(errorMessage).font(.footnote).foregroundStyle(WyldColor.actionPrimary)
+                        Text(errorMessage).font(NewspaperFont.font(.footnote)).foregroundStyle(WyldColor.actionPrimary)
                     }
 
                     PrimaryLedgeButton(title: "Submit Finding", action: submit)
@@ -196,14 +196,14 @@ struct FindingCaptureFlow: View {
                     labelWidth: 70, verticalPadding: 9)
         } else {
             HStack(spacing: 10) {
-                Image(systemName: "location").font(.system(size: 12)).foregroundStyle(WyldColor.textSecondary).frame(width: 15)
-                Text("Location").font(.footnote).foregroundStyle(WyldColor.textSecondary).frame(width: 70, alignment: .leading)
+                Image(systemName: "location").font(NewspaperFont.system(size: 12)).foregroundStyle(WyldColor.textSecondary).frame(width: 15)
+                Text("Location").font(NewspaperFont.font(.footnote)).foregroundStyle(WyldColor.textSecondary).frame(width: 70, alignment: .leading)
                 VStack(alignment: .leading, spacing: 2) {
                     Text(awaitingLocation ? "Finding your position…" : "Unavailable — Retry, or confirm the place later")
-                        .font(.footnote.weight(.semibold)).foregroundStyle(WyldColor.statusWarning)
+                        .font(NewspaperFont.font(.footnote).weight(.semibold)).foregroundStyle(WyldColor.statusWarning)
                     if !awaitingLocation {
                         Button("Retry") { retryLocation() }
-                            .font(.footnote.weight(.semibold)).foregroundStyle(WyldColor.actionPrimaryText)
+                            .font(NewspaperFont.font(.footnote).weight(.semibold)).foregroundStyle(WyldColor.actionPrimaryText)
                     }
                 }
                 Spacer(minLength: 0)

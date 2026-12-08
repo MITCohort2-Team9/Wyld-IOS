@@ -15,7 +15,7 @@ struct TrekRarityInfoSheet: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 14) {
             HStack {
-                Text("How rarity works").font(.system(size: 20, weight: .bold))
+                Text("How rarity works").font(NewspaperFont.system(size: 20, weight: .bold))
                 Spacer()
                 Button("Done") { dismiss() }.fontWeight(.semibold)
             }
@@ -23,13 +23,13 @@ struct TrekRarityInfoSheet: View {
                 HStack(spacing: 12) {
                     Image(systemName: "diamond.fill").foregroundStyle(tier.color).shadow(color: tier.color, radius: 4)
                     VStack(alignment: .leading, spacing: 2) {
-                        Text(tier.rawValue).font(.system(size: 15, weight: .semibold))
-                        Text(line).font(.system(size: 13)).foregroundStyle(.secondary)
+                        Text(tier.rawValue).font(NewspaperFont.system(size: 15, weight: .semibold))
+                        Text(line).font(NewspaperFont.system(size: 13)).foregroundStyle(.secondary)
                     }
                 }
             }
             Text("Score combines distance, climb, finds and quests (sample).")
-                .font(.system(size: 12)).foregroundStyle(.secondary)
+                .font(NewspaperFont.system(size: 12)).foregroundStyle(.secondary)
         }
         .padding(24)
         .presentationDetents([.medium])

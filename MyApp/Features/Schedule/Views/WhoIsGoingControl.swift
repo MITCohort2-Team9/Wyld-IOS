@@ -21,7 +21,7 @@ struct WhoIsGoingControl: View {
             withAnimation(.spring(duration: 0.3, bounce: 0.15)) { action() }
         } label: {
             Text(title)
-                .font(.system(size: 14, weight: selected ? .semibold : .regular))
+                .font(NewspaperFont.system(size: 14, weight: selected ? .semibold : .regular))
                 .foregroundStyle(selected ? Color.wyld.textPrimary : Color.wyld.textSecondary)
                 .frame(maxWidth: .infinity).frame(height: 36)
                 .background {

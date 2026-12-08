@@ -2,7 +2,7 @@ import SwiftUI
 import UIKit
 import CoreText
 
-// Fonts for the Explore screens: Anek Latin, Martian Mono and Inter.
+// Fonts for the Explore screens. Every helper renders in the one WYLD typeface (NewspaperFont).
 // Inter is bundled in Resources/Fonts and registered at runtime.
 enum ExploreFont {
     private static let wght = 0x7767_6874  // 'wght'
@@ -15,22 +15,17 @@ enum ExploreFont {
 
     // Anek Latin — ExtraBold (800) or Bold (700).
     static func anek(_ size: CGFloat, weight: CGFloat) -> Font {
-        .custom(weight >= 800 ? "AnekLatin-ExtraBold" : "AnekLatin-Bold", fixedSize: size)
+        NewspaperFont.fixed(size)
     }
 
     // Martian Mono — SemiBold (600) or Medium (500).
     static func martian(_ size: CGFloat, weight: CGFloat) -> Font {
-        .custom(weight >= 600 ? "MartianMono-SemiBold" : "MartianMono-Medium", fixedSize: size)
+        NewspaperFont.fixed(size)
     }
 
     // Inter — Regular = 400 (variable font, weight set through the 'wght' axis).
     static func inter(_ size: CGFloat, weight: CGFloat = 400) -> Font {
-        _ = registerOnce
-        let descriptor = UIFontDescriptor(fontAttributes: [
-            .name: "Inter-Regular",
-            UIFontDescriptor.AttributeName(rawValue: kCTFontVariationAttribute as String): [wght: weight]
-        ])
-        return Font(UIFont(descriptor: descriptor, size: size))
+        NewspaperFont.fixed(size)
     }
 
     // Named Figma text styles

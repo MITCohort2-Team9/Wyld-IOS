@@ -24,7 +24,7 @@ struct TicketGrid: View {
                                 .accessibilityAddTraits(.isButton)
                         }
                         Text(ticket.name)
-                            .font(.system(size: 11, weight: .semibold))
+                            .font(NewspaperFont.system(size: 11, weight: .semibold))
                             .foregroundStyle(JourneyStyle.text.opacity(0.8))
                             .lineLimit(1)
                     }

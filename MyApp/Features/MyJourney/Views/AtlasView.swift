@@ -63,14 +63,14 @@ struct AtlasView: View {
         let label = HStack(spacing: 8) {
             if let ticket {
                 Image(systemName: "diamond.fill")
-                    .font(.system(size: 8))
+                    .font(NewspaperFont.system(size: 8))
                     .foregroundStyle(ticket.rarity.color)
                     .frame(width: 18, height: 18)
                     .background(Circle().stroke(ticket.rarity.color, lineWidth: 2))
             } else {
                 Circle().stroke(Color(hex: pin.ring), lineWidth: 3).frame(width: 14, height: 14)
             }
-            Text(pin.name).font(.system(size: 13, weight: .semibold)).foregroundStyle(.white)
+            Text(pin.name).font(NewspaperFont.system(size: 13, weight: .semibold)).foregroundStyle(.white)
         }
         .padding(.leading, 8).padding(.trailing, 12)
         .frame(height: 32)
@@ -90,9 +90,9 @@ struct AtlasView: View {
     private var legend: some View {
         VStack(alignment: .leading, spacing: 4) {
             Text("○ Ticket waiting · ◆ Card collected (emblem = rarity)")
-                .font(.system(size: 14, weight: .semibold)).foregroundStyle(.white)
+                .font(NewspaperFont.system(size: 14, weight: .semibold)).foregroundStyle(.white)
             Text("Sample positions — this map tile isn't georeferenced yet.")
-                .font(.system(size: 12)).foregroundStyle(.white.opacity(0.7))
+                .font(NewspaperFont.system(size: 12)).foregroundStyle(.white.opacity(0.7))
         }
         .padding(.horizontal, 16)
         .frame(width: 353, height: 84, alignment: .leading)

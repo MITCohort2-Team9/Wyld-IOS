@@ -99,22 +99,87 @@ enum FontRegistrar {
     }
 }
 
+// MARK: - The one typeface
+
+/// Every piece of text in WYLD is set in Old Newspaper Types (Manfred Klein).
+/// All font helpers in the app route here, so swapping `name` changes the whole app.
+/// Old Newspaper Types has a single weight; weight/design arguments are accepted for
+/// source compatibility and ignored, so the face never changes.
+enum NewspaperFont {
+    static let name = "OldNewspaperTypes"
+
+    /// Point sizes matching Apple's default text styles.
+    static func size(for style: Font.TextStyle) -> CGFloat {
+        switch style {
+        case .extraLargeTitle2: 28
+        case .extraLargeTitle: 36
+        case .largeTitle: 34
+        case .title: 28
+        case .title2: 22
+        case .title3: 20
+        case .headline, .body: 17
+        case .callout: 16
+        case .subheadline: 15
+        case .footnote: 13
+        case .caption: 12
+        case .caption2: 11
+        @unknown default: 17
+        }
+    }
+
+    /// A text style (scales with Dynamic Type).
+    static func font(_ style: Font.TextStyle) -> Font {
+        .custom(name, size: size(for: style), relativeTo: style)
+    }
+
+    /// An explicit size that scales with Dynamic Type relative to `style`.
+    static func scaled(_ size: CGFloat, relativeTo style: Font.TextStyle = .body) -> Font {
+        .custom(name, size: size, relativeTo: style)
+    }
+
+    /// An exact size (printed artefacts, fixed layouts).
+    static func fixed(_ size: CGFloat) -> Font {
+        .custom(name, fixedSize: size)
+    }
+
+    /// Drop-in for `Font.system(size:weight:design:)`.
+    static func system(size: CGFloat, weight: Font.Weight? = nil, design: Font.Design? = nil) -> Font {
+        fixed(size)
+    }
+
+    /// Drop-in for `Font.system(_:design:weight:)`.
+    static func system(_ style: Font.TextStyle, design: Font.Design? = nil, weight: Font.Weight? = nil) -> Font {
+        font(style)
+    }
+
+    static func textStyle(_ style: UIFont.TextStyle) -> Font.TextStyle {
+        switch style {
+        case .largeTitle: .largeTitle
+        case .title1: .title
+        case .title2: .title2
+        case .title3: .title3
+        case .headline: .headline
+        case .subheadline: .subheadline
+        case .callout: .callout
+        case .footnote: .footnote
+        case .caption1: .caption
+        case .caption2: .caption2
+        default: .body
+        }
+    }
+
+    /// UIKit counterpart for navigation and tab bars.
+    static func uiFont(_ size: CGFloat) -> UIFont {
+        UIFont(name: name, size: size) ?? .systemFont(ofSize: size)
+    }
+}
+
 extension Font {
     /// Creates a font from a bundled variable font at an exact `wght` axis value,
     /// scaled with Dynamic Type relative to `style`.
     static func wyld(_ family: WyldFontFamily, size: CGFloat, weight: CGFloat, relativeTo style: UIFont.TextStyle) -> Font {
-        guard let name = FontRegistrar.postScriptName(for: family),
-              let base = UIFont(name: name, size: size) else {
-            let fallbackWeight: Font.Weight = weight >= 800 ? .heavy : weight >= 700 ? .bold : weight >= 600 ? .semibold : weight >= 500 ? .medium : .regular
-            return .system(size: size, weight: fallbackWeight, design: family == .martianMono ? .monospaced : (family == .playfairDisplay || family == .instrumentSerif) ? .serif : .default)
-        }
-        let wghtAxis = NSNumber(value: 0x7767_6874) // 'wght'
-        let descriptor = base.fontDescriptor.addingAttributes([
-            UIFontDescriptor.AttributeName(rawValue: kCTFontVariationAttribute as String): [wghtAxis: NSNumber(value: Double(weight))]
-        ])
-        let font = UIFont(descriptor: descriptor, size: size)
-        let scaled = UIFontMetrics(forTextStyle: style).scaledFont(for: font)
-        return Font(scaled as CTFont)
+        // Every family now renders in the one WYLD typeface.
+        .custom(NewspaperFont.name, size: size, relativeTo: NewspaperFont.textStyle(style))
     }
 }
 
@@ -123,16 +188,7 @@ extension Font {
     /// Only for printed artefacts (tickets, cards, stamps) whose layout is fixed
     /// and which are also exported as images.
     static func wyldFixed(_ family: WyldFontFamily, size: CGFloat, weight: CGFloat) -> Font {
-        guard let name = FontRegistrar.postScriptName(for: family),
-              let base = UIFont(name: name, size: size) else {
-            let fallbackWeight: Font.Weight = weight >= 800 ? .heavy : weight >= 700 ? .bold : weight >= 600 ? .semibold : weight >= 500 ? .medium : .regular
-            return .system(size: size, weight: fallbackWeight, design: family == .martianMono ? .monospaced : .serif)
-        }
-        let wghtAxis = NSNumber(value: 0x7767_6874) // 'wght'
-        let descriptor = base.fontDescriptor.addingAttributes([
-            UIFontDescriptor.AttributeName(rawValue: kCTFontVariationAttribute as String): [wghtAxis: NSNumber(value: Double(weight))]
-        ])
-        return Font(UIFont(descriptor: descriptor, size: size) as CTFont)
+        NewspaperFont.fixed(size)
     }
 }
 
@@ -140,9 +196,7 @@ extension Font {
     /// Printed-artefact headline (tickets, passes, stamps): Old Newspaper Types at a
     /// fixed size when the app bundles it, else Playfair Display at `fallbackWeight`.
     static func headlineFixed(_ size: CGFloat, fallbackWeight: CGFloat = 900) -> Font {
-        UIFont(name: "OldNewspaperTypes", size: size) != nil
-            ? .custom("OldNewspaperTypes", fixedSize: size * 1.08)
-            : .wyldFixed(.playfairDisplay, size: size, weight: fallbackWeight)
+        NewspaperFont.fixed(size * 1.08)
     }
 }
 
@@ -150,9 +204,7 @@ enum WyldFont {
     /// Vintage headline face (Old Newspaper Types, bundled by the WYLD app). Falls
     /// back to the system serif where it isn't bundled (e.g. the standalone module).
     static func headline(_ size: CGFloat, relativeTo style: Font.TextStyle) -> Font {
-        UIFont(name: "OldNewspaperTypes", size: size) != nil
-            ? .custom("OldNewspaperTypes", size: size, relativeTo: style)
-            : .system(style, design: .serif).weight(.bold)
+        NewspaperFont.scaled(size, relativeTo: style)
     }
     /// GS/Display L — headline face 36
     static var displayL: Font { headline(36, relativeTo: .largeTitle) }

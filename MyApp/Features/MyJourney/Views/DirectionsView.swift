@@ -22,7 +22,7 @@ struct DirectionsView: View {
             VStack(spacing: 10) {
                 MapControlsColumn()
                 Image(systemName: "camera")
-                    .font(.system(size: 18, weight: .medium))
+                    .font(NewspaperFont.system(size: 18, weight: .medium))
                     .foregroundStyle(JourneyStyle.mapText)
                     .frame(width: 52, height: 52)
                     .background(.white.opacity(0.9), in: Circle())
@@ -52,7 +52,7 @@ struct DirectionsView: View {
                 .frame(maxWidth: .infinity)
                 .padding(.top, 8)
             Text("Getting to the trailhead")
-                .font(.system(size: 20, weight: .bold))
+                .font(NewspaperFont.system(size: 20, weight: .bold))
                 .foregroundStyle(JourneyStyle.mapText)
                 .padding(.top, 18)
 
@@ -67,13 +67,13 @@ struct DirectionsView: View {
             .padding(.top, 14)
 
             Text("About 1 h 30 min by car · 52 km (estimate)")
-                .font(.system(size: 17, weight: .semibold))
+                .font(NewspaperFont.system(size: 17, weight: .semibold))
                 .foregroundStyle(JourneyStyle.mapText)
                 .padding(.top, 16)
 
             Label("Forest entry fee at the base. Rules can change — confirm locally before you go.",
                   systemImage: "exclamationmark.triangle")
-                .font(.system(size: 13))
+                .font(NewspaperFont.system(size: 13))
                 .foregroundStyle(Color(hex: 0x8A5A12))
                 .padding(12)
                 .frame(maxWidth: .infinity, alignment: .leading)
@@ -81,7 +81,7 @@ struct DirectionsView: View {
                 .padding(.top, 12)
 
             JourneyCapsuleButton(title: "Open directions", systemImage: "arrow.triangle.turn.up.right.diamond",
-                                 height: 56, font: .system(size: 17, weight: .semibold), action: openDirections)
+                                 height: 56, font: NewspaperFont.system(size: 17, weight: .semibold), action: openDirections)
                 .padding(.top, 14)
                 .padding(.bottom, 8)
         }
@@ -96,10 +96,10 @@ struct DirectionsView: View {
     // A start or end point row.
     private func place(symbol: String, kicker: String, name: String) -> some View {
         HStack(spacing: 12) {
-            Image(systemName: symbol).font(.system(size: 14)).foregroundStyle(JourneyStyle.mapBody).frame(width: 20)
+            Image(systemName: symbol).font(NewspaperFont.system(size: 14)).foregroundStyle(JourneyStyle.mapBody).frame(width: 20)
             VStack(alignment: .leading, spacing: 2) {
-                Text(kicker).font(.system(size: 12)).foregroundStyle(JourneyStyle.mapBody)
-                Text(name).font(.system(size: 16)).foregroundStyle(JourneyStyle.mapText).lineLimit(1).minimumScaleFactor(0.85)
+                Text(kicker).font(NewspaperFont.system(size: 12)).foregroundStyle(JourneyStyle.mapBody)
+                Text(name).font(NewspaperFont.system(size: 16)).foregroundStyle(JourneyStyle.mapText).lineLimit(1).minimumScaleFactor(0.85)
             }
             Spacer(minLength: 0)
         }

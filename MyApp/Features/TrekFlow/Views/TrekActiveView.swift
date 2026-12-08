@@ -98,7 +98,7 @@ struct TrekActiveView: View {
                 Circle().fill(run.isPaused ? Color(hex: 0x6B6357) : Color(hex: 0x2E7A39)).frame(width: 8, height: 8)
                 Text(run.isPaused ? "Paused · timer stopped · location off"
                      : location.isAuthorized ? "Tracking · GPS ±8 m · updated now" : "Location off · sample position")
-                    .font(.system(size: 12))
+                    .font(NewspaperFont.system(size: 12))
                     .foregroundStyle(JourneyStyle.mapText)
             }
             .padding(.horizontal, 10)
@@ -125,7 +125,7 @@ struct TrekActiveView: View {
             ForEach(Array(["Trek", "Group · 4"].enumerated()), id: \.offset) { i, title in
                 Button { withAnimation(.snappy) { mode = i } } label: {
                     Text(title)
-                        .font(.system(size: 14, weight: .semibold))
+                        .font(NewspaperFont.system(size: 14, weight: .semibold))
                         .foregroundStyle(mode == i ? .white : JourneyStyle.mapText)
                         .frame(width: 96, height: 34)
                         .background(mode == i ? JourneyStyle.forest : .clear, in: Capsule())
@@ -158,7 +158,7 @@ struct TrekActiveView: View {
             }
             .frame(height: 5)
             Text("Return time is an estimate from your pace and the mapped route.")
-                .font(.system(size: 12))
+                .font(NewspaperFont.system(size: 12))
                 .foregroundStyle(JourneyStyle.mapBody)
                 .fixedSize(horizontal: false, vertical: true)
             HStack(spacing: 10) {
@@ -192,9 +192,9 @@ struct TrekActiveView: View {
             Text("GROUP · SAMPLE").font(.martian(11, semibold: true)).foregroundStyle(JourneyStyle.mapBody)
             ForEach([("You", "On the trail · sharing"), ("Aarav", "120 m ahead"), ("Neha", "With you"), ("Rohan", "Not sharing")], id: \.0) { name, status in
                 HStack {
-                    Text(name).font(.system(size: 15, weight: .semibold)).foregroundStyle(JourneyStyle.mapText)
+                    Text(name).font(NewspaperFont.system(size: 15, weight: .semibold)).foregroundStyle(JourneyStyle.mapText)
                     Spacer()
-                    Text(status).font(.system(size: 13)).foregroundStyle(JourneyStyle.mapBody)
+                    Text(status).font(NewspaperFont.system(size: 13)).foregroundStyle(JourneyStyle.mapBody)
                 }
             }
         }
@@ -209,7 +209,7 @@ struct TrekActiveView: View {
     private func stat(_ label: String, _ value: String) -> some View {
         VStack(alignment: .leading, spacing: 4) {
             Text(label).font(.martian(11, semibold: true)).foregroundStyle(JourneyStyle.mapBody)
-            Text(value).font(.system(size: 24, weight: .bold)).foregroundStyle(JourneyStyle.mapText).monospacedDigit()
+            Text(value).font(NewspaperFont.system(size: 24, weight: .bold)).foregroundStyle(JourneyStyle.mapText).monospacedDigit()
         }
         .accessibilityElement(children: .combine)
     }
@@ -218,7 +218,7 @@ struct TrekActiveView: View {
     private func actionButton(_ title: String, _ symbol: String, fill: Color, tint: Color, action: @escaping () -> Void) -> some View {
         Button(action: action) {
             Label(title, systemImage: symbol)
-                .font(.system(size: 15, weight: .semibold))
+                .font(NewspaperFont.system(size: 15, weight: .semibold))
                 .foregroundStyle(tint)
                 .frame(maxWidth: .infinity, minHeight: 40)
                 .background(fill, in: Capsule())

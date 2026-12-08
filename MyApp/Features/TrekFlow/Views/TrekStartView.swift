@@ -48,7 +48,7 @@ struct TrekStartView: View {
                 .frame(maxWidth: .infinity)
                 .padding(.top, 8)
             Image(systemName: "location")
-                .font(.system(size: 22, weight: .medium))
+                .font(NewspaperFont.system(size: 22, weight: .medium))
                 .foregroundStyle(Color(hex: 0x3E6E96))
                 .frame(width: 56, height: 56)
                 .background(Color(hex: 0xDCE8F2), in: RoundedRectangle(cornerRadius: 18, style: .continuous))
@@ -60,7 +60,7 @@ struct TrekStartView: View {
                 .foregroundStyle(JourneyStyle.mapText)
                 .padding(.top, 18)
             Text("We use GPS to draw your path, unlock checkpoints when you reach them and estimate your return time. Location is used only while a trek is active, and you can stop at any time.")
-                .font(.system(size: 17))
+                .font(NewspaperFont.system(size: 17))
                 .foregroundStyle(JourneyStyle.mapBody)
                 .fixedSize(horizontal: false, vertical: true)
                 .padding(.top, 8)
@@ -71,12 +71,12 @@ struct TrekStartView: View {
             }
             .padding(.top, 16)
             JourneyCapsuleButton(title: "Continue", systemImage: "figure.walk", height: 56,
-                                 fill: TrekColor.laterite, font: .system(size: 17, weight: .semibold)) {
+                                 fill: TrekColor.laterite, font: NewspaperFont.system(size: 17, weight: .semibold)) {
                 location.request { withAnimation(sheetSpring) { showsPermission = false } }
             }
             .padding(.top, 20)
             Button("Not now") { withAnimation(sheetSpring) { showsPermission = false } }
-                .font(.system(size: 17, weight: .semibold))
+                .font(NewspaperFont.system(size: 17, weight: .semibold))
                 .foregroundStyle(TrekColor.laterite)
                 .frame(maxWidth: .infinity, minHeight: 44)
                 .padding(.top, 8)
@@ -93,9 +93,9 @@ struct TrekStartView: View {
     // A line with a tick.
     private func tick(_ text: String) -> some View {
         Label {
-            Text(text).font(.system(size: 15)).foregroundStyle(JourneyStyle.mapText)
+            Text(text).font(NewspaperFont.system(size: 15)).foregroundStyle(JourneyStyle.mapText)
         } icon: {
-            Image(systemName: "checkmark").font(.system(size: 11, weight: .semibold)).foregroundStyle(JourneyStyle.mapBody)
+            Image(systemName: "checkmark").font(NewspaperFont.system(size: 11, weight: .semibold)).foregroundStyle(JourneyStyle.mapBody)
         }
     }
 
@@ -105,38 +105,38 @@ struct TrekStartView: View {
             HStack(alignment: .top) {
                 VStack(alignment: .leading, spacing: 4) {
                     Text("\(run.pass.trek.name) Trail")
-                        .font(.system(size: 20, weight: .bold))
+                        .font(NewspaperFont.system(size: 20, weight: .bold))
                         .foregroundStyle(JourneyStyle.mapText)
                     HStack(spacing: 6) {
                         Circle().fill(JourneyStyle.mapText).frame(width: 9, height: 9)
                         Text("\(run.pass.trek.difficulty) · \(run.pass.trek.distanceLabel) · \(run.pass.trek.durationLabel)")
-                            .font(.system(size: 15))
+                            .font(NewspaperFont.system(size: 15))
                             .foregroundStyle(JourneyStyle.mapBody)
                     }
                 }
                 Spacer()
                 Label("Offline ready", systemImage: "checkmark")
-                    .font(.system(size: 12, weight: .medium))
+                    .font(NewspaperFont.system(size: 12, weight: .medium))
                     .foregroundStyle(Color(hex: 0x2E7A39))
                     .padding(.horizontal, 10).frame(height: 26)
                     .background(Color(hex: 0xDCEEDB), in: Capsule())
             }
             if showsDetails {
                 Text("Route: \(run.pass.route) · Meet: \(run.pass.meetPoint) · Last light 18:04 (sample)")
-                    .font(.system(size: 13))
+                    .font(NewspaperFont.system(size: 13))
                     .foregroundStyle(JourneyStyle.mapBody)
                     .padding(.top, 8)
                     .transition(.opacity)
             }
             HStack(spacing: 12) {
                 JourneyCapsuleButton(title: "Start Trek", systemImage: "figure.walk", width: 198, height: 46,
-                                     fill: TrekColor.laterite, font: .system(size: 17, weight: .semibold), action: onStart)
+                                     fill: TrekColor.laterite, font: NewspaperFont.system(size: 17, weight: .semibold), action: onStart)
                 Spacer()
                 Button {
                     withAnimation(.snappy) { showsDetails.toggle() }
                 } label: {
                     Image(systemName: "chevron.up")
-                        .font(.system(size: 15, weight: .semibold))
+                        .font(NewspaperFont.system(size: 15, weight: .semibold))
                         .foregroundStyle(JourneyStyle.mapText)
                         .rotationEffect(.degrees(showsDetails ? 180 : 0))
                         .frame(width: 46, height: 46)

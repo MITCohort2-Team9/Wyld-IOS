@@ -25,7 +25,7 @@ struct AfterTrekCircleButton: View {
     var body: some View {
         Button(action: action) {
             Image(systemName: systemImage)
-                .font(.system(size: 17, weight: .semibold))
+                .font(NewspaperFont.system(size: 17, weight: .semibold))
                 .foregroundStyle(.white)
                 .frame(width: 40, height: 40)
                 .background(.white.opacity(0.14), in: Circle())
@@ -73,12 +73,12 @@ struct TrekReviewView: View {
                     header
                     ratingChips.padding(.top, 20)
                     Text("What did you actually see?")
-                        .font(.system(size: 17, weight: .semibold))
+                        .font(NewspaperFont.system(size: 17, weight: .semibold))
                         .foregroundStyle(AfterTrekPalette.text)
                         .padding(.top, 30)
                     sightingsGrid.padding(.top, 12)
                     Text(preselectNote)
-                        .font(.system(size: 12))
+                        .font(NewspaperFont.system(size: 12))
                         .foregroundStyle(AfterTrekPalette.text.opacity(0.5))
                         .padding(.top, 14)
                     noteField.padding(.top, 8)
@@ -96,7 +96,7 @@ struct TrekReviewView: View {
                 onContinue(final.isEmpty ? nil : final)
             } label: {
                 Text("Continue")
-                    .font(.system(size: 17, weight: .semibold))
+                    .font(NewspaperFont.system(size: 17, weight: .semibold))
                     .foregroundStyle(.white)
                     .frame(maxWidth: .infinity, minHeight: 54)
                     .background(AfterTrekPalette.accent, in: Capsule())
@@ -139,12 +139,12 @@ struct TrekReviewView: View {
                     .accessibilityAddTraits(.isHeader)
                 Spacer(minLength: 0)
                 Button("Skip") { onContinue(nil) }
-                    .font(.system(size: 16, weight: .medium))
+                    .font(NewspaperFont.system(size: 16, weight: .medium))
                     .foregroundStyle(AfterTrekPalette.secondary)
             }
             .padding(.top, 8)
             Text("Takes 20 seconds. Helps the next person decide.")
-                .font(.system(size: 14))
+                .font(NewspaperFont.system(size: 14))
                 .foregroundStyle(AfterTrekPalette.secondary)
         }
     }
@@ -167,7 +167,7 @@ struct TrekReviewView: View {
                 withAnimation(.snappy(duration: 0.2)) { review.rating = selected ? nil : rating }
             } label: {
                 Text(rating.title)
-                    .font(.system(size: 15, weight: .medium))
+                    .font(NewspaperFont.system(size: 15, weight: .medium))
                     .foregroundStyle(.white)
                     .padding(.horizontal, 14)
                     .frame(minWidth: 66, minHeight: 44)
@@ -216,7 +216,7 @@ struct TrekReviewView: View {
                     .frame(height: 120)
                     .overlay(alignment: .bottomLeading) {
                         Text("+ Something else")
-                            .font(.system(size: 12, weight: .semibold))
+                            .font(NewspaperFont.system(size: 12, weight: .semibold))
                             .foregroundStyle(.white)
                             .padding(10)
                     }
@@ -236,14 +236,14 @@ struct TrekReviewView: View {
     private var noteField: some View {
         VStack(alignment: .leading, spacing: 4) {
             Text("Tell the next explorer (optional)")
-                .font(.system(size: 12))
+                .font(NewspaperFont.system(size: 12))
                 .foregroundStyle(AfterTrekPalette.text.opacity(0.5))
             TextField("", text: $review.note,
                       prompt: Text("Steps by the gate are slippery after rain…")
                         .foregroundStyle(AfterTrekPalette.text.opacity(0.3)),
                       axis: .vertical)
                 .lineLimit(2...5)
-                .font(.system(size: 15))
+                .font(NewspaperFont.system(size: 15))
                 .foregroundStyle(AfterTrekPalette.text)
                 .focused($noteFocused)
                 .accessibilityLabel("Tell the next explorer")
@@ -272,7 +272,7 @@ private struct SightingTile: View {
                         image.resizable().scaledToFill()
                     } else {
                         Image(systemName: "binoculars.fill")
-                            .font(.system(size: 22))
+                            .font(NewspaperFont.system(size: 22))
                             .foregroundStyle(.white.opacity(0.35))
                     }
                 }
@@ -280,7 +280,7 @@ private struct SightingTile: View {
                     LinearGradient(colors: [.clear, .black.opacity(0.65)], startPoint: .center, endPoint: .bottom)
                         .overlay(alignment: .bottomLeading) {
                             Text(title)
-                                .font(.system(size: 12, weight: .semibold))
+                                .font(NewspaperFont.system(size: 12, weight: .semibold))
                                 .foregroundStyle(.white)
                                 .lineLimit(2)
                                 .padding(10)
@@ -294,7 +294,7 @@ private struct SightingTile: View {
                 .overlay(alignment: .topTrailing) {
                     if isSelected {
                         Image(systemName: "checkmark.circle.fill")
-                            .font(.system(size: 18))
+                            .font(NewspaperFont.system(size: 18))
                             .symbolRenderingMode(.palette)
                             .foregroundStyle(Color(hex: 0x1B1916), AfterTrekPalette.gold)
                             .padding(7)

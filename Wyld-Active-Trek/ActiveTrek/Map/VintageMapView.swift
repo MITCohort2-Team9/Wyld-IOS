@@ -148,7 +148,7 @@ struct VintageMapView: View {
             AtlasMarkerLayer(controller: controller, markers: markers)
             if showsAttribution {
                 Link(AtlasStyle.attribution, destination: AtlasStyle.attributionURL)
-                    .font(.system(size: 8.5))
+                    .font(NewspaperFont.system(size: 8.5))
                     .foregroundStyle(Color(hex: 0x6B6357))
                     .padding(.horizontal, 6).padding(.vertical, 2)
                     .background(AtlasPalette.paperColor.opacity(0.8), in: Capsule())
@@ -460,7 +460,7 @@ struct AtlasCompassButton: View {
         Button(action: action) {
             ZStack {
                 Image(systemName: "location.north.fill")
-                    .font(.system(size: 16, weight: .semibold))
+                    .font(NewspaperFont.system(size: 16, weight: .semibold))
                     .foregroundStyle(AtlasPalette.oxblood)
                     .rotationEffect(.degrees(-heading))
             }

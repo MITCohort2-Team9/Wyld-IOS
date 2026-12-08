@@ -9,7 +9,7 @@ struct ExploreFiltersSheet: View {
         VStack(spacing: 0) {
             ZStack {
                 Text("Filters")
-                    .font(.system(size: 17, weight: .semibold))
+                    .font(NewspaperFont.system(size: 17, weight: .semibold))
                     .foregroundStyle(ExploreColor.textPrimary)
                 HStack {
                     Spacer()
@@ -57,11 +57,11 @@ struct ExploreFiltersSheet: View {
         VStack(alignment: .leading, spacing: 12) {
             HStack(alignment: .firstTextBaseline) {
                 Text(title)
-                    .font(.system(size: 17, weight: .semibold))
+                    .font(NewspaperFont.system(size: 17, weight: .semibold))
                     .foregroundStyle(ExploreColor.textPrimary)
                 Spacer()
                 if let hint {
-                    Text(hint).font(.system(size: 13)).foregroundStyle(ExploreColor.textPrimary.opacity(0.55))
+                    Text(hint).font(NewspaperFont.system(size: 13)).foregroundStyle(ExploreColor.textPrimary.opacity(0.55))
                 }
             }
             ExploreFlowLayout(spacing: 8) {
@@ -80,14 +80,14 @@ struct ExploreFiltersSheet: View {
     private var more: some View {
         VStack(alignment: .leading, spacing: 0) {
             Text("More")
-                .font(.system(size: 17, weight: .semibold))
+                .font(NewspaperFont.system(size: 17, weight: .semibold))
                 .foregroundStyle(ExploreColor.textPrimary)
             ForEach(ExploreMoreOption.allCases) { option in
                 let isOn = store.filters.more.contains(option)
                 HStack {
                     VStack(alignment: .leading, spacing: 4) {
-                        Text(option.title).font(.system(size: 17)).foregroundStyle(ExploreColor.textPrimary)
-                        Text(option.subtitle).font(.system(size: 13)).foregroundStyle(ExploreColor.textPrimary.opacity(0.55))
+                        Text(option.title).font(NewspaperFont.system(size: 17)).foregroundStyle(ExploreColor.textPrimary)
+                        Text(option.subtitle).font(NewspaperFont.system(size: 13)).foregroundStyle(ExploreColor.textPrimary.opacity(0.55))
                     }
                     Spacer()
                     ExploreToggle(isOn: isOn) {
@@ -111,7 +111,7 @@ struct ExploreFiltersSheet: View {
                 withAnimation(.easeInOut(duration: 0.15)) { store.filters = ExploreFilters() }
             } label: {
                 Text("Reset")
-                    .font(.system(size: 17, weight: .semibold))
+                    .font(NewspaperFont.system(size: 17, weight: .semibold))
                     .foregroundStyle(ExploreColor.textPrimary)
                     .frame(width: 108, height: 52)
                     .overlay(Capsule().strokeBorder(ExploreColor.textPrimary.opacity(0.3), lineWidth: 1))
@@ -124,7 +124,7 @@ struct ExploreFiltersSheet: View {
                 store.push(.filteredResults)
             } label: {
                 Text("Show \(count) trail\(count == 1 ? "" : "s")")
-                    .font(.system(size: 17, weight: .semibold))
+                    .font(NewspaperFont.system(size: 17, weight: .semibold))
                     .foregroundStyle(.white)
                     .contentTransition(.numericText())
                     .frame(maxWidth: .infinity)

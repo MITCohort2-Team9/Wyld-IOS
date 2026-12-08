@@ -20,7 +20,7 @@ struct ExploreTabBar: View {
             .exploreShadow(opacity: 0.12, radius: 8, y: 4)
 
             Image(systemName: "magnifyingglass")
-                .font(.system(size: 19, weight: .medium))
+                .font(NewspaperFont.system(size: 19, weight: .medium))
                 .foregroundStyle(ExploreColor.bgBase)
                 .frame(width: 62, height: 62)
                 .background(Circle().fill(ExploreColor.textPrimary))
@@ -37,9 +37,9 @@ struct ExploreTabBar: View {
         Button { onSelect(route) } label: {
             VStack(spacing: 3) {
                 Image(systemName: symbol)
-                    .font(.system(size: 19, weight: .regular))
+                    .font(NewspaperFont.system(size: 19, weight: .regular))
                     .frame(width: 22, height: 22)
-                Text(title).font(.system(size: 11, weight: .medium))
+                Text(title).font(NewspaperFont.system(size: 11, weight: .medium))
             }
             .foregroundStyle(ExploreColor.textSecondary)
             .frame(width: 91, height: 54)

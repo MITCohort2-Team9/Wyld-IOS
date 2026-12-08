@@ -4,11 +4,8 @@ import SwiftUI
 struct ScheduledPassFace: View {
     let pass: TrekPlan
     var body: some View {
-        if let image = pass.stackImage {
-            Image(image).resizable()
-                .accessibilityLabel("\(pass.trek.name) boarding pass")
-        } else {
-            // Passes scheduled in the app: the drawn Discover pass, scaled into the card.
+        // Always the drawn pass, so its text is live (the Figma pictures aren't used).
+        Group {
             GeometryReader { geo in
                 BoardingPassView(scheduled: pass)
                     .frame(width: 345)

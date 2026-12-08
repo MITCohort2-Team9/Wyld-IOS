@@ -93,7 +93,7 @@ struct StubRevealView: View {
                 Spacer()
                 if phase < .revealed {
                     Button("Skip") { skip() }
-                        .font(.system(size: 16, weight: .medium))
+                        .font(NewspaperFont.system(size: 16, weight: .medium))
                         .foregroundStyle(AfterTrekPalette.secondary)
                         .frame(minWidth: 60, minHeight: 44)
                 }
@@ -110,7 +110,7 @@ struct StubRevealView: View {
                     Text(phase == .sealed
                          ? "\(content.durationText) · \(content.distanceText) · \(content.climbText). Tear off the stub of your boarding pass to reveal your Adventure Card."
                          : "\(content.durationText) · \(content.distanceText) · \(content.climbText)")
-                        .font(.system(size: 14))
+                        .font(NewspaperFont.system(size: 14))
                         .foregroundStyle(AfterTrekPalette.secondary)
                         .multilineTextAlignment(.center)
                         .padding(.horizontal, 40)
@@ -119,7 +119,7 @@ struct StubRevealView: View {
             } else {
                 HStack {
                     Text("NEW")
-                        .font(.system(size: 11, weight: .heavy))
+                        .font(NewspaperFont.system(size: 11, weight: .heavy))
                         .tracking(0.5)
                         .foregroundStyle(.white)
                         .padding(.horizontal, 12).padding(.vertical, 5)
@@ -178,7 +178,7 @@ struct StubRevealView: View {
     private var hint: some View {
         HStack(alignment: .bottom, spacing: 4) {
             Text("Pull the stub")
-                .font(.system(size: 13, weight: .semibold))
+                .font(NewspaperFont.system(size: 13, weight: .semibold))
                 .foregroundStyle(Color(hex: 0xF3D98A))
             Image("pass_hint_arrow")
                 .resizable().scaledToFit()
@@ -235,12 +235,12 @@ struct StubRevealView: View {
                 .accessibilityLabel("\(content.tier.title), score \(content.score.total) out of 100")
             Spacer(minLength: 8)
             Button("How rarity works") { showsRarityInfo = true }
-                .font(.system(size: 13))
+                .font(NewspaperFont.system(size: 13))
                 .foregroundStyle(AfterTrekPalette.secondary)
                 .frame(minHeight: 44)
             Button(action: onDone) {
                 Text("Done")
-                    .font(.system(size: 17, weight: .semibold))
+                    .font(NewspaperFont.system(size: 17, weight: .semibold))
                     .foregroundStyle(.white)
                     .frame(maxWidth: .infinity, minHeight: 52)
                     .background(AfterTrekPalette.accent, in: Capsule())
@@ -324,9 +324,9 @@ struct RarityInfoSheet: View {
             List {
                 Section {
                     HStack(alignment: .firstTextBaseline) {
-                        Text(score.tier.title).font(.title2.weight(.bold))
+                        Text(score.tier.title).font(NewspaperFont.font(.title2).weight(.bold))
                         Spacer()
-                        Text("\(score.total) / 100").font(.title3.monospacedDigit().weight(.semibold))
+                        Text("\(score.total) / 100").font(NewspaperFont.font(.title3).monospacedDigit().weight(.semibold))
                     }
                     .accessibilityElement(children: .combine)
                 } footer: {
@@ -336,13 +336,13 @@ struct RarityInfoSheet: View {
                     ForEach(score.lines) { line in
                         VStack(alignment: .leading, spacing: 4) {
                             HStack {
-                                Text(line.title).font(.body.weight(.semibold))
+                                Text(line.title).font(NewspaperFont.font(.body).weight(.semibold))
                                 Spacer()
                                 Text("\(line.points) / \(line.maximum)").monospacedDigit()
                             }
                             ProgressView(value: Double(line.points), total: Double(line.maximum))
                                 .tint(WyldColor.actionPrimary)
-                            Text(line.detail).font(.footnote).foregroundStyle(.secondary)
+                            Text(line.detail).font(NewspaperFont.font(.footnote)).foregroundStyle(.secondary)
                         }
                         .padding(.vertical, 4)
                         .accessibilityElement(children: .combine)
@@ -354,7 +354,7 @@ struct RarityInfoSheet: View {
                             HStack(spacing: 2) {
                                 ForEach(0..<5, id: \.self) { i in
                                     Image(systemName: i < tier.gems ? "diamond.fill" : "diamond")
-                                        .font(.system(size: 9, weight: .bold))
+                                        .font(NewspaperFont.system(size: 9, weight: .bold))
                                 }
                             }
                             .foregroundStyle(tier.ink == RarityTier.common.ink ? Color.primary : tier.ink)

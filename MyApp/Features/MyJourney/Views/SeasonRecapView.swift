@@ -84,7 +84,7 @@ struct SeasonRecapView: View {
             VStack(alignment: .leading, spacing: 18) {
                 Text("Your monsoon,\n2026").font(WyldType.display(42, relativeTo: .largeTitle)).foregroundStyle(cream)
                 Text("Six treks between the first rains and the last of the bloom.")
-                    .font(.system(size: 17)).foregroundStyle(cream.opacity(0.85))
+                    .font(NewspaperFont.system(size: 17)).foregroundStyle(cream.opacity(0.85))
             }
             .padding(.horizontal, 20)
             .padding(.top, 86)
@@ -113,7 +113,7 @@ struct SeasonRecapView: View {
             }
             .padding(.top, 30)
             Text("Calculated from your recorded treks only.")
-                .font(.system(size: 13)).foregroundStyle(JourneyStyle.muted)
+                .font(NewspaperFont.system(size: 13)).foregroundStyle(JourneyStyle.muted)
                 .padding(.top, 40)
             Spacer()
         }
@@ -137,7 +137,7 @@ struct SeasonRecapView: View {
             Text("Fort collector").font(WyldType.display(42, relativeTo: .largeTitle)).foregroundStyle(cream)
                 .padding(.top, 10)
             Text("Rajmachi and Visapur, plus a turned-back attempt at Lohagad. This is our reading of your season, not a ranking.")
-                .font(.system(size: 17)).foregroundStyle(cream.opacity(0.85))
+                .font(NewspaperFont.system(size: 17)).foregroundStyle(cream.opacity(0.85))
                 .padding(.top, 16)
             Image("Journey/recap-fort-glyph")
                 .resizable()
@@ -174,18 +174,18 @@ struct SeasonRecapView: View {
             .frame(maxWidth: .infinity)
             .padding(.top, 34)
             Text("3 tickets kept · 2 Rare, 1 Uncommon")
-                .font(.system(size: 15)).foregroundStyle(cream.opacity(0.8))
+                .font(NewspaperFont.system(size: 15)).foregroundStyle(cream.opacity(0.8))
                 .padding(.top, 60)
             Spacer()
             ShareLink(item: "My monsoon 2026 on WYLD: 6 treks · 48.6 km on foot · +1,520 m climbed.") {
                 Text("Share my season")
-                    .font(.system(size: 17, weight: .semibold))
+                    .font(NewspaperFont.system(size: 17, weight: .semibold))
                     .foregroundStyle(.white)
                     .frame(maxWidth: .infinity, minHeight: 56)
                     .background(JourneyStyle.laterite, in: Capsule())
             }
             Text("Exact locations are left out of the shared image.")
-                .font(.system(size: 12)).foregroundStyle(JourneyStyle.muted)
+                .font(NewspaperFont.system(size: 12)).foregroundStyle(JourneyStyle.muted)
                 .frame(maxWidth: .infinity)
                 .padding(.top, 14)
                 .padding(.bottom, 20)

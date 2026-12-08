@@ -18,10 +18,10 @@ struct ExploreExperienceTileView: View {
             .overlay(alignment: .topLeading) {
                 VStack(alignment: .leading, spacing: 2) {
                     Text(tile.experience.title)
-                        .font(.system(size: 17, weight: .semibold))
+                        .font(NewspaperFont.system(size: 17, weight: .semibold))
                         .frame(height: 22)
                     Text(tile.subtitle)
-                        .font(.system(size: 13))
+                        .font(NewspaperFont.system(size: 13))
                         .foregroundStyle(.white.opacity(0.85))
                         .frame(height: 18)
                 }

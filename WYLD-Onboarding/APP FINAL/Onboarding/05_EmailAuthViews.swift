@@ -36,7 +36,7 @@ private struct EmailAuthScaffold<Content: View, Footer: View>: View {
         .ignoresSafeArea(.keyboard, edges: .bottom)
         .safeAreaInset(edge: .bottom) {
             footer
-                .font(.footnote)
+                .font(NewspaperFont.font(.footnote))
                 .padding(.bottom, 12)
         }
         .onDisappear { dismissKeyboard() }
@@ -49,7 +49,7 @@ private struct EmailAuthScaffold<Content: View, Footer: View>: View {
                 .padding(.bottom, subtitle == nil ? 24 : 0)
             if let subtitle {
                 Text(subtitle)
-                    .font(.footnote)
+                    .font(NewspaperFont.font(.footnote))
                     .foregroundStyle(.secondary)
                     .fixedSize(horizontal: false, vertical: true)
                     .padding(.top, 6)
@@ -145,7 +145,7 @@ struct EmailSignInView: View {
                 dismissKeyboard()
                 model.authPath.append(.resetPassword)
             }
-            .font(.caption.weight(.semibold))
+            .font(NewspaperFont.font(.caption).weight(.semibold))
             .foregroundStyle(WyldTheme.forest)
             .buttonStyle(.plain)
             .frame(maxWidth: .infinity, alignment: .trailing)
@@ -240,7 +240,7 @@ struct CheckEmailView: View {
             Text("Check your email")
                 .font(WyldType.display(30, relativeTo: .title2))
             Text("We sent a reset link to \(email). It expires in 30 minutes.")
-                .font(.footnote)
+                .font(NewspaperFont.font(.footnote))
                 .foregroundStyle(.secondary)
                 .multilineTextAlignment(.center)
                 .padding(.top, 6)
@@ -257,7 +257,7 @@ struct CheckEmailView: View {
                     didResend = true
                 }
             }
-            .font(.footnote.weight(.semibold))
+            .font(NewspaperFont.font(.footnote).weight(.semibold))
             .foregroundStyle(WyldTheme.forest)
             .buttonStyle(.plain)
             .padding(.top, 16)
@@ -308,7 +308,7 @@ struct CreateAccountView: View {
                     }
                     if passwordError == nil {
                         Text("At least 8 characters")
-                            .font(.caption2)
+                            .font(NewspaperFont.font(.caption2))
                             .foregroundStyle(.secondary)
                     }
                 }

@@ -11,16 +11,16 @@ struct PlaceholderTabView: View {
         NavigationStack {
             VStack(spacing: 8) {
                 Text("\(title) is coming soon")
-                    .font(.system(size: 17, weight: .semibold))
+                    .font(NewspaperFont.system(size: 17, weight: .semibold))
                     .foregroundStyle(Color.wyld.textPrimary)
                 Text("This screen isn't in the current build yet.")
-                    .font(.system(size: 14))
+                    .font(NewspaperFont.system(size: 14))
                     .foregroundStyle(Color.wyld.textSecondary)
                     .multilineTextAlignment(.center)
                 #if DEBUG
                 // Testing only (Debug builds): onboarding normally shows on first launch only.
                 Button("Show onboarding again") { onboardingComplete = false }
-                    .font(.system(size: 14, weight: .semibold))
+                    .font(NewspaperFont.system(size: 14, weight: .semibold))
                     .padding(.top, 24)
                 #endif
             }

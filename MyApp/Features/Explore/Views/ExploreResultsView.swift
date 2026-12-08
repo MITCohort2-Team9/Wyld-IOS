@@ -10,7 +10,7 @@ struct ExploreResultsView: View {
             VStack(alignment: .leading, spacing: 16) {
                 ExploreDisplayTitle(text: "Waterfalls")
                 Text("At their best now · 9 near Pune · sorted by distance")
-                    .font(.system(size: 15))
+                    .font(NewspaperFont.system(size: 15))
                     .foregroundStyle(ExploreColor.textSecondary)
                     .fixedSize(horizontal: false, vertical: true)
                 // Active filter chips have no prototype connection in Figma.

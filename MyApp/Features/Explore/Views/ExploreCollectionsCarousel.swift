@@ -85,7 +85,7 @@ struct ExploreCollectionsCarousel: View {
                         .foregroundStyle(.white)
                         .frame(height: 24)
                     Text(c.carouselSubtitle)
-                        .font(.system(size: 13))
+                        .font(NewspaperFont.system(size: 13))
                         .foregroundStyle(.white.opacity(0.85))
                         .frame(height: 18)
                 }

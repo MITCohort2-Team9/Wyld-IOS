@@ -242,7 +242,7 @@ struct TrailMapScreen: View {
 
     private var closedSectionLabel: some View {
         Text("Closed section · sample")
-            .font(.caption2.weight(.semibold))
+            .font(NewspaperFont.font(.caption2).weight(.semibold))
             .foregroundStyle(AtlasPalette.cream)
             .padding(.horizontal, 6).padding(.vertical, 2)
             .background(AtlasPalette.oxblood, in: RoundedRectangle(cornerRadius: 4))

@@ -47,7 +47,7 @@ struct ExploreCollectionView: View {
                     ExploreDisplayTitle(text: collection.title, color: .white)
                         .padding(.top, 6)
                     Text(collection.pageSubtitle)
-                        .font(.system(size: 15))
+                        .font(NewspaperFont.system(size: 15))
                         .foregroundStyle(.white.opacity(0.85))
                         .frame(height: 20)
                         .padding(.top, 10)

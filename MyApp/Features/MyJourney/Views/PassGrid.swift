@@ -16,7 +16,7 @@ struct PassGrid: View {
                                 .clipShape(RoundedRectangle(cornerRadius: 6, style: .continuous))
                                 .shadow(color: .black.opacity(0.45), radius: 10, y: 4)
                             Text(label(item))
-                                .font(.system(size: 11, weight: .semibold))
+                                .font(NewspaperFont.system(size: 11, weight: .semibold))
                                 .foregroundStyle(JourneyStyle.text.opacity(0.75))
                                 .lineLimit(1)
                         }

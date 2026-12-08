@@ -8,7 +8,7 @@ struct GSChip: View {
 
     var body: some View {
         Text(label)
-            .font(.system(size: 15, weight: .semibold))
+            .font(NewspaperFont.system(size: 15, weight: .semibold))
             .foregroundStyle(selected ? ExploreColor.bgBase : ExploreColor.textPrimary)
             .padding(.horizontal, 14)
             .frame(height: 34)

@@ -16,11 +16,9 @@ struct FlipTicket: View {
                 RecordTicketBack(record: record)
                     .scaleEffect(x: reduceMotion ? 1 : -1)
                     .modifier(FaceVisibility(angle: angle, isFront: false, crossfadeTurned: reduceMotion ? turned : nil))
-            } else if let back = ticket.backImage {
-                Image(back)
-                    .resizable()
+            } else if ticket.backImage != nil {
+                SampleTicketBack(ticket: ticket)
                     .scaleEffect(x: reduceMotion ? 1 : -1)
-                    .accessibilityLabel("Back of the \(ticket.name) ticket: stats and highlights")
                     .modifier(FaceVisibility(angle: angle, isFront: false, crossfadeTurned: reduceMotion ? turned : nil))
             }
         }

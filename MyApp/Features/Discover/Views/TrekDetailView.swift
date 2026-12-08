@@ -175,7 +175,7 @@ struct TrekDetailView: View {
                     .font(WyldType.display(38, relativeTo: .largeTitle))
                     .foregroundStyle(Color.wyld.textOnPhoto)
                 Text(trek.location)
-                    .font(.system(size: 14))
+                    .font(NewspaperFont.system(size: 14))
                     .foregroundStyle(Color.wyld.textOnPhotoSecondary)
                 PhotoStatPill(text: trek.ratingLabel)
             }
@@ -196,7 +196,7 @@ struct TrekDetailView: View {
                 .opacity(headerOpacity)
                 .overlay(alignment: .bottom) {
                     Text(trek.name)
-                        .font(.system(size: 17, weight: .semibold))
+                        .font(NewspaperFont.system(size: 17, weight: .semibold))
                         .foregroundStyle(Color.wyld.textPrimary)
                         .padding(.bottom, 18)
                         .opacity(headerOpacity)
@@ -208,7 +208,7 @@ struct TrekDetailView: View {
                 Spacer()
                 ShareLink(item: "\(trek.name) — \(trek.location) on WYLD") {
                     Image(systemName: WYLDIcon.share.sfSymbol)
-                        .font(.system(size: 16, weight: .semibold))
+                        .font(NewspaperFont.system(size: 16, weight: .semibold))
                         .foregroundStyle(Color.wyld.textPrimary)
                         .frame(width: 40, height: 40)
                 }
@@ -250,7 +250,7 @@ struct TrekDetailView: View {
     private var trekInfo: some View {
         VStack(alignment: .leading, spacing: 8) {
             Text("Trek information")
-                .font(.system(size: 13, weight: .semibold))
+                .font(NewspaperFont.system(size: 13, weight: .semibold))
                 .foregroundStyle(Color.wyld.textSecondary)
             HStack(spacing: 0) {
                 TrekStatBlock(value: trek.distanceLabel, label: "Distance")
@@ -273,20 +273,20 @@ struct TrekDetailView: View {
     private var weather: some View {
         VStack(alignment: .leading, spacing: 12) {
             HStack {
-                Text("Weather this week").font(.system(size: 13, weight: .semibold)).foregroundStyle(Color.wyld.textSecondary)
+                Text("Weather this week").font(NewspaperFont.system(size: 13, weight: .semibold)).foregroundStyle(Color.wyld.textSecondary)
                 Spacer()
-                Text("Sample forecast").font(.system(size: 11)).foregroundStyle(Color.wyld.textSecondary)
+                Text("Sample forecast").font(NewspaperFont.system(size: 11)).foregroundStyle(Color.wyld.textSecondary)
             }
             HStack {
                 ForEach(Trek.sampleForecast, id: \.self) { day in
                     VStack(spacing: 6) {
-                        Text(day.day).font(.system(size: 12, weight: .semibold)).foregroundStyle(Color.wyld.textPrimary)
+                        Text(day.day).font(NewspaperFont.system(size: 12, weight: .semibold)).foregroundStyle(Color.wyld.textPrimary)
                         Image(day.icon.rawValue)
                             .renderingMode(.original)
                             .resizable().scaledToFit()
                             .frame(width: 24, height: 22)
-                        Text("\(day.temp)°").font(.system(size: 17, weight: .bold)).foregroundStyle(Color.wyld.textPrimary)
-                        Text(day.label).font(.system(size: 11)).foregroundStyle(Color.wyld.textSecondary)
+                        Text("\(day.temp)°").font(NewspaperFont.system(size: 17, weight: .bold)).foregroundStyle(Color.wyld.textPrimary)
+                        Text(day.label).font(NewspaperFont.system(size: 11)).foregroundStyle(Color.wyld.textSecondary)
                     }
                     .frame(maxWidth: .infinity)
                     .accessibilityElement(children: .combine)
@@ -304,7 +304,7 @@ struct TrekDetailView: View {
             HStack(alignment: .firstTextBaseline) {
                 Text("Trail map").font(WyldType.display(26, relativeTo: .title2)).foregroundStyle(Color.wyld.textPrimary)
                 Spacer()
-                Text("\(trek.routes.count) routes").font(.system(size: 13)).foregroundStyle(Color.wyld.textSecondary)
+                Text("\(trek.routes.count) routes").font(NewspaperFont.system(size: 13)).foregroundStyle(Color.wyld.textSecondary)
             }
             TrailMapPreview(routeCount: trek.routes.count, selected: selectedRoute, seed: trek.mapSeed)
                 .frame(height: 190)
@@ -313,7 +313,7 @@ struct TrekDetailView: View {
                 .overlay(alignment: .bottomLeading) {
                     Button { showMap = true } label: {
                         Text("Open map")
-                            .font(.system(size: 14, weight: .semibold))
+                            .font(NewspaperFont.system(size: 14, weight: .semibold))
                             .foregroundStyle(Color.wyld.forestMid)
                             .padding(.horizontal, 16).frame(height: 36)
                             .background(.white, in: Capsule())
@@ -337,7 +337,7 @@ struct TrekDetailView: View {
             .padding(.top, 12)
 
             Text("Sample routes · details on the map")
-                .font(.system(size: 12)).foregroundStyle(Color.wyld.textSecondary)
+                .font(NewspaperFont.system(size: 12)).foregroundStyle(Color.wyld.textSecondary)
                 .padding(.top, 8)
         }
     }
@@ -360,7 +360,7 @@ struct TrekDetailView: View {
             .padding(.horizontal, -margin)
             .padding(.top, 12)
             Text("Community reports · sample data")
-                .font(.system(size: 12)).foregroundStyle(Color.wyld.textSecondary)
+                .font(NewspaperFont.system(size: 12)).foregroundStyle(Color.wyld.textSecondary)
                 .padding(.top, 10)
         }
     }
@@ -369,8 +369,8 @@ struct TrekDetailView: View {
     private var offlineCard: some View {
         HStack {
             VStack(alignment: .leading, spacing: 2) {
-                Text("Download for offline").font(.system(size: 15, weight: .semibold)).foregroundStyle(Color.wyld.textPrimary)
-                Text("Map, routes and tips").font(.system(size: 12)).foregroundStyle(Color.wyld.textSecondary)
+                Text("Download for offline").font(NewspaperFont.system(size: 15, weight: .semibold)).foregroundStyle(Color.wyld.textPrimary)
+                Text("Map, routes and tips").font(NewspaperFont.system(size: 12)).foregroundStyle(Color.wyld.textSecondary)
             }
             Spacer()
             Button(action: startDownload) {
@@ -381,7 +381,7 @@ struct TrekDetailView: View {
                     case .done: Label("Saved", systemImage: "checkmark")
                     }
                 }
-                .font(.system(size: 14, weight: .semibold))
+                .font(NewspaperFont.system(size: 14, weight: .semibold))
                 .foregroundStyle(Color.wyld.forest)
                 .padding(.horizontal, 14).frame(height: 34)
                 .background(Color.wyld.forestTint, in: Capsule())
@@ -401,7 +401,7 @@ struct TrekDetailView: View {
         HStack(alignment: .top, spacing: 10) {
             Image(systemName: "info.circle").foregroundStyle(Color.wyld.textTertiary)
             Text("Difficulty is community-based: it reflects how people who completed this trek rated it.")
-                .font(.system(size: 12)).foregroundStyle(Color.wyld.textTertiary)
+                .font(NewspaperFont.system(size: 12)).foregroundStyle(Color.wyld.textTertiary)
         }
         .padding(14)
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -416,12 +416,12 @@ struct TrekDetailView: View {
             } label: {
                 HStack {
                     VStack(alignment: .leading, spacing: 2) {
-                        Text("Know before you go").font(.system(size: 17, weight: .semibold)).foregroundStyle(Color.wyld.alertText)
-                        Text("Optional · \(trek.safetyNotes.count) safety notes").font(.system(size: 12)).foregroundStyle(Color.wyld.alertText.opacity(0.8))
+                        Text("Know before you go").font(NewspaperFont.system(size: 17, weight: .semibold)).foregroundStyle(Color.wyld.alertText)
+                        Text("Optional · \(trek.safetyNotes.count) safety notes").font(NewspaperFont.system(size: 12)).foregroundStyle(Color.wyld.alertText.opacity(0.8))
                     }
                     Spacer()
                     Image(systemName: WYLDIcon.chevronDown.sfSymbol)
-                        .font(.system(size: 14, weight: .semibold))
+                        .font(NewspaperFont.system(size: 14, weight: .semibold))
                         .foregroundStyle(Color.wyld.alertText)
                         .rotationEffect(.degrees(showSafety ? 180 : 0))
                 }
@@ -434,8 +434,8 @@ struct TrekDetailView: View {
                 VStack(alignment: .leading, spacing: 14) {
                     ForEach(trek.safetyNotes, id: \.self) { note in
                         VStack(alignment: .leading, spacing: 2) {
-                            Text(note.title).font(.system(size: 14, weight: .semibold)).foregroundStyle(Color.wyld.alertText)
-                            Text(note.detail).font(.system(size: 12)).foregroundStyle(Color.wyld.alertText.opacity(0.8))
+                            Text(note.title).font(NewspaperFont.system(size: 14, weight: .semibold)).foregroundStyle(Color.wyld.alertText)
+                            Text(note.detail).font(NewspaperFont.system(size: 12)).foregroundStyle(Color.wyld.alertText.opacity(0.8))
                         }
                     }
                 }

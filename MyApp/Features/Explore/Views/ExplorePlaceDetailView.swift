@@ -44,7 +44,7 @@ struct ExplorePlaceDetailView: View {
     private var heroText: some View {
         VStack(alignment: .leading, spacing: 0) {
             Text(detail.heroTag)
-                .font(.system(size: 13, weight: .semibold))
+                .font(NewspaperFont.system(size: 13, weight: .semibold))
                 .foregroundStyle(ExploreColor.forest)
                 .padding(.horizontal, 12)
                 .frame(height: 28)
@@ -55,11 +55,11 @@ struct ExplorePlaceDetailView: View {
                 .frame(height: 41, alignment: .leading)
                 .padding(.top, 8)
             Text(detail.location)
-                .font(.system(size: 14))
+                .font(NewspaperFont.system(size: 14))
                 .foregroundStyle(.white.opacity(0.85))
                 .padding(.top, 3)
             Text(detail.rating)
-                .font(.system(size: 12, weight: .semibold))
+                .font(NewspaperFont.system(size: 12, weight: .semibold))
                 .foregroundStyle(.white)
                 .padding(.horizontal, 10)
                 .frame(height: 26)
@@ -98,7 +98,7 @@ struct ExplorePlaceDetailView: View {
                     store.open(.schedule(place: place.id, route: detail.routes.first ?? ""))
                 } label: {
                     Text("SCHEDULE TREK")
-                        .font(.system(size: 14, weight: .bold))
+                        .font(NewspaperFont.system(size: 14, weight: .bold))
                         .tracking(0.6)
                         .foregroundStyle(.white)
                         .frame(maxWidth: .infinity)
@@ -156,7 +156,7 @@ struct ExplorePlaceDetailView: View {
 
     // Grey label text.
     private func label(_ text: String, _ size: CGFloat, _ weight: Font.Weight) -> some View {
-        Text(text).font(.system(size: size, weight: weight)).foregroundStyle(ExploreColor.detailMuted)
+        Text(text).font(NewspaperFont.system(size: size, weight: weight)).foregroundStyle(ExploreColor.detailMuted)
     }
 
     // The four stats in a row.
@@ -176,8 +176,8 @@ struct ExplorePlaceDetailView: View {
             }
             ForEach(items.indices, id: \.self) { i in
                 VStack(alignment: .leading, spacing: 3) {
-                    Text(items[i].0).font(.system(size: 18, weight: .bold)).foregroundStyle(items[i].2)
-                    Text(items[i].1).font(.system(size: 12)).foregroundStyle(ExploreColor.detailMuted)
+                    Text(items[i].0).font(NewspaperFont.system(size: 18, weight: .bold)).foregroundStyle(items[i].2)
+                    Text(items[i].1).font(NewspaperFont.system(size: 12)).foregroundStyle(ExploreColor.detailMuted)
                 }
                 .offset(x: 24 + CGFloat(i) * col + (i == 0 ? 0 : 12))
             }
@@ -194,9 +194,9 @@ struct ExplorePlaceDetailView: View {
         return ZStack(alignment: .topLeading) {
             RoundedRectangle(cornerRadius: 16, style: .continuous).fill(ExploreColor.detailPanel)
             HStack {
-                Text("Weather this week").font(.system(size: 12, weight: .semibold))
+                Text("Weather this week").font(NewspaperFont.system(size: 12, weight: .semibold))
                 Spacer()
-                Text("Sample forecast").font(.system(size: 11))
+                Text("Sample forecast").font(NewspaperFont.system(size: 11))
             }
             .foregroundStyle(ExploreColor.detailMuted)
             .padding(.horizontal, 14)
@@ -204,10 +204,10 @@ struct ExplorePlaceDetailView: View {
             ForEach(days.indices, id: \.self) { i in
                 let d = days[i]
                 ZStack(alignment: .topLeading) {
-                    Text(d.0).font(.system(size: 12, weight: .semibold)).foregroundStyle(ExploreColor.detailInk).offset(y: 30)
+                    Text(d.0).font(NewspaperFont.system(size: 12, weight: .semibold)).foregroundStyle(ExploreColor.detailInk).offset(y: 30)
                     Image("explore_\(d.1)").resizable().scaledToFit().frame(width: 24, height: 22).offset(y: 48)
-                    Text(d.2).font(.system(size: 15, weight: .bold)).foregroundStyle(ExploreColor.detailInk).offset(y: 74)
-                    Text(d.3).font(.system(size: 11)).foregroundStyle(ExploreColor.detailMuted).offset(y: 94)
+                    Text(d.2).font(NewspaperFont.system(size: 15, weight: .bold)).foregroundStyle(ExploreColor.detailInk).offset(y: 74)
+                    Text(d.3).font(NewspaperFont.system(size: 11)).foregroundStyle(ExploreColor.detailMuted).offset(y: 94)
                 }
                 .offset(x: 14 + CGFloat(i) * 66)
             }
@@ -221,7 +221,7 @@ struct ExplorePlaceDetailView: View {
             HStack(spacing: 8) {
                 ForEach(Array(detail.routes.enumerated()), id: \.offset) { i, route in
                     let chip = Text(route)
-                        .font(.system(size: 14, weight: .semibold))
+                        .font(NewspaperFont.system(size: 14, weight: .semibold))
                         .foregroundStyle(i == 0 ? .white : ExploreColor.detailInk)
                         .padding(.horizontal, 14)
                         .frame(height: 34)
@@ -256,7 +256,7 @@ struct ExplorePlaceDetailView: View {
                         .overlay(alignment: .topLeading) {
                             VStack(alignment: .leading, spacing: 0) {
                                 Text(find.when)
-                                    .font(.system(size: 12, weight: .semibold))
+                                    .font(NewspaperFont.system(size: 12, weight: .semibold))
                                     .foregroundStyle(ExploreColor.forest)
                                     .padding(.horizontal, 10)
                                     .frame(height: 24)
@@ -264,11 +264,11 @@ struct ExplorePlaceDetailView: View {
                                     .padding(.leading, -2)
                                 Spacer().frame(height: 74)
                                 Text(find.title)
-                                    .font(.system(size: 16, weight: .bold))
+                                    .font(NewspaperFont.system(size: 16, weight: .bold))
                                     .foregroundStyle(.white)
                                     .frame(height: 19, alignment: .leading)
                                 Text(find.quote)
-                                    .font(.system(size: 12.5))
+                                    .font(NewspaperFont.system(size: 12.5))
                                     .lineSpacing(2)
                                     .foregroundStyle(.white.opacity(0.92))
                                     .padding(.top, 5)
@@ -291,13 +291,13 @@ struct ExplorePlaceDetailView: View {
         ZStack(alignment: .topLeading) {
             RoundedRectangle(cornerRadius: 16, style: .continuous).fill(.white)
             RoundedRectangle(cornerRadius: 16, style: .continuous).strokeBorder(ExploreColor.detailHairline, lineWidth: 1)
-            Text("Download for offline").font(.system(size: 15, weight: .semibold)).foregroundStyle(ExploreColor.detailInk).offset(x: 15, y: 11)
-            Text("Map, routes and tips").font(.system(size: 12)).foregroundStyle(ExploreColor.detailMuted).offset(x: 15, y: 33)
+            Text("Download for offline").font(NewspaperFont.system(size: 15, weight: .semibold)).foregroundStyle(ExploreColor.detailInk).offset(x: 15, y: 11)
+            Text("Map, routes and tips").font(NewspaperFont.system(size: 12)).foregroundStyle(ExploreColor.detailMuted).offset(x: 15, y: 33)
             HStack {
                 Spacer()
                 Button { store.open(.downloads) } label: {
                     Text("Download")
-                        .font(.system(size: 14, weight: .semibold))
+                        .font(NewspaperFont.system(size: 14, weight: .semibold))
                         .foregroundStyle(ExploreColor.forest)
                         .frame(width: 84, height: 36)
                         .background(Capsule().fill(ExploreColor.downloadFill))
@@ -315,10 +315,10 @@ struct ExplorePlaceDetailView: View {
         ZStack(alignment: .topLeading) {
             RoundedRectangle(cornerRadius: 14, style: .continuous).fill(ExploreColor.detailPanel)
             Image("explore_info_ellipse").resizable().frame(width: 18, height: 18)
-                .overlay(Text("i").font(.system(size: 12, weight: .bold)).foregroundStyle(ExploreColor.detailMuted))
+                .overlay(Text("i").font(NewspaperFont.system(size: 12, weight: .bold)).foregroundStyle(ExploreColor.detailMuted))
                 .offset(x: 14, y: 19)
             Text("Difficulty is community-based: it reflects how people who completed this trek rated it.")
-                .font(.system(size: 12.5))
+                .font(NewspaperFont.system(size: 12.5))
                 .lineSpacing(2)
                 .foregroundStyle(ExploreColor.detailNote)
                 .frame(width: 290, alignment: .leading)
@@ -335,8 +335,8 @@ struct ExplorePlaceDetailView: View {
             } label: {
                 ZStack(alignment: .topLeading) {
                     Color.clear
-                    Text("Know before you go").font(.system(size: 16, weight: .bold)).offset(x: 16, y: 11)
-                    Text("Optional · 2 safety notes").font(.system(size: 12)).offset(x: 16, y: 34)
+                    Text("Know before you go").font(NewspaperFont.system(size: 16, weight: .bold)).offset(x: 16, y: 11)
+                    Text("Optional · 2 safety notes").font(NewspaperFont.system(size: 12)).offset(x: 16, y: 34)
                     HStack {
                         Spacer()
                         Image("explore_kb_chevron").resizable().frame(width: 14, height: 8)
@@ -369,8 +369,8 @@ struct ExplorePlaceDetailView: View {
     // One safety note.
     private func alert(_ title: String) -> some View {
         VStack(alignment: .leading, spacing: 5) {
-            Text(title).font(.system(size: 14, weight: .semibold))
-            Text("Detail · sample alert").font(.system(size: 12))
+            Text(title).font(NewspaperFont.system(size: 14, weight: .semibold))
+            Text("Detail · sample alert").font(NewspaperFont.system(size: 12))
         }
     }
 

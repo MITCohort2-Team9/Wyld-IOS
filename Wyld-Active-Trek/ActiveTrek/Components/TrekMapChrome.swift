@@ -28,7 +28,7 @@ struct MapControlsStack: View {
     private func control(_ symbol: String, label: String, action: @escaping () -> Void) -> some View {
         Button(action: action) {
             Image(systemName: symbol)
-                .font(.system(size: 16, weight: .medium))
+                .font(NewspaperFont.system(size: 16, weight: .medium))
                 .foregroundStyle(WyldColor.textPrimary)
                 .frame(width: 44, height: 48)
                 .contentShape(Rectangle())
@@ -45,7 +45,7 @@ struct CameraFAB: View {
     var body: some View {
         Button(action: action) {
             Image(systemName: "camera")
-                .font(.system(size: 18, weight: .medium))
+                .font(NewspaperFont.system(size: 18, weight: .medium))
                 .foregroundStyle(WyldColor.textPrimary)
                 .frame(width: 52, height: 52)
                 .glass(Circle(), shadowRadius: 16, shadowY: 4)
@@ -76,8 +76,8 @@ struct TrailSwitcher: View {
             withAnimation(.snappy) { mode = value }
         } label: {
             HStack(spacing: 6) {
-                Image(systemName: symbol).font(.system(size: selected ? 14 : 12, weight: .semibold))
-                Text(title).font(selected ? .subheadline.weight(.semibold) : .footnote.weight(.semibold))
+                Image(systemName: symbol).font(NewspaperFont.system(size: selected ? 14 : 12, weight: .semibold))
+                Text(title).font(selected ? NewspaperFont.font(.subheadline).weight(.semibold) : NewspaperFont.font(.footnote).weight(.semibold))
             }
             .foregroundStyle(selected ? WyldColor.bgBase : WyldColor.textSecondary)
             .padding(.horizontal, selected ? 16 : 12)
@@ -98,7 +98,7 @@ struct LiveStatusChip: View {
     var body: some View {
         HStack(spacing: 6) {
             Circle().fill(dotColor).frame(width: 8, height: 8)
-            Text(text).font(.caption).foregroundStyle(WyldColor.textPrimary)
+            Text(text).font(NewspaperFont.font(.caption)).foregroundStyle(WyldColor.textPrimary)
         }
         .padding(.horizontal, 10)
         .padding(.vertical, 6)
@@ -123,7 +123,8 @@ struct TrailCard: View {
             HStack(spacing: 10) {
                 VStack(alignment: .leading, spacing: 2) {
                     Text(trail.name).font(WyldFont.titleS).foregroundStyle(WyldColor.textPrimary)
-                    Text("● \(trail.metaLine)").font(.subheadline).foregroundStyle(WyldColor.textSecondary)
+                        .lineLimit(1).minimumScaleFactor(0.7)
+                    Text("● \(trail.metaLine)").font(NewspaperFont.font(.subheadline)).foregroundStyle(WyldColor.textSecondary)
                 }
                 Spacer(minLength: 0)
                 if isOfflineReady {
@@ -136,7 +137,7 @@ struct TrailCard: View {
 
             if isExpanded {
                 Text(trail.summary)
-                    .font(.subheadline)
+                    .font(NewspaperFont.font(.subheadline))
                     .foregroundStyle(WyldColor.textPrimary)
                     .fixedSize(horizontal: false, vertical: true)
                 FactList {
@@ -153,7 +154,7 @@ struct TrailCard: View {
                     withAnimation(.spring(duration: 0.35)) { isExpanded.toggle() }
                 } label: {
                     Image(systemName: "chevron.down")
-                        .font(.system(size: 13, weight: .semibold))
+                        .font(NewspaperFont.system(size: 13, weight: .semibold))
                         .foregroundStyle(WyldColor.textPrimary)
                         .rotationEffect(.degrees(isExpanded ? 0 : 180))
                         .frame(width: 52, height: 52)
@@ -167,7 +168,7 @@ struct TrailCard: View {
                 Button(action: onRecordTrail) {
                     HStack(spacing: 6) {
                         Circle().strokeBorder(WyldColor.mapRecorded, lineWidth: 1.5).frame(width: 10, height: 10)
-                        Text("Missing a path? Record a Trail").font(.footnote.weight(.semibold))
+                        Text("Missing a path? Record a Trail").font(NewspaperFont.font(.footnote).weight(.semibold))
                     }
                     .foregroundStyle(WyldColor.mapRecorded)
                 }
@@ -192,7 +193,7 @@ struct ElapsedNotch: View {
 
     var body: some View {
         Text(WyldFormat.stopwatch(elapsed))
-            .font(.system(size: 17, weight: .semibold, design: .monospaced))
+            .font(NewspaperFont.system(size: 17, weight: .semibold, design: .monospaced))
             .monospacedDigit()
             .foregroundStyle(.white.opacity(isPaused ? 0.55 : 1))
             .contentTransition(.numericText())
@@ -231,7 +232,7 @@ struct ActiveStatsCard: View {
                 Text(returnEstimate == nil
                      ? "Return time appears once there’s enough of your pace to estimate from."
                      : "Return time is an estimate from your pace and the mapped route.")
-                    .font(.caption)
+                    .font(NewspaperFont.font(.caption))
                     .foregroundStyle(WyldColor.textTertiary)
                     .fixedSize(horizontal: false, vertical: true)
             } else {
@@ -241,7 +242,7 @@ struct ActiveStatsCard: View {
                     stat("Climb", "+\(Int(climbMeters.rounded())) m")
                 }
                 Text("No mapped route here yet — your walk is recorded from GPS.")
-                    .font(.caption)
+                    .font(NewspaperFont.font(.caption))
                     .foregroundStyle(WyldColor.textTertiary)
                     .fixedSize(horizontal: false, vertical: true)
             }
@@ -293,7 +294,7 @@ struct QuestPanel: View {
             } label: {
                 HStack(spacing: 8) {
                     Image(systemName: "flag")
-                        .font(.system(size: 12, weight: .semibold))
+                        .font(NewspaperFont.system(size: 12, weight: .semibold))
                         .foregroundStyle(WyldColor.rewardViolet)
                         .frame(width: 28, height: 28)
                         .background(WyldColor.rewardVioletSoft, in: RoundedRectangle(cornerRadius: 8))
@@ -301,7 +302,7 @@ struct QuestPanel: View {
                     Spacer()
                     Text(summary.percentText).font(WyldFont.mono).foregroundStyle(WyldColor.rewardViolet)
                     Image(systemName: "chevron.down")
-                        .font(.system(size: 11, weight: .bold))
+                        .font(NewspaperFont.system(size: 11, weight: .bold))
                         .foregroundStyle(WyldColor.textPrimary)
                         .rotationEffect(.degrees(isExpanded ? 0 : 180))
                         .frame(width: 32, height: 32)
@@ -314,7 +315,7 @@ struct QuestPanel: View {
             .accessibilityHint(isExpanded ? "Collapses the quest list" : "Expands the quest list")
 
             WyldProgressBar(value: summary.fraction, tint: WyldColor.rewardViolet)
-            Text(summary.line).font(.footnote).foregroundStyle(WyldColor.textSecondary)
+            Text(summary.line).font(NewspaperFont.font(.footnote)).foregroundStyle(WyldColor.textSecondary)
 
             if isExpanded {
                 VStack(spacing: 0) {
@@ -328,7 +329,7 @@ struct QuestPanel: View {
                     Button(showAll ? "Show fewer" : "All \(quests.count) quests") {
                         withAnimation(.snappy) { showAll.toggle() }
                     }
-                    .font(.subheadline.weight(.semibold))
+                    .font(NewspaperFont.font(.subheadline).weight(.semibold))
                     .foregroundStyle(WyldColor.actionPrimaryText)
                 }
             }
@@ -356,13 +357,13 @@ struct QuestRow: View {
         HStack(spacing: 12) {
             Circle().fill(dotColor).frame(width: 10, height: 10)
             VStack(alignment: .leading, spacing: 2) {
-                Text(quest.title).font(.subheadline.weight(.semibold)).foregroundStyle(WyldColor.textPrimary)
-                Text(quest.summary).font(.footnote).foregroundStyle(WyldColor.textSecondary).lineLimit(1)
+                Text(quest.title).font(NewspaperFont.font(.subheadline).weight(.semibold)).foregroundStyle(WyldColor.textPrimary)
+                Text(quest.summary).font(NewspaperFont.font(.footnote)).foregroundStyle(WyldColor.textSecondary).lineLimit(1)
                 Text(quest.statusLine).stampStyle()
             }
             .frame(maxWidth: .infinity, alignment: .leading)
             Image(systemName: "chevron.right")
-                .font(.system(size: 10, weight: .semibold))
+                .font(NewspaperFont.system(size: 10, weight: .semibold))
                 .foregroundStyle(WyldColor.textTertiary)
         }
         .padding(.vertical, 12)

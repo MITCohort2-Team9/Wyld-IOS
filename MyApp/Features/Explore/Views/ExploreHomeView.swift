@@ -49,10 +49,10 @@ struct ExploreHomeView: View {
                 Spacer(minLength: 8)
                 HStack(spacing: 5) {
                     Image(systemName: "location")
-                        .font(.system(size: 10, weight: .semibold))
+                        .font(NewspaperFont.system(size: 10, weight: .semibold))
                         .frame(width: 12, height: 12)
                     Text("Around Pune")
-                        .font(.system(size: 15, weight: .semibold))
+                        .font(NewspaperFont.system(size: 15, weight: .semibold))
                 }
                 .foregroundStyle(ExploreColor.textPrimary)
                 .padding(.horizontal, 12)
@@ -91,20 +91,20 @@ struct ExploreHomeView: View {
         Button { store.open(.downloads) } label: {
             HStack(spacing: 10) {
                 Image(systemName: "arrow.down.circle")
-                    .font(.system(size: 14))
+                    .font(NewspaperFont.system(size: 14))
                     .foregroundStyle(ExploreColor.textSecondary)
                     .frame(width: 16, height: 16)
                 VStack(alignment: .leading, spacing: 1) {
                     Text("Going where signal drops?")
-                        .font(.system(size: 15, weight: .semibold))
+                        .font(NewspaperFont.system(size: 15, weight: .semibold))
                         .foregroundStyle(ExploreColor.textPrimary)
                     Text("3 trails downloaded · Manage downloads")
-                        .font(.system(size: 13))
+                        .font(NewspaperFont.system(size: 13))
                         .foregroundStyle(ExploreColor.textSecondary)
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
                 Image(systemName: "chevron.right")
-                    .font(.system(size: 9, weight: .semibold))
+                    .font(NewspaperFont.system(size: 9, weight: .semibold))
                     .foregroundStyle(ExploreColor.textTertiary)
             }
             .padding(.horizontal, 14)

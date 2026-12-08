@@ -17,7 +17,7 @@ struct LedgeButtonStyle: ButtonStyle {
                 .frame(height: 52)
                 .offset(y: 4)
             configuration.label
-                .font(.headline)
+                .font(NewspaperFont.font(.headline))
                 .foregroundStyle(foreground)
                 .frame(maxWidth: .infinity)
                 .frame(height: 52)
@@ -40,7 +40,7 @@ struct PrimaryLedgeButton: View {
         Button(action: action) {
             HStack(spacing: 8) {
                 if let systemImage {
-                    Image(systemName: systemImage).font(.system(size: 16, weight: .semibold))
+                    Image(systemName: systemImage).font(NewspaperFont.system(size: 16, weight: .semibold))
                 }
                 Text(title)
             }
@@ -59,7 +59,7 @@ struct TertiaryButton: View {
 
     var body: some View {
         Button(title, action: action)
-            .font(.headline)
+            .font(NewspaperFont.font(.headline))
             .foregroundStyle(color)
             .frame(minHeight: 44)
             .padding(.horizontal, 12)
@@ -101,9 +101,9 @@ struct PillButton: View {
         Button(action: action) {
             HStack(spacing: 6) {
                 if let systemImage {
-                    Image(systemName: systemImage).font(.system(size: 13, weight: .semibold))
+                    Image(systemName: systemImage).font(NewspaperFont.system(size: 13, weight: .semibold))
                 }
-                Text(title).font(.subheadline.weight(.semibold))
+                Text(title).font(NewspaperFont.font(.subheadline).weight(.semibold))
             }
             .foregroundStyle(kind.foreground)
             .frame(maxWidth: .infinity)
@@ -148,7 +148,7 @@ struct GlassCircleButton: View {
     var body: some View {
         Button(action: action) {
             Image(systemName: systemImage)
-                .font(.system(size: iconSize, weight: .semibold))
+                .font(NewspaperFont.system(size: iconSize, weight: .semibold))
                 .foregroundStyle(WyldColor.textPrimary)
                 .frame(width: size, height: size)
                 .glass(Circle(), shadowRadius: 5, shadowY: 2)
@@ -213,9 +213,9 @@ struct StatusChip: View {
     var body: some View {
         HStack(spacing: 5) {
             if let systemImage {
-                Image(systemName: systemImage).font(.system(size: 10, weight: .bold))
+                Image(systemName: systemImage).font(NewspaperFont.system(size: 10, weight: .bold))
             }
-            Text(text).font(.caption)
+            Text(text).font(NewspaperFont.font(.caption))
         }
         .foregroundStyle(foreground)
         .padding(.horizontal, 10)
@@ -247,15 +247,15 @@ struct FactRow: View {
     var body: some View {
         HStack(alignment: .center, spacing: 10) {
             Image(systemName: systemImage)
-                .font(.system(size: 12, weight: .medium))
+                .font(NewspaperFont.system(size: 12, weight: .medium))
                 .foregroundStyle(WyldColor.textSecondary)
                 .frame(width: 15)
             Text(label)
-                .font(.footnote)
+                .font(NewspaperFont.font(.footnote))
                 .foregroundStyle(WyldColor.textSecondary)
                 .frame(width: labelWidth, alignment: .leading)
             Text(value)
-                .font(.footnote.weight(.semibold))
+                .font(NewspaperFont.font(.footnote).weight(.semibold))
                 .foregroundStyle(valueColor)
                 .frame(maxWidth: .infinity, alignment: .leading)
         }
@@ -273,9 +273,9 @@ struct InkToast: View {
     var body: some View {
         HStack(spacing: 8) {
             if let systemImage {
-                Image(systemName: systemImage).font(.system(size: 12, weight: .semibold))
+                Image(systemName: systemImage).font(NewspaperFont.system(size: 12, weight: .semibold))
             }
-            Text(text).font(.footnote.weight(.semibold))
+            Text(text).font(NewspaperFont.font(.footnote).weight(.semibold))
         }
         .foregroundStyle(.white)
         .padding(.horizontal, 14)
@@ -292,7 +292,7 @@ struct WyldTextField: View {
 
     var body: some View {
         TextField(placeholder, text: $text, axis: .vertical)
-            .font(.body)
+            .font(NewspaperFont.font(.body))
             .foregroundStyle(WyldColor.textPrimary)
             .lineLimit(1...4)
             .padding(.horizontal, 15)

@@ -121,10 +121,26 @@ struct ScaledArtboard<Content: View>: View {
 /// Postmark for a trail: the Figma stamp artwork where one exists, otherwise a
 /// stamp lettered in the same style. Always drawn in the given ink.
 struct TicketStamp: View {
-    let trail: Trail
+    let trailID: String
+    let startPlace: String
+    let shortDestination: String
     let date: Date
     let number: Int
     let ink: Color
+
+    init(trail: Trail, date: Date, number: Int, ink: Color) {
+        self.init(trailID: trail.id, startPlace: trail.startPlace, shortDestination: trail.shortDestination,
+                  date: date, number: number, ink: ink)
+    }
+
+    init(trailID: String, startPlace: String, shortDestination: String, date: Date, number: Int, ink: Color) {
+        self.trailID = trailID
+        self.startPlace = startPlace
+        self.shortDestination = shortDestination
+        self.date = date
+        self.number = number
+        self.ink = ink
+    }
 
     private static let dateFormat: Date.FormatStyle = .dateTime.day(.twoDigits).month(.abbreviated).year()
 
@@ -133,15 +149,21 @@ struct TicketStamp: View {
     }
 
     var body: some View {
-        if UIImage(named: "stamp_\(trail.id)") != nil {
-            Image("stamp_\(trail.id)")
+        // Always lettered live: the stamp artwork has its words baked in another typeface.
+        lettered
+    }
+
+    /// The Figma stamp artwork (kept for reference; its text isn't in the WYLD typeface).
+    @ViewBuilder private var artworkStamp: some View {
+        if UIImage(named: "stamp_\(trailID)") != nil {
+            Image("stamp_\(trailID)")
                 .renderingMode(.template)
                 .resizable()
                 .scaledToFit()
                 .foregroundStyle(ink)
                 .overlay(alignment: .top) {
                     // The Visapur artwork leaves room for a printed date line.
-                    if trail.id == "visapur-fort" {
+                    if trailID == "visapur-fort" {
                         GeometryReader { geo in
                             Text(dateLine)
                                 .font(.wyldFixed(.martianMono, size: geo.size.height * 0.07, weight: 600))
@@ -168,13 +190,13 @@ struct TicketStamp: View {
                 RoundedRectangle(cornerRadius: h * 0.07).strokeBorder(ink, lineWidth: h * 0.01)
                     .padding(h * 0.055)
                 VStack(spacing: h * 0.03) {
-                    Text("ARRIVAL · \(trail.startPlace.uppercased())")
+                    Text("ARRIVAL · \(startPlace.uppercased())")
                         .font(.wyldFixed(.martianMono, size: h * 0.075, weight: 600))
                         .tracking(h * 0.01)
                     MountainGlyph()
                         .stroke(ink, style: StrokeStyle(lineWidth: h * 0.018, lineJoin: .round))
                         .frame(width: w * 0.62, height: h * 0.18)
-                    Text(trail.shortDestination.uppercased())
+                    Text(shortDestination.uppercased())
                         .font(.headlineFixed(h * 0.16, fallbackWeight: 900))
                         .lineLimit(1).minimumScaleFactor(0.5)
                         .frame(height: h * 0.17)
@@ -239,7 +261,7 @@ struct BoardingPassBody: View {
                     .tracking(1.4)
                 Spacer()
                 if content.isAvailableOffline {
-                    Text("Available offline").font(.system(size: 9))
+                    Text("Available offline").font(NewspaperFont.system(size: 9))
                 }
             }
             .foregroundStyle(TicketInk.brown)
@@ -268,12 +290,12 @@ struct BoardingPassBody: View {
                     Spacer()
                     Text(content.trail.destination)
                 }
-                .font(.system(size: 10.5, weight: .semibold))
+                .font(NewspaperFont.system(size: 10.5, weight: .semibold))
                 HStack(spacing: 6) {
                     Text(fromCode)
                     Capsule().frame(width: 34, height: 1.6)
                         .overlay(alignment: .trailing) {
-                            Image(systemName: "chevron.right").font(.system(size: 9, weight: .bold)).offset(x: 3)
+                            Image(systemName: "chevron.right").font(NewspaperFont.system(size: 9, weight: .bold)).offset(x: 3)
                         }
                     Text(toCode)
                 }
@@ -305,8 +327,8 @@ struct BoardingPassBody: View {
 
     private func field(_ label: String, _ value: String) -> some View {
         VStack(alignment: .leading, spacing: 2) {
-            Text(label).font(.system(size: 9)).foregroundStyle(TicketInk.brown)
-            Text(value).font(.system(size: 10.5, weight: .semibold)).foregroundStyle(TicketInk.ink)
+            Text(label).font(NewspaperFont.system(size: 9)).foregroundStyle(TicketInk.brown)
+            Text(value).font(NewspaperFont.system(size: 10.5, weight: .semibold)).foregroundStyle(TicketInk.ink)
                 .lineLimit(1).minimumScaleFactor(0.7)
         }
     }
@@ -368,7 +390,7 @@ struct BoardingPassStub: View {
                 .padding(2)
             VStack(spacing: 2) {
                 Image(systemName: "questionmark.diamond")
-                    .font(.system(size: 15, weight: .medium))
+                    .font(NewspaperFont.system(size: 15, weight: .medium))
                 Text("READY").font(.wyldFixed(.martianMono, size: 6.5, weight: 700)).tracking(0.8)
                 Text("TEAR TO REVEAL").font(.wyldFixed(.martianMono, size: 5, weight: 600)).tracking(0.6)
             }
@@ -388,15 +410,76 @@ private struct Line: Shape {
 // MARK: - Adventure Card (front)
 
 /// RV/04 · the revealed card. 242 × 486 at Figma scale.
+/// Everything the Adventure Card front prints. Built from a recorded trek
+/// (`TicketContent.face`) or, in the WYLD app, from a sample ticket's own text.
+struct AdventureCardFace {
+    var destination: String
+    var subtitle: String
+    var numberText: String
+    var tier: RarityTier
+    var dateText: String
+    var distanceText: String
+    var durationText: String
+    var climbText: String
+    var questsText: String
+    var artImageName: String
+    /// Seeds the contour plate shown when there's no illustration.
+    var artSeed: String
+    /// Track drawn over the art; empty draws none.
+    var route: [Coordinate]
+    var stampTrailID: String
+    var stampStartPlace: String
+    var stampDestination: String
+    var stampDate: Date
+    var ticketNumber: Int
+    var accessibilityText: String
+}
+
+extension TicketContent {
+    var face: AdventureCardFace {
+        let points = session.path.map(\.coordinate)
+        return AdventureCardFace(
+            destination: trail.destination,
+            subtitle: subtitle,
+            numberText: numberText,
+            tier: tier,
+            dateText: date.formatted(.dateTime.day(.twoDigits).month(.abbreviated).year(.twoDigits)).uppercased(),
+            distanceText: distanceText.uppercased(),
+            durationText: durationText.uppercased().replacingOccurrences(of: " ", with: ""),
+            climbText: climbText.uppercased(),
+            questsText: questsText.replacingOccurrences(of: " ", with: ""),
+            artImageName: artImageName,
+            artSeed: trail.id,
+            route: points.count >= 2 ? points : trail.route,
+            stampTrailID: trail.id,
+            stampStartPlace: trail.startPlace,
+            stampDestination: trail.shortDestination,
+            stampDate: date,
+            ticketNumber: ticketNumber,
+            accessibilityText: "Adventure Card \(numberText), \(trail.destination). \(tier.title), score \(score.total) out of 100. "
+                + "\(date.formatted(date: .long, time: .omitted)), \(distanceText), \(durationText), \(climbText), quests \(questsText)."
+        )
+    }
+}
+
 struct AdventureCardFront: View {
     static let size = CGSize(width: 242, height: 486)
     static let tearFraction: CGFloat = 0.685
 
-    let content: TicketContent
+    let face: AdventureCardFace
     /// −1…1 per axis; moves the holographic sheen.
     var tilt: CGSize = .zero
 
-    private var tier: RarityTier { content.tier }
+    init(content: TicketContent, tilt: CGSize = .zero) {
+        self.init(face: content.face, tilt: tilt)
+    }
+
+    init(face: AdventureCardFace, tilt: CGSize = .zero) {
+        self.face = face
+        self.tilt = tilt
+    }
+
+    private var tier: RarityTier { face.tier }
 
     var body: some View {
         let shape = DieCutCardShape(tearFraction: Self.tearFraction)
@@ -418,10 +501,7 @@ struct AdventureCardFront: View {
         .accessibilityLabel(accessibilityText)
     }
 
-    private var accessibilityText: String {
-        "Adventure Card \(content.numberText), \(content.trail.destination). \(tier.title), score \(content.score.total) out of 100. "
-            + "\(content.date.formatted(date: .long, time: .omitted)), \(content.distanceText), \(content.durationText), \(content.climbText), quests \(content.questsText)."
-    }
+    private var accessibilityText: String { face.accessibilityText }
 
     private var holoSheen: some View {
         LinearGradient(stops: [.init(color: .clear, location: 0.25),
@@ -447,15 +527,15 @@ struct AdventureCardFront: View {
 
     private var artWindow: some View {
         ZStack(alignment: .top) {
-            if UIImage(named: content.artImageName) != nil {
-                Image(content.artImageName)
+            if UIImage(named: face.artImageName) != nil {
+                Image(face.artImageName)
                     .resizable()
                     .scaledToFill()
                     .frame(width: 216, height: artHeight)
                     .clipped()
             } else {
                 // No illustration for this trail yet: an engraved contour plate instead.
-                ContourPlate(seed: content.trail.id)
+                ContourPlate(seed: face.artSeed)
                     .frame(width: 216, height: artHeight)
             }
             // Tier colour grade and sheen over the illustration.
@@ -477,11 +557,11 @@ struct AdventureCardFront: View {
             Text("WYLD · TREK TICKET")
                 .font(.wyldFixed(.martianMono, size: 5.5, weight: 600)).tracking(1.2)
                 .foregroundStyle(tier.ink)
-            Text(content.trail.destination.uppercased())
+            Text(face.destination.uppercased())
                 .font(.headlineFixed(21, fallbackWeight: 900))
                 .foregroundStyle(TicketInk.ink)
                 .lineLimit(1).minimumScaleFactor(0.6)
-            Text(content.subtitle)
+            Text(face.subtitle)
                 .font(.wyldFixed(.instrumentSerif, size: 9.5, weight: 400))
                 .foregroundStyle(TicketInk.ink.opacity(0.75))
         }
@@ -494,8 +574,7 @@ struct AdventureCardFront: View {
 
     /// The explorer's own GPS track, drawn over the lower part of the art.
     private var routeOverlay: some View {
-        let points = content.session.path.map(\.coordinate)
-        let route = points.count >= 2 ? points : content.trail.route
+        let route = face.route
         return Canvas { context, size in
             guard route.count >= 2 else { return }
             let lats = route.map(\.latitude), lons = route.map(\.longitude)
@@ -527,22 +606,24 @@ struct AdventureCardFront: View {
                 Text("ADMIT ONE")
                     .font(.headlineFixed(12.5, fallbackWeight: 800))
                 Spacer()
-                Text(content.numberText).font(.wyldFixed(.martianMono, size: 7, weight: 600))
+                Text(face.numberText).font(.wyldFixed(.martianMono, size: 7, weight: 600))
             }
             HStack(alignment: .top, spacing: 0) {
                 VStack(alignment: .leading, spacing: 6) {
                     HStack(alignment: .top, spacing: 12) {
-                        stat("Date", content.date.formatted(.dateTime.day(.twoDigits).month(.abbreviated).year(.twoDigits)).uppercased())
-                        stat("Distance", content.distanceText.uppercased())
+                        stat("Date", face.dateText)
+                        stat("Distance", face.distanceText)
                     }
                     HStack(alignment: .top, spacing: 12) {
-                        stat("Duration", content.durationText.uppercased().replacingOccurrences(of: " ", with: ""))
-                        stat("Elevation", content.climbText.uppercased())
+                        stat("Duration", face.durationText)
+                        stat("Elevation", face.climbText)
                     }
-                    stat("Quests", content.questsText.replacingOccurrences(of: " ", with: ""))
+                    stat("Quests", face.questsText)
                 }
                 Spacer(minLength: 0)
-                TicketStamp(trail: content.trail, date: content.date, number: content.ticketNumber, ink: tier.ink)
+                TicketStamp(trailID: face.stampTrailID, startPlace: face.stampStartPlace,
+                            shortDestination: face.stampDestination, date: face.stampDate,
+                            number: face.ticketNumber, ink: tier.ink)
                     .frame(width: 92, height: 68)
                     .rotationEffect(.degrees(-6))
                     .blendMode(.multiply)
@@ -553,7 +634,7 @@ struct AdventureCardFront: View {
             HStack(spacing: 3) {
                 ForEach(0..<5, id: \.self) { i in
                     Image(systemName: i < tier.gems ? "diamond.fill" : "diamond")
-                        .font(.system(size: 7.5, weight: .bold))
+                        .font(NewspaperFont.system(size: 7.5, weight: .bold))
                 }
                 Text(tier.title.uppercased())
                     .font(.wyldFixed(.martianMono, size: 7, weight: 700)).tracking(0.8)

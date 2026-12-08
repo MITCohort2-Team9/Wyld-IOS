@@ -23,7 +23,7 @@ struct TrekPhotoView: View {
             ZStack {
                 Color.wyld.photoPlaceholder
                 Image(systemName: "mountain.2.fill")
-                    .font(.system(size: 36))
+                    .font(NewspaperFont.system(size: 36))
                     .foregroundStyle(.white.opacity(0.25))
             }
         }

@@ -96,8 +96,8 @@ struct AdventuresView: View {
 
     private func emptyState(_ title: String, _ message: String) -> some View {
         VStack(spacing: 6) {
-            Text(title).font(.headline).foregroundStyle(WyldColor.textPrimary)
-            Text(message).font(.subheadline).foregroundStyle(WyldColor.textSecondary).multilineTextAlignment(.center)
+            Text(title).font(NewspaperFont.font(.headline)).foregroundStyle(WyldColor.textPrimary)
+            Text(message).font(NewspaperFont.font(.subheadline)).foregroundStyle(WyldColor.textSecondary).multilineTextAlignment(.center)
         }
         .frame(maxWidth: .infinity)
         .padding(.vertical, 40)
@@ -115,7 +115,7 @@ struct SegmentedTabs: View {
                     withAnimation(.snappy) { selection = tab }
                 } label: {
                     Text(tab.rawValue)
-                        .font(.subheadline.weight(selection == tab ? .semibold : .regular))
+                        .font(NewspaperFont.font(.subheadline).weight(selection == tab ? .semibold : .regular))
                         .foregroundStyle(selection == tab ? WyldColor.textPrimary : WyldColor.textSecondary)
                         .frame(maxWidth: .infinity)
                         .frame(height: 34)
@@ -155,13 +155,13 @@ private struct ScheduledTrekCard: View {
                         .frame(width: 52, height: 52)
                         .clipShape(RoundedRectangle(cornerRadius: 10))
                     VStack(alignment: .leading, spacing: 2) {
-                        Text(trail.destination).font(.headline).foregroundStyle(WyldColor.textPrimary)
+                        Text(trail.destination).font(NewspaperFont.font(.headline)).foregroundStyle(WyldColor.textPrimary)
                         Text(dateLine(overdue: overdue))
-                            .font(.subheadline)
+                            .font(NewspaperFont.font(.subheadline))
                             .foregroundStyle(overdue ? WyldColor.statusWarning : WyldColor.textSecondary)
                         if overdue {
                             Text("Still scheduled — start, reschedule or remove")
-                                .font(.caption).foregroundStyle(WyldColor.textSecondary)
+                                .font(NewspaperFont.font(.caption)).foregroundStyle(WyldColor.textSecondary)
                         }
                     }
                     Spacer(minLength: 0)
@@ -201,18 +201,18 @@ private struct InProgressCard: View {
         Button(action: onResume) {
             HStack(spacing: 12) {
                 Image(systemName: session.status == .active ? "figure.hiking" : "pause.fill")
-                    .font(.system(size: 16, weight: .semibold))
+                    .font(NewspaperFont.system(size: 16, weight: .semibold))
                     .foregroundStyle(.white)
                     .frame(width: 40, height: 40)
                     .background(WyldColor.routeMain, in: Circle())
                 VStack(alignment: .leading, spacing: 2) {
                     Text(session.status == .active ? "Trek in progress" : "Trek paused").stampStyle(WyldColor.routeMain)
-                    Text(trail.name).font(.headline).foregroundStyle(WyldColor.textPrimary)
+                    Text(trail.name).font(NewspaperFont.font(.headline)).foregroundStyle(WyldColor.textPrimary)
                     Text("\(Int((session.progressFraction * 100).rounded()))% · \(WyldFormat.distance(session.distanceMeters)) walked")
-                        .font(.footnote).foregroundStyle(WyldColor.textSecondary)
+                        .font(NewspaperFont.font(.footnote)).foregroundStyle(WyldColor.textSecondary)
                 }
                 Spacer()
-                Text("Open").font(.subheadline.weight(.semibold)).foregroundStyle(WyldColor.actionPrimaryText)
+                Text("Open").font(NewspaperFont.font(.subheadline).weight(.semibold)).foregroundStyle(WyldColor.actionPrimaryText)
             }
             .padding(12)
             .background(WyldColor.statusSuccessSoft, in: RoundedRectangle(cornerRadius: 16))
@@ -232,9 +232,9 @@ private struct CompletedTrekRow: View {
                 .frame(width: 52, height: 52)
                 .clipShape(RoundedRectangle(cornerRadius: 10))
             VStack(alignment: .leading, spacing: 2) {
-                Text(trail.name).font(.headline).foregroundStyle(WyldColor.textPrimary)
+                Text(trail.name).font(NewspaperFont.font(.headline)).foregroundStyle(WyldColor.textPrimary)
                 Text("\((session.endedAt ?? session.startedAt).formatted(date: .abbreviated, time: .omitted)) · \(WyldFormat.distance(session.distanceMeters)) · \(WyldFormat.duration(session.accumulatedActiveSeconds))")
-                    .font(.footnote).foregroundStyle(WyldColor.textSecondary)
+                    .font(NewspaperFont.font(.footnote)).foregroundStyle(WyldColor.textSecondary)
             }
             Spacer()
             StampTag(text: session.status == .partial ? "Partial \(Int((session.progressFraction * 100).rounded()))%" : "Complete",

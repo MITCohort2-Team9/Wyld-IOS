@@ -65,13 +65,13 @@ struct SocialAuthView: View {
                 .foregroundStyle(WyldTheme.forest)
                 .buttonStyle(.plain)
             }
-            .font(.footnote)
+            .font(NewspaperFont.font(.footnote))
             .padding(.top, 20)
             .disabled(inFlight != nil)
 
             if let errorMessage {
                 Text(errorMessage)
-                    .font(.footnote)
+                    .font(NewspaperFont.font(.footnote))
                     .foregroundStyle(WyldTheme.error)
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .padding(14)
@@ -84,7 +84,7 @@ struct SocialAuthView: View {
 
             // Markdown links open in Safari. Replace the placeholder URLs with WYLD's real pages.
             Text("By continuing you agree to WYLD's [Terms](https://example.com/terms) and [Privacy Policy](https://example.com/privacy).")
-                .font(.caption2)
+                .font(NewspaperFont.font(.caption2))
                 .foregroundStyle(.secondary)
                 .multilineTextAlignment(.center)
                 .padding(.bottom, 12)

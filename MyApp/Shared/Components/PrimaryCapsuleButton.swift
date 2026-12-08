@@ -9,7 +9,7 @@ struct PrimaryCapsuleButton: View {
     var body: some View {
         Button(action: action) {
             Text(title)
-                .font(.system(size: 14, weight: .bold))
+                .font(NewspaperFont.system(size: 14, weight: .bold))
                 .tracking(1)
                 .frame(maxWidth: .infinity)
                 .frame(height: 52)

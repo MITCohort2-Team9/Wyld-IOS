@@ -5,7 +5,7 @@ struct JourneyEmptyState: View {
     let text: String
     var body: some View {
         Text(text)
-            .font(.system(size: 15))
+            .font(NewspaperFont.system(size: 15))
             .foregroundStyle(JourneyStyle.text.opacity(0.6))
             .multilineTextAlignment(.center)
             .padding(.horizontal, 48)
