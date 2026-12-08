@@ -1,7 +1,7 @@
 import SwiftUI
 
 // "What to expect now" card. Uses a tinted placeholder + symbol until community photos are uploaded.
-// The name and report sit on a soft dark panel, inset like the "Seen 2 days ago" chip.
+// The name and report sit on a soft shade that fades up from the bottom of the photo.
 struct FindCard: View {
     let find: CommunityFind
     let imageName: String
@@ -29,17 +29,29 @@ struct FindCard: View {
                 .background(Color.wyld.tagOnPhoto, in: Capsule())
                 .padding(inset)
         }
-        .overlay(alignment: .bottomLeading) {
+        .overlay(alignment: .bottom) {
+            // Full-width shade along the bottom of the photo, text inset like the chip.
             VStack(alignment: .leading, spacing: 3) {
                 Text(find.name).font(NewspaperFont.system(size: 16, weight: .bold)).foregroundStyle(.white).lineLimit(1)
-                Text(find.quote).font(NewspaperFont.system(size: 12.5)).foregroundStyle(.white.opacity(0.9)).lineLimit(2)
+                Text(find.quote).font(NewspaperFont.system(size: 12.5)).foregroundStyle(.white.opacity(0.9)).lineLimit(3)
+                    .fixedSize(horizontal: false, vertical: true)
             }
-            .padding(.horizontal, 8)
-            .padding(.vertical, 6)
+            .padding(.horizontal, inset)
+            .padding(.top, 28)
+            .padding(.bottom, inset)
             .frame(maxWidth: .infinity, alignment: .leading)
-            .background(.black.opacity(0.42), in: RoundedRectangle(cornerRadius: 12, style: .continuous))
-            .shadow(color: .black.opacity(0.3), radius: 8, y: 3)
-            .padding(inset)
+            // Soft shade that fades out towards the top, so there's no hard edge.
+            .background(
+                LinearGradient(
+                    stops: [
+                        .init(color: .black.opacity(0), location: 0),
+                        .init(color: .black.opacity(0.45), location: 0.4),
+                        .init(color: .black.opacity(0.65), location: 1),
+                    ],
+                    startPoint: .top, endPoint: .bottom
+                )
+            )
+            .shadow(color: .black.opacity(0.35), radius: 3, y: 1)
         }
         .frame(width: 250, height: 210)
         .clipShape(RoundedRectangle(cornerRadius: 18, style: .continuous))
