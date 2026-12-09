@@ -34,10 +34,12 @@ struct WyldButtonStyle: ButtonStyle {
     }
 
     let kind: Kind
+    /// Fully rounded capsule, 52 pt tall, that shrinks slightly when pressed (native iOS feel).
+    var pill = false
     @Environment(\.isEnabled) private var isEnabled
 
     func makeBody(configuration: Configuration) -> some View {
-        let shape = RoundedRectangle(cornerRadius: 12, style: .continuous)
+        let shape = RoundedRectangle(cornerRadius: pill ? 26 : 12, style: .continuous)
         let isUppercase = kind == .primary || kind == .secondary
 
         configuration.label
@@ -45,7 +47,7 @@ struct WyldButtonStyle: ButtonStyle {
             .tracking(isUppercase ? 1.2 : 0)
             .textCase(isUppercase ? .uppercase : nil)
             .foregroundStyle(foreground)
-            .frame(maxWidth: .infinity, minHeight: 50)
+            .frame(maxWidth: .infinity, minHeight: pill ? 52 : 50)
             .background(background, in: shape)
             .overlay {
                 if kind == .secondary || kind == .google {
@@ -54,6 +56,8 @@ struct WyldButtonStyle: ButtonStyle {
             }
             .contentShape(shape)
             .opacity(isEnabled ? (configuration.isPressed ? 0.8 : 1) : 0.45)
+            .scaleEffect(pill && configuration.isPressed ? 0.97 : 1)
+            .animation(.snappy(duration: 0.2), value: configuration.isPressed)
     }
 
     private var foreground: Color {
@@ -74,8 +78,8 @@ struct WyldButtonStyle: ButtonStyle {
 }
 
 extension ButtonStyle where Self == WyldButtonStyle {
-    static func wyld(_ kind: WyldButtonStyle.Kind) -> WyldButtonStyle {
-        WyldButtonStyle(kind: kind)
+    static func wyld(_ kind: WyldButtonStyle.Kind, pill: Bool = false) -> WyldButtonStyle {
+        WyldButtonStyle(kind: kind, pill: pill)
     }
 }
 
