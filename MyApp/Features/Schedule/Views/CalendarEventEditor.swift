@@ -16,7 +16,7 @@ struct CalendarEventEditor: UIViewControllerRepresentable {
         let event = EKEvent(eventStore: store)
         event.title = "Trek: \(scheduled.trek.name)"
         event.location = scheduled.meetPoint
-        event.notes = "\(scheduled.route) route · \(scheduled.crewLabel) · WYLD boarding pass № \(String(format: "%03d", scheduled.serial))"
+        event.notes = "\(scheduled.route) route · \(scheduled.crewLabel) · WYLD trek ticket № \(String(format: "%03d", scheduled.serial))"
         let cal = Calendar.current
         let parts = parseTime(scheduled.startTime)
         let start = cal.date(bySettingHour: parts.hour, minute: parts.minute, second: 0, of: scheduled.date) ?? scheduled.date

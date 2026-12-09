@@ -4,6 +4,8 @@ import SwiftUI
 struct AtlasView: View {
     let tickets: [CompletedTrek]
     let onOpenCard: (String) -> Void
+    // Stamps moved here from the My Journey header (the profile avatar took its place).
+    var onOpenStamps: (() -> Void)? = nil
     @Environment(\.dismiss) private var dismiss
 
     // One place on the map; ticketID links it to a completed ticket.
@@ -25,7 +27,7 @@ struct AtlasView: View {
             ZStack(alignment: .topLeading) {
                 Image("Journey/map-atlas").resizable().frame(width: 393, height: 852)
                     .overlay(Color.black.opacity(0.3))   // the recording shows the tile dimmed under the pins
-                    .accessibilityLabel("Sample map of your treks")
+                    .accessibilityLabel("Illustrated map of your treks")
                 ForEach(pins, id: \.name) { pin in
                     pinView(pin).offset(x: pin.x, y: pin.y)
                 }
@@ -49,6 +51,10 @@ struct AtlasView: View {
                 PhotoGlassButton(systemImage: WYLDIcon.back.sfSymbol) { dismiss() }
                     .accessibilityLabel("Back")
                 Spacer()
+                if let onOpenStamps {
+                    PhotoGlassButton(systemImage: "square.dashed", action: onOpenStamps)
+                        .accessibilityLabel("Stamps")
+                }
             }
             .padding(.horizontal, 16)
             .padding(.top, 8)
@@ -91,7 +97,7 @@ struct AtlasView: View {
         VStack(alignment: .leading, spacing: 4) {
             Text("○ Ticket waiting · ◆ Card collected (emblem = rarity)")
                 .font(NewspaperFont.system(size: 14, weight: .semibold)).foregroundStyle(.white)
-            Text("Sample positions — this map tile isn't georeferenced yet.")
+            Text("Positions are approximate on this illustrated map.")
                 .font(NewspaperFont.system(size: 12)).foregroundStyle(.white.opacity(0.7))
         }
         .padding(.horizontal, 16)

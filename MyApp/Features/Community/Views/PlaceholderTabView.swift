@@ -3,6 +3,9 @@ import SwiftUI
 // "Coming soon" screen for the Community tab.
 struct PlaceholderTabView: View {
     let title: String
+    // Profile opened from the avatar.
+    @State private var showProfile = false
+    @Environment(AppState.self) private var appState
     #if DEBUG
     @AppStorage("wyld.onboardingComplete") private var onboardingComplete = true
     #endif
@@ -10,9 +13,14 @@ struct PlaceholderTabView: View {
     var body: some View {
         NavigationStack {
             VStack(alignment: .leading, spacing: 0) {
-                TabTitle(text: title)
-                    .padding(.leading, TabHeader.leading)
-                    .padding(.top, TabHeader.top)
+                HStack {
+                    TabTitle(text: title)
+                    Spacer(minLength: 8)
+                    ProfileAvatarButton { showProfile = true }
+                }
+                .padding(.leading, TabHeader.leading)
+                .padding(.trailing, 16)
+                .padding(.top, TabHeader.top)
                 VStack(spacing: 8) {
                     Text("\(title) is coming soon")
                         .font(NewspaperFont.system(size: 17, weight: .semibold))
@@ -31,8 +39,9 @@ struct PlaceholderTabView: View {
                 .padding(32)
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
             }
-            .background(Color.wyld.background.ignoresSafeArea())
+            .background { PhotoBackdrop(photoName: appState.backdropPhoto) }
             .toolbar(.hidden, for: .navigationBar)
+            .navigationDestination(isPresented: $showProfile) { ProfileView() }
         }
     }
 }

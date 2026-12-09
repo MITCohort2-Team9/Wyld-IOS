@@ -81,7 +81,7 @@ struct TrekRevealScreen: View {
         VStack(spacing: 8) {
             Text("Trek complete").font(WyldType.display(28, relativeTo: .title)).foregroundStyle(JourneyStyle.text)
             if phase == .pass {
-                Text("\(ticket.duration) · \(ticket.distance)\(ticket.climb.map { " · \($0)" } ?? ""). Tear off the stub of your boarding pass to reveal your Adventure Card.")
+                Text("\(ticket.duration) · \(ticket.distance)\(ticket.climb.map { " · \($0)" } ?? ""). Tear off the stub of your trek ticket to reveal your Adventure Card.")
                     .font(NewspaperFont.system(size: 14))
                     .foregroundStyle(JourneyStyle.text.opacity(0.65))
                     .multilineTextAlignment(.center)
@@ -96,7 +96,7 @@ struct TrekRevealScreen: View {
         if let image = run.pass.detailImage {
             Image(image).resizable()
         } else {
-            BoardingPassView(scheduled: run.pass)
+            TrekTicketView(scheduled: run.pass)
         }
     }
 
@@ -133,7 +133,7 @@ struct TrekRevealScreen: View {
                 .gesture(tearGesture)
                 .onTapGesture { if phase == .pass { tear() } }
                 .accessibilityAddTraits(.isButton)
-                .accessibilityLabel("Boarding pass stub")
+                .accessibilityLabel("Trek ticket stub")
                 .accessibilityHint("Tears off the stub to reveal your Adventure Card")
             }
 

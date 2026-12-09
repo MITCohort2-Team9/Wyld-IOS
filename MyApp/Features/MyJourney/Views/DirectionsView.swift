@@ -42,7 +42,7 @@ struct DirectionsView: View {
 
     private var destinationName: String {
         guard let pass else { return "" }
-        return pass.trek.id == "visapur-fort" ? "Bhaje village trailhead, Malavli" : "\(pass.meetPoint) (sample)"
+        return pass.trek.facts.startingPoint
     }
 
     // White sheet with the route summary and buttons.

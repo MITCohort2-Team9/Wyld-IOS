@@ -1,67 +1,75 @@
 import SwiftUI
 
 // EX/3.1 · Explore — home (and EX/3.1f when filters are active: badge on the filter button).
+// Search is the field the Explore tab-bar circle expands into (RootTabView).
 struct ExploreHomeView: View {
     @Environment(ExploreStore.self) private var store
     @Environment(\.exploreTopAdjust) private var topAdjust
 
-    var body: some View {
-        ZStack(alignment: .bottom) {
-            ScrollView {
-                VStack(alignment: .leading, spacing: 24) {
-                    header
-                    VStack(spacing: 12) {
-                        ExploreSectionHeader(title: "Collections")
-                        ExploreCollectionsCarousel(collections: ExploreCatalog.collections) { id in
-                            store.push(.collection(id))
-                        }
-                    }
-                    VStack(spacing: 12) {
-                        ExploreSectionHeader(title: "Browse by experience")
-                        experienceGrid
-                    }
-                    offlineNotice
-                }
-                .padding(.horizontal, TabHeader.leading)
-                .padding(.top, TabHeader.top)
-                .padding(.bottom, 130)
-            }
-            .scrollIndicators(.hidden)
+    // Profile opened from the avatar.
+    @State private var showProfile = false
+    // Photo of the collection on show; the backdrop follows it.
+    @State private var backdropPhoto = ExploreCatalog.collections[0].photo
 
-            ExploreHomeBottomBar(
-                activeFilters: store.filters.activeCount,
-                onDiscover: { store.open(.discover) },
-                onSearch: { store.isSearching = true },
-                onFilters: { store.isShowingFilters = true }
-            )
-            .padding(.bottom, 16)
-            .animation(.easeInOut(duration: 0.2), value: store.filters.activeCount)
+    var body: some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: 24) {
+                header
+                VStack(spacing: 12) {
+                    ExploreSectionHeader(title: "Collections")
+                    ExploreCollectionsCarousel(collections: ExploreCatalog.collections, onOpen: { id in
+                        store.push(.collection(id))
+                    }, onShow: { backdropPhoto = $0.photo })
+                }
+                VStack(spacing: 12) {
+                    ExploreSectionHeader(title: "Browse by experience")
+                    experienceGrid
+                }
+                offlineNotice
+            }
+            .padding(.horizontal, TabHeader.leading)
+            .padding(.top, TabHeader.top)
+            .padding(.bottom, 24)
         }
-        .ignoresSafeArea(edges: .bottom)
-        .background(ExploreColor.bgBase.ignoresSafeArea())
+        .scrollIndicators(.hidden)
+        .background { PhotoBackdrop(photoName: backdropPhoto) }
+        .navigationDestination(isPresented: $showProfile) { ProfileView() }
+        .onChange(of: showProfile) { _, shown in store.isShowingProfile = shown }
+        #if DEBUG
+        .onAppear { if DebugLaunch.is("exploreProfile") { showProfile = true } }
+        #endif
     }
 
-    // Header: "Explore" + "Around Pune". In Figma the whole header opens search.
+    // Header: "Explore", the filters button and the profile avatar. Search lives in the tab bar.
     private var header: some View {
-        Button { store.isSearching = true } label: {
-            HStack {
-                TabTitle(text: "Explore", color: ExploreColor.textPrimary)
-                Spacer(minLength: 8)
-                HStack(spacing: 5) {
-                    Image(systemName: "location")
-                        .font(NewspaperFont.system(size: 10, weight: .semibold))
-                        .frame(width: 12, height: 12)
-                    Text("Around Pune")
-                        .font(NewspaperFont.system(size: 15, weight: .semibold))
-                }
-                .foregroundStyle(ExploreColor.textPrimary)
-                .padding(.horizontal, 12)
-                .frame(height: 36)
-                .background(Capsule().fill(ExploreColor.fillSegmented))
+        HStack(spacing: 10) {
+            TabTitle(text: "Explore", color: ExploreColor.textPrimary)
+            Spacer(minLength: 8)
+            Button { store.isShowingFilters = true } label: {
+                Image(systemName: "line.3.horizontal.decrease")
+                    .font(NewspaperFont.system(size: 15, weight: .medium))
+                    .foregroundStyle(ExploreColor.filterIcon)
+                    .frame(width: 40, height: 40)
+                    .background(Circle().fill(ExploreColor.fillSegmented))
+                    .overlay(alignment: .topTrailing) {
+                        if store.filters.activeCount > 0 {
+                            Text("\(store.filters.activeCount)")
+                                .font(NewspaperFont.system(size: 10, weight: .semibold))
+                                .foregroundStyle(.white)
+                                .frame(width: 16, height: 16)
+                                .background(Circle().fill(ExploreColor.primaryButton))
+                                .offset(x: 2, y: -2)
+                                .transition(.scale.combined(with: .opacity))
+                        }
+                    }
+                    .frame(width: 44, height: 44)
+                    .contentShape(Circle())
             }
-            .contentShape(Rectangle())
+            .buttonStyle(.plain)
+            .accessibilityLabel(store.filters.activeCount > 0 ? "Filters, \(store.filters.activeCount) active" : "Filters")
+            .animation(.easeInOut(duration: 0.2), value: store.filters.activeCount)
+            ProfileAvatarButton { showProfile = true }
         }
-        .buttonStyle(.plain)
     }
 
     // The two-column "Browse by type" grid.
@@ -118,5 +126,5 @@ struct ExploreHomeView: View {
 }
 
 #Preview("Home") {
-    NavigationStack { ExploreHomeView() }.environment(ExploreStore())
+    NavigationStack { ExploreHomeView() }.environment(ExploreStore()).environment(AppState()).environment(UserProfile())
 }

@@ -17,7 +17,6 @@ struct TrekDetailView: View {
     @State private var scrollY: CGFloat = 0
     // Route picked on the map; passed on to the Schedule sheet.
     @State private var selectedRoute = 0
-    @State private var showSafety = false
     @State private var download: DownloadState = .idle
     // Sheets and covers opened from this page.
     @State private var showSchedule = false
@@ -88,13 +87,29 @@ struct TrekDetailView: View {
                 dismiss()
             }
         }
-        .sheet(isPresented: $showMap) {
+        .fullScreenCover(isPresented: $showMap) {
             TrailMapSheet(trek: trek, selectedRoute: $selectedRoute)
         }
         .fullScreenCover(item: $story) { launch in
             PhotoStoryViewer(trek: trek, items: launch.items, start: launch.start)
         }
+        #if DEBUG
+        .task { try? await Task.sleep(for: .seconds(1)); debugOpen() }
+        #endif
     }
+
+    #if DEBUG
+    private func debugOpen() {
+        switch DebugLaunch.screen {
+        case "schedule": showSchedule = true
+        case "trailMap": showMap = true
+        case "ticket":
+            issued = TrekPlan(trek: trek, route: trek.routes[0], date: .now.addingTimeInterval(86_400 * 4), startTime: "6:30 AM",
+                              meetPoint: trek.meetPoint, crewLabel: "You + 3", serial: appState.nextSerial())
+        default: break
+        }
+    }
+    #endif
 
     // Opens the photos full screen at the one showing.
     private func openPhotos() {
@@ -254,9 +269,9 @@ struct TrekDetailView: View {
             weather.padding(.top, 24)
             trailMap.padding(.top, 24)
             expectNow.padding(.top, 24)
+            knowBeforeYouGo.padding(.top, 24)
             offlineCard.padding(.top, 24)
             difficultyNote.padding(.top, 12)
-            knowBeforeYouGo.padding(.top, 12)
         }
         .padding(.horizontal, margin)
         .padding(.bottom, 40)
@@ -276,18 +291,45 @@ struct TrekDetailView: View {
     private var trekInfo: some View {
         VStack(alignment: .leading, spacing: 8) {
             Text("Trek information")
-                .font(NewspaperFont.system(size: 13, weight: .semibold))
-                .foregroundStyle(Color.wyld.textSecondary)
+                .font(WyldType.display(26, relativeTo: .title2))
+                .foregroundStyle(Color.wyld.textPrimary)
+                .accessibilityAddTraits(.isHeader)
+                .padding(.bottom, 4)
             HStack(spacing: 0) {
-                TrekStatBlock(value: trek.distanceLabel, label: "Distance")
+                TrekStatBlock(value: trek.distanceLabel, label: trek.facts.isMapped ? "One way" : "Distance")
                 divider
-                TrekStatBlock(value: trek.durationLabel, label: "Time").padding(.leading, 12)
+                TrekStatBlock(value: trek.durationLabel, label: trek.facts.durationText.contains("one way") ? "Time, one way" : "Time, return").padding(.leading, 12)
                 divider
                 TrekStatBlock(value: trek.climbValue, label: trek.climbLabel).padding(.leading, 12)
                 divider
                 TrekStatBlock(value: trek.difficulty, label: "Level", valueColor: Color.wyld.difficulty(trek.difficulty)).padding(.leading, 12)
             }
+            VStack(alignment: .leading, spacing: 10) {
+                infoLine("mappin.and.ellipse", "Start", trek.facts.startingPoint)
+                if let name = trek.facts.highPointName, let m = trek.facts.highPointMeters {
+                    infoLine("mountain.2", "High point", "\(name), \(m.formatted()) m")
+                }
+                infoLine("calendar", "Best season", trek.facts.bestSeason)
+                infoLine("car", "Getting there", "\(trek.facts.access) \(trek.facts.roadLabel) by road.")
+            }
+            .padding(.top, 14)
         }
+    }
+
+    // One fact with a symbol and a small label.
+    private func infoLine(_ symbol: String, _ label: String, _ value: String) -> some View {
+        HStack(alignment: .firstTextBaseline, spacing: 10) {
+            Image(systemName: symbol)
+                .font(NewspaperFont.system(size: 13, weight: .semibold))
+                .foregroundStyle(Color.wyld.forestMid)
+                .frame(width: 18)
+            VStack(alignment: .leading, spacing: 1) {
+                Text(label).font(NewspaperFont.system(size: 12, weight: .semibold)).foregroundStyle(Color.wyld.textSecondary)
+                Text(value).font(NewspaperFont.system(size: 14)).foregroundStyle(Color.wyld.textPrimary)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+        }
+        .accessibilityElement(children: .combine)
     }
 
     // Thin line between the stats.
@@ -295,75 +337,57 @@ struct TrekDetailView: View {
         Rectangle().fill(Color.wyld.separator).frame(width: 1, height: 40)
     }
 
-    // 5-day forecast (sample data).
+    // What the weather is usually like this month (long-term average, not a forecast).
     private var weather: some View {
-        VStack(alignment: .leading, spacing: 12) {
-            HStack {
-                Text("Weather this week").font(NewspaperFont.system(size: 13, weight: .semibold)).foregroundStyle(Color.wyld.textSecondary)
-                Spacer()
-                Text("Sample forecast").font(NewspaperFont.system(size: 11)).foregroundStyle(Color.wyld.textSecondary)
+        let typical = Trek.typicalWeather()
+        let month = Date.now.formatted(.dateTime.month(.wide))
+        return HStack(spacing: 14) {
+            Image(typical.icon.rawValue)
+                .renderingMode(.original)
+                .resizable().scaledToFit()
+                .frame(width: 34, height: 30)
+            VStack(alignment: .leading, spacing: 2) {
+                Text("Usually in \(month)").font(NewspaperFont.system(size: 13, weight: .semibold)).foregroundStyle(Color.wyld.textSecondary)
+                Text("\(typical.high)° · \(typical.label)").font(NewspaperFont.system(size: 17, weight: .bold)).foregroundStyle(Color.wyld.textPrimary)
+                Text("Average daytime high near Pune; hilltops are a few degrees cooler. Check the forecast before you go.")
+                    .font(NewspaperFont.system(size: 11)).foregroundStyle(Color.wyld.textSecondary)
+                    .fixedSize(horizontal: false, vertical: true)
             }
-            HStack {
-                ForEach(Trek.sampleForecast, id: \.self) { day in
-                    VStack(spacing: 6) {
-                        Text(day.day).font(NewspaperFont.system(size: 12, weight: .semibold)).foregroundStyle(Color.wyld.textPrimary)
-                        Image(day.icon.rawValue)
-                            .renderingMode(.original)
-                            .resizable().scaledToFit()
-                            .frame(width: 24, height: 22)
-                        Text("\(day.temp)°").font(NewspaperFont.system(size: 17, weight: .bold)).foregroundStyle(Color.wyld.textPrimary)
-                        Text(day.label).font(NewspaperFont.system(size: 11)).foregroundStyle(Color.wyld.textSecondary)
-                    }
-                    .frame(maxWidth: .infinity)
-                    .accessibilityElement(children: .combine)
-                }
-            }
+            Spacer(minLength: 0)
         }
         .padding(cardPadding)
         .background(Color.wyld.surfaceMuted, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+        .accessibilityElement(children: .combine)
     }
 
-    // Map preview and route chips.
+    // Map preview with a Full screen button; the routes are chosen inside the full-screen map.
     private var trailMap: some View {
         VStack(alignment: .leading, spacing: 0) {
             HStack(alignment: .firstTextBaseline) {
                 Text("Trail map").font(WyldType.display(26, relativeTo: .title2)).foregroundStyle(Color.wyld.textPrimary)
+                    .accessibilityAddTraits(.isHeader)
                 Spacer()
-                Text("\(trek.routes.count) routes").font(NewspaperFont.system(size: 13)).foregroundStyle(Color.wyld.textSecondary)
+                Text(trek.facts.isMapped ? trek.facts.routeName : "No mapped route").font(NewspaperFont.system(size: 13)).foregroundStyle(Color.wyld.textSecondary)
             }
             TrailMapView(trek: trek, selectedRoute: selectedRoute, onTapFind: openFind)
                 .frame(height: 190)
                 .clipShape(RoundedRectangle(cornerRadius: 20, style: .continuous))
-                .padding(.top, 12)
-                .overlay(alignment: .bottomLeading) {
-                    Button { showMap = true } label: {
-                        Text("Open map")
-                            .font(NewspaperFont.system(size: 14, weight: .semibold))
-                            .foregroundStyle(Color.wyld.forestMid)
-                            .padding(.horizontal, 16).frame(height: 36)
-                            .background(.white, in: Capsule())
-                    }
-                    .buttonStyle(PressScaleStyle())
-                    .padding(12)
-                }
+                .contentShape(RoundedRectangle(cornerRadius: 20, style: .continuous))
                 .onTapGesture { showMap = true }
-
-            ScrollView(.horizontal) {
-                HStack(spacing: 8) {
-                    ForEach(Array(trek.routes.enumerated()), id: \.offset) { i, route in
-                        RouteChip(title: route, isSelected: i == selectedRoute) {
-                            withAnimation(.snappy) { selectedRoute = i }
-                        }
+                .overlay(alignment: .bottomTrailing) {
+                    Button { showMap = true } label: {
+                        Image(systemName: "arrow.up.left.and.arrow.down.right")
+                            .font(NewspaperFont.system(size: 15, weight: .semibold))
+                            .foregroundStyle(Color.wyld.textPrimary)
+                            .frame(width: 40, height: 40)
+                            .contentShape(Circle())
                     }
+                    .buttonStyle(.plain)
+                    .glassEffect(.regular.interactive(), in: .circle)
+                    .padding(10)
+                    .accessibilityLabel("Full screen map")
                 }
-            }
-            .scrollIndicators(.hidden)
-            .scrollClipDisabled()
-            .padding(.top, 12)
-
-            Text("Sample routes · photo pins show what to expect now")
-                .font(NewspaperFont.system(size: 12)).foregroundStyle(Color.wyld.textSecondary)
-                .padding(.top, 8)
+                .padding(.top, 12)
         }
     }
 
@@ -388,7 +412,7 @@ struct TrekDetailView: View {
             .contentMargins(.horizontal, margin, for: .scrollContent)
             .padding(.horizontal, -margin)
             .padding(.top, 12)
-            Text("Community reports · sample data")
+            Text("Posts from the WYLD community")
                 .font(NewspaperFont.system(size: 12)).foregroundStyle(Color.wyld.textSecondary)
                 .padding(.top, 10)
         }
@@ -436,44 +460,61 @@ struct TrekDetailView: View {
         .background(Color.wyld.surfaceMuted, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
     }
 
-    // "Know before you go" dropdown with safety notes.
+    // "Before you set out": the safety notes, always open and set apart so they get read.
     private var knowBeforeYouGo: some View {
         VStack(alignment: .leading, spacing: 0) {
-            Button {
-                withAnimation(.spring(duration: 0.35, bounce: 0.1)) { showSafety.toggle() }
-            } label: {
-                HStack {
-                    VStack(alignment: .leading, spacing: 2) {
-                        Text("Know before you go").font(NewspaperFont.system(size: 17, weight: .semibold)).foregroundStyle(Color.wyld.alertText)
-                        Text("Optional · \(trek.safetyNotes.count) safety notes").font(NewspaperFont.system(size: 12)).foregroundStyle(Color.wyld.alertText.opacity(0.8))
-                    }
-                    Spacer()
-                    Image(systemName: WYLDIcon.chevronDown.sfSymbol)
-                        .font(NewspaperFont.system(size: 14, weight: .semibold))
+            HStack(alignment: .center, spacing: 12) {
+                Image(systemName: "exclamationmark.shield.fill")
+                    .font(NewspaperFont.system(size: 22))
+                    .foregroundStyle(Color.wyld.alertText)
+                    .frame(width: 44, height: 44)
+                    .background(Color.wyld.alertText.opacity(0.12), in: Circle())
+                VStack(alignment: .leading, spacing: 2) {
+                    Text("Before you set out")
+                        .font(WyldType.display(24, relativeTo: .title2))
                         .foregroundStyle(Color.wyld.alertText)
-                        .rotationEffect(.degrees(showSafety ? 180 : 0))
+                        .accessibilityAddTraits(.isHeader)
+                    Text("\(trek.safetyNotes.count) safety note\(trek.safetyNotes.count == 1 ? "" : "s") for this trail · read before you start")
+                        .font(NewspaperFont.system(size: 12))
+                        .foregroundStyle(Color.wyld.alertText.opacity(0.8))
                 }
-                .contentShape(Rectangle())
             }
-            .buttonStyle(.plain)
-            .accessibilityValue(showSafety ? "Expanded" : "Collapsed")
 
-            if showSafety {
-                VStack(alignment: .leading, spacing: 14) {
-                    ForEach(trek.safetyNotes, id: \.self) { note in
-                        VStack(alignment: .leading, spacing: 2) {
-                            Text(note.title).font(NewspaperFont.system(size: 14, weight: .semibold)).foregroundStyle(Color.wyld.alertText)
-                            Text(note.detail).font(NewspaperFont.system(size: 12)).foregroundStyle(Color.wyld.alertText.opacity(0.8))
+            VStack(alignment: .leading, spacing: 0) {
+                ForEach(Array(trek.safetyNotes.enumerated()), id: \.element) { i, note in
+                    HStack(alignment: .top, spacing: 12) {
+                        Text("\(i + 1)")
+                            .font(NewspaperFont.system(size: 13, weight: .bold))
+                            .foregroundStyle(Color.wyld.alertBackground)
+                            .frame(width: 24, height: 24)
+                            .background(Color.wyld.alertText, in: Circle())
+                        VStack(alignment: .leading, spacing: 3) {
+                            Text(note.title)
+                                .font(NewspaperFont.system(size: 16, weight: .semibold))
+                                .foregroundStyle(Color.wyld.textPrimary)
+                                .fixedSize(horizontal: false, vertical: true)
+                            Text(note.detail)
+                                .font(NewspaperFont.system(size: 13))
+                                .foregroundStyle(Color.wyld.textTertiary)
+                                .fixedSize(horizontal: false, vertical: true)
                         }
+                        Spacer(minLength: 0)
+                    }
+                    .padding(.vertical, 12)
+                    .accessibilityElement(children: .combine)
+                    if i < trek.safetyNotes.count - 1 {
+                        Rectangle().fill(Color.wyld.alertText.opacity(0.18)).frame(height: 1).padding(.leading, 36)
                     }
                 }
-                .padding(.top, 16)
-                .transition(.opacity.combined(with: .move(edge: .top)))
             }
+            .padding(.horizontal, 14)
+            .padding(.vertical, 4)
+            .background(Color.white.opacity(0.7), in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+            .padding(.top, 14)
         }
         .padding(cardPadding)
-        .background(Color.wyld.alertBackground, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
-        .clipped()
+        .background(Color.wyld.alertBackground, in: RoundedRectangle(cornerRadius: 20, style: .continuous))
+        .overlay(RoundedRectangle(cornerRadius: 20, style: .continuous).strokeBorder(Color.wyld.alertText.opacity(0.35), lineWidth: 1))
     }
 
     // Heart and SCHEDULE TREK.
@@ -507,4 +548,5 @@ struct TrekDetailView: View {
 #Preview {
     NavigationStack { TrekDetailView(trek: Trek.all[2]) }
         .environment(AppState())
+        .environment(UserProfile())
 }

@@ -3,6 +3,8 @@ import SwiftUI
 // The app entry point. Creates the shared app data and shows ContentView.
 @main struct MyApp: App {
     @State private var appState = AppState()
+    // Name, photo and interests shown on the Profile.
+    @State private var profile = UserProfile()
     // Active Trek / After Trek services (Wyld-Active-Trek module).
     @State private var trekEnvironment: AppEnvironment
 
@@ -58,6 +60,7 @@ import SwiftUI
                 // Default for any text that doesn't set its own font.
                 .font(NewspaperFont.font(.body))
                 .environment(appState)
+                .environment(profile)
                 .environment(trekEnvironment)
         }
     }

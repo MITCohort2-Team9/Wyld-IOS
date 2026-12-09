@@ -16,6 +16,8 @@ final class OnboardingModel {
     var stage: Stage
     var authPath: [AuthRoute]
     var selectedInterests: Set<Interest> = []
+    /// Name typed on Create account (nil for Apple / Google sign-in).
+    var userName: String?
 
     let authService = AuthService()
 

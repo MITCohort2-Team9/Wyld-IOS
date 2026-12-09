@@ -57,7 +57,7 @@ struct PassDetailView: View {
                 infoRow("Crew", pass.crewDetail ?? (pass.crewLabel == "Just you" ? "Just you" : "\(pass.crewLabel) · invites sent"))
                 infoRow("Offline map", "Downloaded · 42 MB")
                 infoRow("Last light", "18:04 · start back by 15:30")
-                infoRow("Weather", "Sample forecast — check before you leave")
+                infoRow("Weather", "Check the forecast before you leave")
             }
             .padding(.horizontal, 20)
             .padding(.top, 27)
@@ -130,7 +130,7 @@ struct PassDetailView: View {
 
     // The drawn pass (live text in the WYLD typeface; the Figma pictures aren't used).
     @ViewBuilder private func passArt(_ pass: TrekPlan) -> some View {
-        BoardingPassView(scheduled: pass).frame(width: 359)
+        TrekTicketView(scheduled: pass).frame(width: 359)
     }
 
     // A label with its value.

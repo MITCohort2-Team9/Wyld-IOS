@@ -2,7 +2,7 @@ import SwiftUI
 import EventKit
 import EventKitUI
 
-// "You're going to <trek>" screen after scheduling (Figma SW/03). The pass drops in,
+// "You're going to <trek>" screen after scheduling (Figma SW/03). The Trek Ticket drops in,
 // the details fade in line by line, then View in My Journey or Add to calendar.
 struct PassIssuedView: View {
     let scheduled: TrekPlan
@@ -22,7 +22,7 @@ struct PassIssuedView: View {
         if let eve = Calendar.current.date(byAdding: .day, value: -1, to: scheduled.date) {
             out.append("Reminder set for \(eve.formatted(.dateTime.weekday(.abbreviated).day().month(.abbreviated))), 7:00 PM")
         }
-        if scheduled.crewLabel != "Just you" { out.append("3 invites sent with this pass") }
+        if scheduled.crewLabel != "Just you" { out.append("3 invites sent with this ticket") }
         return out
     }
 
@@ -51,7 +51,7 @@ struct PassIssuedView: View {
                     .foregroundStyle(Color.wyld.textSecondary)
                     .padding(.top, 6)
 
-                BoardingPassView(scheduled: scheduled)
+                TrekTicketView(scheduled: scheduled)
                     .padding(.horizontal, 20)
                     .padding(.top, 28)
                     .rotationEffect(.degrees(passLanded ? -2 : -9))

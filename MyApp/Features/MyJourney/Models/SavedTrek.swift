@@ -7,5 +7,5 @@ struct SavedTrek: Identifiable, Hashable {
     let savedOn: Date
     var image: String? = nil
 
-    var caption: String { "Saved \(savedOn.formatted(.dateTime.day().month(.abbreviated))) · pick a day to schedule" }
+    var caption: String { "\(trek.name) · tap to pick a day" }
 }

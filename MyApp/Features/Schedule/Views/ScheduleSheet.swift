@@ -1,7 +1,7 @@
 import SwiftUI
 
 // The "Schedule <trek>" sheet (Figma SW/01): route, calendar, start time, who's going,
-// meet point / crew / reminder, and a fixed "SCHEDULE & GET BOARDING PASS" button.
+// meet point / crew / reminder, and a fixed "SCHEDULE & GET TREK TICKET" button.
 struct ScheduleSheet: View {
     let trek: Trek
     let onConfirm: (TrekPlan) -> Void
@@ -22,12 +22,14 @@ struct ScheduleSheet: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 22) {
-                Text("Schedule \(trek.name)")
-                    .font(WyldType.display(28, relativeTo: .title))
-                    .foregroundStyle(Color.wyld.textPrimary)
-                    .padding(.top, 8)
-
-                routeRow
+                VStack(alignment: .leading, spacing: 6) {
+                    Text("Schedule \(trek.name)")
+                        .font(WyldType.display(TabHeader.titleSize - 6, relativeTo: .title))
+                        .foregroundStyle(Color.wyld.textPrimary)
+                        .accessibilityAddTraits(.isHeader)
+                    routeSubtitle
+                }
+                .padding(.top, 36)
 
                 section("Date") { MonthCalendar(selection: $model.date) }
 
@@ -71,7 +73,7 @@ struct ScheduleSheet: View {
         }
         .scrollIndicators(.hidden)
         .safeAreaInset(edge: .bottom) {
-            PrimaryCapsuleButton(title: "SCHEDULE & GET BOARDING PASS", action: confirm)
+            PrimaryCapsuleButton(title: "SCHEDULE & GET TREK TICKET", action: confirm)
                 .padding(.horizontal, 20)
                 .padding(.top, 10)
                 .background(Color.wyld.background)
@@ -82,24 +84,31 @@ struct ScheduleSheet: View {
         .presentationCornerRadius(28)
     }
 
-    // The chosen route with a "Change" menu.
-    private var routeRow: some View {
-        HStack(spacing: 10) {
+    // Subtitle under the heading: the route picked on the trail page, with "Change".
+    private var routeSubtitle: some View {
+        HStack(spacing: 8) {
             Capsule().fill(Color.wyld.forest).frame(width: 18, height: 4)
             Text("\(trek.routes[model.route]) route")
-                .font(NewspaperFont.system(size: 14, weight: .medium))
-                .foregroundStyle(Color.wyld.textPrimary)
-            Spacer()
-            Menu {
-                ForEach(Array(trek.routes.enumerated()), id: \.offset) { i, name in
-                    Button(name) { model.route = i }
+                .font(NewspaperFont.system(size: 16, weight: .medium))
+                .foregroundStyle(Color.wyld.textSecondary)
+                .contentTransition(.opacity)
+            Spacer(minLength: 8)
+            if trek.routes.count > 1 {
+                Menu {
+                    Picker("Route", selection: $model.route) {
+                        ForEach(Array(trek.routes.enumerated()), id: \.offset) { i, name in
+                            Text(name).tag(i)
+                        }
+                    }
+                } label: {
+                    Text("Change")
+                        .font(NewspaperFont.system(size: 14, weight: .semibold))
+                        .foregroundStyle(Color.wyld.forestMid)
+                        .frame(minHeight: 44)
                 }
-            } label: {
-                Text("Change").font(NewspaperFont.system(size: 14, weight: .semibold)).foregroundStyle(Color.wyld.forestMid)
             }
         }
-        .padding(.horizontal, 14).frame(height: 44)
-        .background(Color.wyld.surfaceMuted, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+        .accessibilityElement(children: .combine)
     }
 
     // A small grey title above a block of controls.

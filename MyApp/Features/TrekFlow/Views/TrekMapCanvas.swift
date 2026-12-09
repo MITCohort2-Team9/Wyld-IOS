@@ -23,7 +23,7 @@ struct TrekMapCanvas: View {
             }
         }
         .ignoresSafeArea()
-        .accessibilityLabel("Sample trail map")
+        .accessibilityLabel("Trail map")
     }
 
     // The blue "you are here" dot.
