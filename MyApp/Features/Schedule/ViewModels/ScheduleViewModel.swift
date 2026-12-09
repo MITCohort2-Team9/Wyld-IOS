@@ -43,7 +43,7 @@ final class ScheduleViewModel {
         }
     }
 
-    // Builds the boarding pass from the current choices.
+    // Builds the trek plan (and its ticket) from the current choices.
     func makePlan(serial: Int) -> TrekPlan {
         let startLabel: String
         if time == "Custom" {

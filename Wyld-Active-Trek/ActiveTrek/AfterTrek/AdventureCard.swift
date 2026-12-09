@@ -193,8 +193,11 @@ extension Trail {
     /// "Visapur Fort" → "Visapur".
     var shortDestination: String { destination.replacingOccurrences(of: " Fort", with: "") }
 
-    /// "Bhaje village trailhead, Malavli" → "Malavli".
+    /// Where the trek starts, for cards and stamps: the trek's meet point ("Malavli station" → "Malavli").
     var startPlace: String {
+        if let meet = TrekCatalog.facts(id)?.meetPoint {
+            return meet.replacingOccurrences(of: " station", with: "")
+        }
         let last = startingPoint.split(separator: ",").last.map(String.init) ?? startingPoint
         return last.trimmingCharacters(in: .whitespaces)
             .replacingOccurrences(of: " village", with: "")

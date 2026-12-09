@@ -1,6 +1,6 @@
 import SwiftUI
 
-// "Open map" target: the trails at this place, the selected one drawn and labelled on the map,
+// Full-screen trail map (the Full screen button on the trail page): the trails at this place, the selected one drawn and labelled on the map,
 // and a photo pin for each "What to expect now" find. Until the MapKit trail map is integrated.
 struct TrailMapSheet: View {
     let trek: Trek
@@ -16,7 +16,7 @@ struct TrailMapSheet: View {
                     TrailMapView(trek: trek, selectedRoute: selectedRoute) { i in
                         story = StoryLaunch(items: trek.findStories, start: i)
                     }
-                    .frame(height: 340)
+                    .frame(height: 440)
                     .clipShape(RoundedRectangle(cornerRadius: 24, style: .continuous))
                     .padding(.top, 16)
 
@@ -27,7 +27,7 @@ struct TrailMapSheet: View {
                     }
                     .padding(.top, 16)
 
-                    Text("Illustration with placeholder paths and sample find positions · real routes come from OpenStreetMap in the map module.")
+                    Text("Route from OpenStreetMap. Photo pins show roughly where people reported each find.")
                         .font(NewspaperFont.system(size: 12)).foregroundStyle(Color.wyld.textSecondary)
                         .padding(.top, 14)
                 }
@@ -41,7 +41,6 @@ struct TrailMapSheet: View {
                 ToolbarItem(placement: .confirmationAction) { Button("Done") { dismiss() } }
             }
         }
-        .presentationDetents([.large])
         .sensoryFeedback(.selection, trigger: selectedRoute)
         .fullScreenCover(item: $story) { launch in
             PhotoStoryViewer(trek: trek, items: launch.items, start: launch.start)
@@ -51,11 +50,13 @@ struct TrailMapSheet: View {
     // Says what the list below is.
     private var header: some View {
         VStack(alignment: .leading, spacing: 4) {
-            Text("Trails at \(trek.name)")
+            Text(trek.routes.count == 1 ? "Route at \(trek.name)" : "Trails at \(trek.name)")
                 .font(WyldType.display(26, relativeTo: .title2))
                 .foregroundStyle(Color.wyld.textPrimary)
                 .accessibilityAddTraits(.isHeader)
-            Text("\(trek.routes.count) trails to choose from. Pick one to see it on the map; photo pins show what people have seen lately.")
+            Text(trek.routes.count == 1
+                 ? "The mapped route, from \(trek.facts.startingPoint.lowercased().hasPrefix("the") ? trek.facts.startingPoint.lowercased() : trek.facts.startingPoint). Photo pins show what people have seen lately."
+                 : "\(trek.routes.count) trails to choose from. Pick one to see it on the map; photo pins show what people have seen lately.")
                 .font(NewspaperFont.system(size: 14))
                 .foregroundStyle(Color.wyld.textSecondary)
                 .fixedSize(horizontal: false, vertical: true)

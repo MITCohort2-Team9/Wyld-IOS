@@ -7,6 +7,8 @@ struct PassStack<Card: Identifiable, Face: View>: View where Card.ID: Hashable {
     let slots: (Int) -> [StackSlot]
     let caption: (Card) -> String
     let face: (Card, _ isFront: Bool) -> Face
+    // Called when a different card comes to the front.
+    var onFront: ((Card) -> Void)? = nil
     let onOpen: (Card) -> Void
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
@@ -49,7 +51,7 @@ struct PassStack<Card: Identifiable, Face: View>: View where Card.ID: Hashable {
             if let front = shown.last, let slot = positions.last {
                 Text(caption(front))
                     .font(NewspaperFont.system(size: 13, weight: .semibold))
-                    .foregroundStyle(JourneyStyle.text.opacity(0.75))
+                    .foregroundStyle(Color.wyld.textSecondary)
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .padding(.horizontal, (393 - slot.width) / 2)
                     .padding(.top, slot.y + slot.height + 16)
@@ -75,6 +77,7 @@ struct PassStack<Card: Identifiable, Face: View>: View where Card.ID: Hashable {
             }
         )
         .sensoryFeedback(.selection, trigger: shown.last?.id)
+        .onChange(of: shown.last?.id, initial: true) { if let front = shown.last { onFront?(front) } }
         .onAppear { order = displayOrder }
         .onChange(of: cards.map(\.id)) { order = displayOrder }
     }

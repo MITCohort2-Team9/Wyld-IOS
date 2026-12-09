@@ -8,6 +8,6 @@ struct JourneyMapBackground: View {
             .overlay { Image(image).resizable().scaledToFill() }
             .clipped()
             .ignoresSafeArea()
-            .accessibilityLabel("Sample map")
+            .accessibilityLabel("Map")
     }
 }

@@ -5,7 +5,7 @@ import CoreText
 // Colours for the Explore screens (Figma Section 17), remapped onto the WYLD vintage palette.
 enum ExploreColor {
     // Figma variables
-    static let bgBase = Color(hex: 0xF3EAD7)            // bg/base
+    static let bgBase = Color(hex: 0xFBF6EA)            // bg/base — same cream as Discover, Community and the trail page
     static let bgRaised = Color(hex: 0xFFFCF4)                   // bg/raised
     static let textPrimary = Color(hex: 0x2B2118)        // text/primary, line/ink
     static let textSecondary = Color(hex: 0x5A4D3D)      // text/secondary

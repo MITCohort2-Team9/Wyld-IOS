@@ -200,7 +200,7 @@ struct PhotoStoryViewer: View {
                 .frame(height: 130)
                 .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
                 .allowsHitTesting(false)
-            Text("Sample position on an illustrated map")
+            Text("Approximate position on the route")
                 .font(NewspaperFont.system(size: 11))
                 .foregroundStyle(.white.opacity(0.6))
         }

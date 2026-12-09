@@ -122,7 +122,7 @@ struct TrekStartView: View {
                     .background(Color(hex: 0xDCEEDB), in: Capsule())
             }
             if showsDetails {
-                Text("Route: \(run.pass.route) · Meet: \(run.pass.meetPoint) · Last light 18:04 (sample)")
+                Text("Route: \(run.pass.route) · Meet: \(run.pass.meetPoint)")
                     .font(NewspaperFont.system(size: 13))
                     .foregroundStyle(JourneyStyle.mapBody)
                     .padding(.top, 8)

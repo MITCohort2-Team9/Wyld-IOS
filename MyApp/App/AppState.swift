@@ -5,8 +5,14 @@ import Observation
 @Observable
 final class AppState {
     // Selected tab and My Journey segment.
-    var tab: AppTab = .discover
+    var tab: AppTab = .discover {
+        didSet { if oldValue != .search && oldValue != tab { lastMainTab = oldValue } }
+    }
+    // The tab Explore was opened from; Explore's round button goes back to it.
+    var lastMainTab: AppTab = .discover
     var journeySegment: JourneySegment = .scheduled
+    // Photo behind tabs without their own (Community): the trek last shown on Discover.
+    var backdropPhoto = "Photos/visapur-fort-1"
 
     // Saved, scheduled and completed treks (sample data to start with).
     // Oldest first: the last item is the newest and sits at the front of the stack.
@@ -37,7 +43,7 @@ final class AppState {
         if let i = scheduled.firstIndex(where: { $0.id == pass.id }) { scheduled[i] = pass }
     }
 
-    // Serial number printed on the next boarding pass.
+    // Number printed on the next trek ticket.
     func nextSerial() -> Int { 33 + scheduled.count }
 
     // The trek in progress. Kept when the person leaves the active screen so it can be resumed.

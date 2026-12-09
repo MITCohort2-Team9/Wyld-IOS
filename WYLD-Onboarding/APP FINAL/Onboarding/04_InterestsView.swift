@@ -3,8 +3,6 @@ import SwiftUI
 /// OB/04, OB/04a, OB/04b: two-column grid of interests, at least 3 required.
 struct InterestsView: View {
     @Environment(OnboardingModel.self) private var model
-    /// Set when Continue is tapped with too few picks, to highlight the hint.
-    @State private var showMinimumHint = false
     @State private var nudgeCount = 0
 
     private var hasEnoughInterests: Bool {
@@ -14,18 +12,6 @@ struct InterestsView: View {
     // Figma OB/04: 166×120 cards, 13pt column gap, 12pt row gap, 24pt side margins.
     private let columns = [GridItem(.flexible(), spacing: 13), GridItem(.flexible(), spacing: 13)]
 
-    private var statusText: LocalizedStringKey {
-        let count = model.selectedInterests.count
-        let remaining = OnboardingModel.minimumInterests - count
-        if count == 0 {
-            return "Tap the places you love · pick at least \(OnboardingModel.minimumInterests)"
-        } else if remaining > 0 {
-            return "\(count) selected · pick \(remaining) more"
-        } else {
-            return "\(count) interests selected"
-        }
-    }
-
     var body: some View {
         ScrollView {
             VStack(spacing: 6) {
@@ -33,7 +19,7 @@ struct InterestsView: View {
                     .padding(.bottom, 8)
                 Text("Choose your interests")
                     .font(WyldType.display(26, relativeTo: .title3))
-                Text("Discover places that match what you love.")
+                Text("Discover places that match what you love. Pick at least \(OnboardingModel.minimumInterests).")
                     .font(NewspaperFont.font(.footnote))
                     .foregroundStyle(.secondary)
             }
@@ -62,38 +48,32 @@ struct InterestsView: View {
             }
             .padding(.leading, 8)
         }
-        .onChange(of: model.selectedInterests) { showMinimumHint = false }
-        .safeAreaInset(edge: .bottom) {
-            VStack(spacing: 12) {
-                Text(statusText)
-                    .font(NewspaperFont.font(.caption).weight(showMinimumHint ? .semibold : .regular))
-                    .foregroundStyle(showMinimumHint ? WyldTheme.error : .secondary)
-                    .contentTransition(.numericText())
-                    .keyframeAnimator(initialValue: 0.0, trigger: nudgeCount) { content, offset in
-                        content.offset(x: offset)
-                    } keyframes: { _ in
-                        // Small horizontal shake.
-                        KeyframeTrack {
-                            for x in [-8.0, 8, -6, 6, 0] {
-                                LinearKeyframe(x, duration: 0.06)
-                            }
-                        }
-                    }
-                Button("Continue") {
-                    if hasEnoughInterests {
-                        model.stage = .location
-                    } else {
-                        withAnimation { showMinimumHint = true }
-                        nudgeCount += 1
+        .contentMargins(.bottom, 96, for: .scrollContent)   // last row can scroll clear of the button
+        .overlay(alignment: .bottom) {
+            // The only action: floats over the cards, which scroll underneath it.
+            Button("Continue") {
+                if hasEnoughInterests {
+                    model.stage = .location
+                } else {
+                    nudgeCount += 1
+                }
+            }
+            .buttonStyle(.wyld(.primary, pill: true))
+            .shadow(color: .black.opacity(0.22), radius: 12, y: 5)
+            .keyframeAnimator(initialValue: 0.0, trigger: nudgeCount) { content, offset in
+                content.offset(x: offset)
+            } keyframes: { _ in
+                // Small horizontal shake when fewer than the minimum are picked.
+                KeyframeTrack {
+                    for x in [-8.0, 8, -6, 6, 0] {
+                        LinearKeyframe(x, duration: 0.06)
                     }
                 }
-                .buttonStyle(.wyld(.primary))
-                .sensoryFeedback(.warning, trigger: nudgeCount)
             }
-            .padding(.horizontal, WyldTheme.horizontalPadding)
-            .padding(.top, 12)
+            .sensoryFeedback(.warning, trigger: nudgeCount)
+            .accessibilityHint(hasEnoughInterests ? "" : "Pick at least \(OnboardingModel.minimumInterests) interests")
+            .padding(.horizontal, WyldTheme.horizontalPadding + 8)
             .padding(.bottom, 8)
-            .background(.background)
         }
     }
 }

@@ -4,6 +4,8 @@ import SwiftUI
 struct ExploreCollectionsCarousel: View {
     let collections: [ExploreCollection]
     let onOpen: (ExploreCollectionID) -> Void
+    // Reports the collection on show (Explore's backdrop follows it).
+    var onShow: ((ExploreCollection) -> Void)? = nil
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var index = 0          // unbounded "virtual" index, mapped modulo count
@@ -51,6 +53,7 @@ struct ExploreCollectionsCarousel: View {
             .padding(.bottom, 4)
         }
         .frame(height: 222, alignment: .top)
+        .onChange(of: wrap(index), initial: true) { onShow?(current) }
         .task(id: timerEpoch) {
             while !Task.isCancelled {
                 try? await Task.sleep(for: .seconds(3))

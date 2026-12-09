@@ -1,7 +1,7 @@
 import SwiftUI
 import Observation
 
-// A trek the person has scheduled. Shown on the boarding pass and in My Journey › Scheduled.
+// A trek the person has scheduled. Shown on its Trek Ticket and in My Journey › Scheduled.
 struct TrekPlan: Identifiable, Hashable {
     var id = UUID()
     let trek: Trek
@@ -11,7 +11,7 @@ struct TrekPlan: Identifiable, Hashable {
     let meetPoint: String
     let crewLabel: String
     let serial: Int
-    // Figma artwork for the sample passes; passes scheduled in the app draw `BoardingPassView` instead.
+    // Figma artwork for the sample passes; every plan is drawn as a `TrekTicketView`.
     var stackImage: String? = nil
     var detailImage: String? = nil
     var crewDetail: String? = nil

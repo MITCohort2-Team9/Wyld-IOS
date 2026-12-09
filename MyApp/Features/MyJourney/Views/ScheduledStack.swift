@@ -3,6 +3,7 @@ import SwiftUI
 // The Scheduled stack. Tapping the front pass opens its details.
 struct ScheduledStack: View {
     let passes: [TrekPlan]
+    var onFront: ((TrekPlan) -> Void)? = nil
     let onOpen: (TrekPlan) -> Void
 
     var body: some View {
@@ -11,7 +12,7 @@ struct ScheduledStack: View {
         } else {
             PassStack(cards: passes, slots: StackSlot.scheduled(count:), caption: caption, face: { pass, _ in
                 ScheduledPassFace(pass: pass)
-            }, onOpen: onOpen)
+            }, onFront: onFront, onOpen: onOpen)
         }
     }
 
