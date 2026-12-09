@@ -25,7 +25,7 @@ struct TicketGrid: View {
                         }
                         Text(ticket.name)
                             .font(NewspaperFont.system(size: 11, weight: .semibold))
-                            .foregroundStyle(JourneyStyle.text.opacity(0.8))
+                            .foregroundStyle(Color.wyld.textSecondary)
                             .lineLimit(1)
                     }
                 }

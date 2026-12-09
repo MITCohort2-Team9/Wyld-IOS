@@ -17,7 +17,7 @@ struct PassGrid: View {
                                 .shadow(color: .black.opacity(0.45), radius: 10, y: 4)
                             Text(label(item))
                                 .font(NewspaperFont.system(size: 11, weight: .semibold))
-                                .foregroundStyle(JourneyStyle.text.opacity(0.75))
+                                .foregroundStyle(Color.wyld.textSecondary)
                                 .lineLimit(1)
                         }
                     }

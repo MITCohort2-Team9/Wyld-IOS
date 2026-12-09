@@ -184,13 +184,8 @@ struct TicketFrontFace: View {
 // them is set in the one WYLD typeface. The illustration is the Figma art with
 // its printed text cropped away (`TicketArt/ticket_art_<id>`).
 extension CompletedTrek {
-    /// Trailhead town printed on the sample tickets' title plates and stamps.
-    private static let sampleStartPlaces = [
-        "lohagad-fort": "Lonavala", "kaas-plateau": "Satara", "devkund-waterfall": "Bhira",
-        "andharban": "Pimpri", "visapur-fort": "Malavli",
-    ]
-
-    var startPlace: String { Self.sampleStartPlaces[id] ?? "Pune" }
+    /// Where the trek starts (the meet point from TrekCatalog), printed on the title plate and stamp.
+    var startPlace: String { TrekCatalog.facts(id)?.meetPoint ?? "Pune" }
 
     /// The date printed on the ticket, parsed from the sample's "14 Aug 2026".
     var printedDate: Date {
@@ -233,13 +228,13 @@ extension CompletedTrek {
             questsText: "\(questsDone)/\(questsTotal)",
             artImageName: "ticket_art_\(id)",
             artSeed: id,
-            route: [],
+            route: TrekCatalog.facts(id)?.route ?? [],
             stampTrailID: id,
             stampStartPlace: startPlace,
             stampDestination: shortName,
             stampDate: d,
             ticketNumber: sampleNumber,
-            accessibilityText: "\(name) ticket, \(rarity.rawValue). \(date), \(distance), \(duration), quests \(questsDone) of \(questsTotal). Sample."
+            accessibilityText: "\(name) ticket, \(rarity.rawValue). \(date), \(distance), \(duration), quests \(questsDone) of \(questsTotal)."
         )
     }
 }
@@ -275,7 +270,7 @@ struct SampleTicketBack: View {
             .frame(width: RecordTicketBack.size.width, height: RecordTicketBack.size.height)
         }
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel("Back of the \(ticket.name) ticket. Finds: \(ticket.finds.joined(separator: ", ")). Quests \(ticket.questsDone) of \(ticket.questsTotal). Sample.")
+        .accessibilityLabel("Back of the \(ticket.name) ticket. Finds: \(ticket.finds.joined(separator: ", ")). Quests \(ticket.questsDone) of \(ticket.questsTotal).")
     }
 
     private var content: some View {
@@ -294,7 +289,7 @@ struct SampleTicketBack: View {
                 .lineLimit(1).minimumScaleFactor(0.5)
                 .frame(maxWidth: .infinity)
                 .padding(.top, 8)
-            Text("\(ticket.rarity.rawValue.uppercased()) · \(ticket.date.uppercased()) · SAMPLE")
+            Text("\(ticket.rarity.rawValue.uppercased()) · \(ticket.date.uppercased())")
                 .font(NewspaperFont.fixed(9))
                 .foregroundStyle(paper.opacity(0.75))
                 .frame(maxWidth: .infinity)

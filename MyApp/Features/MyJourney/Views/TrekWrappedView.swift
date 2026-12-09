@@ -31,6 +31,16 @@ struct TrekWrappedView: View {
 
     private var ink: Color { page.isDark ? WyldPalette.cream : WyldPalette.ink }
 
+    #if DEBUG
+    // `-wyldScreen wrapNoticed`: open paused on "What you noticed".
+    private func debugJump() {
+        guard DebugLaunch.is("wrapNoticed"),
+              let i = pages.firstIndex(where: { if case .fieldGuide = $0 { true } else { false } }) else { return }
+        index = i
+        isHeld = true
+    }
+    #endif
+
     var body: some View {
         ZStack(alignment: .top) {
             pageView
@@ -62,6 +72,9 @@ struct TrekWrappedView: View {
         .animation(.easeInOut(duration: 0.4), value: index)
         .statusBarHidden(false)
         .task(id: TimerKey(index: index, held: isHeld)) { await runTimer() }
+        #if DEBUG
+        .onAppear(perform: debugJump)
+        #endif
     }
 
     // The timer restarts when either of these changes.
@@ -538,7 +551,7 @@ private struct TrackSketch: View {
     }
 }
 
-/// Finds as botanical field-guide plates.
+/// Finds as a sheet of collectible stamps (field-guide plates).
 private struct FieldGuidePage: View {
     let data: WrapData
     let store: TrekStore
@@ -563,7 +576,7 @@ private struct FieldGuidePage: View {
                 .padding(.top, 14)
                 .rise(0.15)
             }
-            LazyVGrid(columns: [GridItem(.flexible(), spacing: 12), GridItem(.flexible(), spacing: 12)], spacing: 12) {
+            LazyVGrid(columns: [GridItem(.flexible(), spacing: 18), GridItem(.flexible(), spacing: 18)], spacing: 18) {
                 ForEach(Array(plates.prefix(4).enumerated()), id: \.element.id) { i, plate in
                     PlateView(plate: plate, number: i + 1, store: store).rise(0.25 + Double(i) * 0.1)
                 }
@@ -581,15 +594,36 @@ private struct FieldGuidePage: View {
     }
 }
 
+// One find as a collectible postage stamp: perforated white edge, the photo in a printed
+// frame, the plate number as the "value" and the name as the caption beneath.
 private struct PlateView: View {
     let plate: WrapData.Plate
     let number: Int
     let store: TrekStore
 
+    // Slight tilt so a sheet of stamps looks stuck in by hand.
+    private var tilt: Double { [-2.5, 1.8, -1.2, 2.4][(number - 1) % 4] }
+
     var body: some View {
-        VStack(alignment: .leading, spacing: 6) {
+        VStack(alignment: .leading, spacing: 8) {
+            stamp
+                .rotationEffect(.degrees(tilt))
+            VStack(alignment: .leading, spacing: 2) {
+                Text("Pl. \(number) · \(plate.group)").wyldLabelStyle(WyldPalette.sepia, size: 8)
+                Text(plate.caption)
+                    .font(NewspaperFont.system(size: 14, weight: .semibold, design: .serif)).italic()
+                    .foregroundStyle(WyldPalette.ink)
+                    .lineLimit(2)
+            }
+            .padding(.horizontal, 4)
+        }
+        .accessibilityElement(children: .combine)
+    }
+
+    private var stamp: some View {
+        VStack(spacing: 5) {
             Color.clear
-                .aspectRatio(1, contentMode: .fit)
+                .aspectRatio(0.86, contentMode: .fit)
                 .overlay {
                     if let name = plate.photoFileName, let photo = store.photo(named: name) {
                         Image(uiImage: photo).resizable().scaledToFill()
@@ -600,18 +634,56 @@ private struct PlateView: View {
                     }
                 }
                 .clipped()
-                .saturation(0.75)
-                .overlay(Rectangle().strokeBorder(WyldPalette.ink.opacity(0.6), lineWidth: 1))
-            Text("Pl. \(number) · \(plate.group)").wyldLabelStyle(WyldPalette.sepia, size: 8)
-            Text(plate.caption)
-                .font(NewspaperFont.system(size: 14, weight: .semibold, design: .serif)).italic()
-                .foregroundStyle(WyldPalette.ink)
-                .lineLimit(2)
+                .overlay(Rectangle().strokeBorder(WyldPalette.ink.opacity(0.35), lineWidth: 0.75))
+                .overlay(alignment: .topTrailing) {
+                    // Face value, as printed on a stamp.
+                    Text("\(number)")
+                        .font(WyldType.displayFixed(15))
+                        .foregroundStyle(.white)
+                        .shadow(color: .black.opacity(0.6), radius: 2)
+                        .padding(5)
+                }
+            HStack {
+                Text("WYLD")
+                    .font(NewspaperFont.system(size: 7, weight: .heavy))
+                    .tracking(1.4)
+                Spacer()
+                Text(plate.group.uppercased())
+                    .font(NewspaperFont.system(size: 6.5, weight: .bold))
+                    .tracking(0.8)
+                    .lineLimit(1)
+            }
+            .foregroundStyle(WyldPalette.sepia)
         }
-        .padding(8)
-        .background(WyldPalette.cream)
-        .overlay(Rectangle().strokeBorder(WyldPalette.rule))
-        .accessibilityElement(children: .combine)
+        .padding(9)
+        .background(Color.white)
+        .clipShape(PerforatedEdge(holeRadius: 3.2, spacing: 10))
+        .shadow(color: .black.opacity(0.18), radius: 3, x: 0, y: 2)
+    }
+}
+
+// A rectangle with half-circle bites all round its edge, like a perforated postage stamp.
+struct PerforatedEdge: Shape {
+    var holeRadius: CGFloat
+    var spacing: CGFloat
+
+    func path(in rect: CGRect) -> Path {
+        var holes = Path()
+        func row(from a: CGPoint, to b: CGPoint) {
+            let length = hypot(b.x - a.x, b.y - a.y)
+            let count = max(Int(length / spacing), 1)
+            let gap = length / CGFloat(count)
+            for i in 0...count {
+                let t = CGFloat(i) * gap / length
+                let c = CGPoint(x: a.x + (b.x - a.x) * t, y: a.y + (b.y - a.y) * t)
+                holes.addEllipse(in: CGRect(x: c.x - holeRadius, y: c.y - holeRadius, width: holeRadius * 2, height: holeRadius * 2))
+            }
+        }
+        row(from: CGPoint(x: rect.minX, y: rect.minY), to: CGPoint(x: rect.maxX, y: rect.minY))
+        row(from: CGPoint(x: rect.minX, y: rect.maxY), to: CGPoint(x: rect.maxX, y: rect.maxY))
+        row(from: CGPoint(x: rect.minX, y: rect.minY + spacing), to: CGPoint(x: rect.minX, y: rect.maxY - spacing))
+        row(from: CGPoint(x: rect.maxX, y: rect.minY + spacing), to: CGPoint(x: rect.maxX, y: rect.maxY - spacing))
+        return Path(rect).subtracting(holes)
     }
 }
 
@@ -670,7 +742,7 @@ private struct CrewPage: View {
         let crew = data.record?.crew ?? []
         VStack(alignment: .leading, spacing: 0) {
             EditorialHeader(kicker: "Expedition team", title: "The party of \(crew.count + 1)", color: WyldPalette.cream, size: 36).rise()
-            Text("SAMPLE · group sync isn’t connected yet, so only your own figures are real.")
+            Text("Group sync isn’t connected yet: only your own figures are recorded; the crew rows are examples.")
                 .wyldLabelStyle(WyldPalette.goldLight, size: 9)
                 .padding(.top, 10)
                 .rise(0.1)
@@ -701,7 +773,7 @@ private struct CrewPage: View {
                 Text(line).font(NewspaperFont.font(.subheadline)).foregroundStyle(WyldPalette.cream.opacity(0.7))
             }
             Spacer()
-            if sample { Text("Sample").wyldLabelStyle(WyldPalette.goldLight, size: 8) }
+            if sample { Text("Example").wyldLabelStyle(WyldPalette.goldLight, size: 8) }
         }
         .padding(12)
         .background(Color.white.opacity(0.06), in: RoundedRectangle(cornerRadius: 10))

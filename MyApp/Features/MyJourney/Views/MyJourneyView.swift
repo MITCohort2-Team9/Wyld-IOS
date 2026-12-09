@@ -18,6 +18,8 @@ struct MyJourneyView: View {
     // A pass scheduled in the sheet waits here until the sheet has closed, then shows as issued.
     @State private var pendingIssue: TrekPlan?
     @State private var issued: TrekPlan?
+    // Profile opened from the avatar.
+    @State private var showProfile = false
     @Namespace private var ticketSpace
     @Namespace private var segmentThumb
 
@@ -28,6 +30,7 @@ struct MyJourneyView: View {
                 .toolbar(.hidden, for: .navigationBar)
                 .toolbar(tabBarVisible ? .visible : .hidden, for: .tabBar)
                 .navigationDestination(for: JourneyRoute.self, destination: destination)
+                .navigationDestination(isPresented: $showProfile) { ProfileView() }
         }
         .sheet(item: $scheduling, onDismiss: {
             if let pendingIssue { issued = pendingIssue; self.pendingIssue = nil }
@@ -53,7 +56,43 @@ struct MyJourneyView: View {
         .fullScreenCover(isPresented: $showRecap) {
             SeasonRecapView(tickets: appState.completed)
         }
-        .onChange(of: appState.journeySegment) { putBack(animated: false) }
+        .onChange(of: appState.journeySegment) { putBack(animated: false); frontID = nil }
+        #if DEBUG
+        .fullScreenCover(isPresented: Binding(get: { debugRun != nil }, set: { if !$0 { debugRun = nil } })) {
+            if let debugRun { TrekFlowView(run: debugRun) { _ in self.debugRun = nil } }
+        }
+        #endif
+        #if DEBUG
+        .onAppear {
+            if DebugLaunch.is("journeyProfile") { showProfile = true }
+            if DebugLaunch.is("wrapNoticed") { wrapped = appState.completed.last }
+            if DebugLaunch.is("activeTrek"), let id = DebugLaunch.query {
+                let trek = Trek.byID(id)
+                debugRun = TrekRun(pass: TrekPlan(trek: trek, route: trek.facts.routeName, date: .now, startTime: "7:00 AM",
+                                                  meetPoint: trek.facts.meetPoint, crewLabel: "Just you", serial: 99))
+            }
+        }
+        #endif
+    }
+
+    // Frosted chip behind the header buttons and controls (the page is light).
+    static let chip = Color.white.opacity(0.7)
+    // Which card is at the front of the stack on show (the backdrop follows it).
+    @State private var frontID: String?
+    #if DEBUG
+    // `-wyldScreen activeTrek -wyldQuery <trek id>`: opens the Active Trek map for that trek.
+    @State private var debugRun: TrekRun?
+    #endif
+
+    // Photo of the trek at the front of the current segment.
+    private var frontPhoto: String {
+        let trekID: String? = switch appState.journeySegment {
+        case .scheduled: frontID.flatMap { id in appState.scheduled.first { $0.id.uuidString == id }?.trek.id }
+            ?? appState.scheduled.min { $0.date < $1.date }?.trek.id
+        case .saved: frontID.flatMap { id in appState.saved.first { $0.trek.id == id }?.trek.id } ?? appState.saved.last?.trek.id
+        case .completed: frontID.flatMap { id in appState.completed.first { $0.id == id }?.id } ?? appState.completed.last?.id
+        }
+        return trekID.flatMap { id in Trek.all.first { $0.id == id }?.photo.imageNames[0] } ?? "Photos/visapur-fort-1"
     }
 
     // The tab bar shows on the stacks, Atlas and Stamps; it hides on pass detail, directions and a lifted ticket.
@@ -65,7 +104,6 @@ struct MyJourneyView: View {
     // Header, controls, the stack or grid, the lifted ticket and the toast.
     private var root: some View {
         ZStack(alignment: .top) {
-            JourneyStyle.background.ignoresSafeArea()
 
             VStack(spacing: 0) {
                 header
@@ -90,6 +128,7 @@ struct MyJourneyView: View {
                 .zIndex(2)
             }
         }
+        .background { PhotoBackdrop(photoName: frontPhoto) }
         .overlay(alignment: .top) {
             if let toast = appState.toast {
                 Text(toast.text)
@@ -108,33 +147,31 @@ struct MyJourneyView: View {
         .overlay(alignment: .bottom) {
             Text(hint)
                 .font(NewspaperFont.system(size: 12))
-                .foregroundStyle(JourneyStyle.text.opacity(0.55))
+                .foregroundStyle(Color.wyld.textSecondary)
                 .padding(.bottom, 14)
-                .opacity(lifted == nil && !model.showsGrid ? 1 : 0)
+                // The Completed crate carries its own hint on its label.
+                .opacity(lifted == nil && !model.showsGrid && appState.journeySegment != .completed ? 1 : 0)
                 .allowsHitTesting(false)
         }
     }
 
     // Small hint at the bottom of the screen.
     private var hint: String {
-        appState.journeySegment == .completed ? "Tap a ticket to lift it" : "Newest at the front · drag to browse · tap to lift"
+        appState.journeySegment == .scheduled ? "Next trek at the front · drag to browse · tap to open"
+            : "Newest at the front · drag to browse · tap to lift"
     }
 
-    // "My Journey" title with the recap, Atlas and Stamps buttons.
+    // "My Journey" title with Season recap (on every segment), Atlas and the profile avatar.
     private var header: some View {
         HStack(spacing: 8) {
-            TabTitle(text: "My Journey", color: JourneyStyle.text)
+            TabTitle(text: "My Journey")
             Spacer(minLength: 4)
-            if appState.journeySegment == .completed {
-                JourneyCircleButton(systemImage: "sparkle", label: "Season recap") { showRecap = true }
-                    .transition(.scale.combined(with: .opacity))
-            }
-            JourneyCircleButton(systemImage: "map", label: "Atlas") { model.push(.atlas) }
-            JourneyCircleButton(systemImage: "square.dashed", label: "Stamps") { model.push(.stamps) }
+            JourneyCircleButton(systemImage: "sparkle", fill: Self.chip, tint: Color.wyld.textPrimary, label: "Season recap") { showRecap = true }
+            JourneyCircleButton(systemImage: "map", fill: Self.chip, tint: Color.wyld.textPrimary, label: "Atlas") { model.push(.atlas) }
+            ProfileAvatarButton { showProfile = true }
         }
         .padding(.leading, TabHeader.leading)
-        .padding(.trailing, 16)
-        .animation(.easeOut(duration: 0.25), value: appState.journeySegment)
+        .padding(.trailing, 12)
     }
 
     // Segment control and the stack/grid toggle.
@@ -160,11 +197,11 @@ struct MyJourneyView: View {
                 } label: {
                     Text(segment.rawValue)
                         .font(NewspaperFont.system(size: 13, weight: selected ? .semibold : .regular))
-                        .foregroundStyle(selected ? JourneyStyle.ink : JourneyStyle.text)
+                        .foregroundStyle(selected ? .white : Color.wyld.textPrimary)
                         .frame(width: 96, height: 32)
                         .background {
                             if selected {
-                                Capsule().fill(JourneyStyle.text)
+                                Capsule().fill(Color.wyld.textPrimary)
                                     .matchedGeometryEffect(id: "thumb", in: segmentThumb)
                             }
                         }
@@ -176,7 +213,7 @@ struct MyJourneyView: View {
         }
         .padding(2.5)
         .frame(width: 293, height: 36)
-        .background(JourneyStyle.glass, in: Capsule())
+        .background(Self.chip, in: Capsule())
         .sensoryFeedback(.selection, trigger: appState.journeySegment)
     }
 
@@ -187,7 +224,7 @@ struct MyJourneyView: View {
             toggleHalf(symbol: "square.grid.2x2.fill", label: "Grid", selected: model.showsGrid) { model.showsGrid = true }
         }
         .frame(width: 56, height: 36)
-        .background(JourneyStyle.glass, in: Capsule())
+        .background(Self.chip, in: Capsule())
     }
 
     // One half of the Stack / Grid switch.
@@ -197,9 +234,9 @@ struct MyJourneyView: View {
         } label: {
             Image(systemName: symbol)
                 .font(NewspaperFont.system(size: 11, weight: .bold))
-                .foregroundStyle(selected ? JourneyStyle.ink : JourneyStyle.text)
+                .foregroundStyle(selected ? .white : Color.wyld.textPrimary)
                 .frame(width: 26, height: 26)
-                .background(selected ? JourneyStyle.text : .clear, in: Circle())
+                .background(selected ? Color.wyld.textPrimary : .clear, in: Circle())
                 .frame(width: 28, height: 36)
                 .contentShape(Rectangle())
         }
@@ -215,22 +252,23 @@ struct MyJourneyView: View {
             switch appState.journeySegment {
             case .scheduled:
                 if model.showsGrid {
-                    PassGrid(items: appState.scheduled.reversed().map { .scheduled($0) }, onTap: tapGridPass)
+                    PassGrid(items: scheduledByDate.map { .scheduled($0) }, onTap: tapGridPass)
                 } else {
-                    ScheduledStack(passes: appState.scheduled) { model.push(.passDetail($0.id)) }
+                    // The stack takes back-to-front order: latest date at the back, the next trek in front.
+                    ScheduledStack(passes: scheduledByDate.reversed(), onFront: { frontID = $0.id.uuidString }) { model.push(.passDetail($0.id)) }
                 }
             case .saved:
                 if model.showsGrid {
                     PassGrid(items: appState.saved.reversed().map { .saved($0) }, onTap: tapGridPass)
                 } else {
-                    SavedStack(saved: appState.saved) { scheduling = $0 }
+                    SavedStack(saved: appState.saved, onFront: { frontID = $0.trek.id }) { scheduling = $0 }
                 }
             case .completed:
                 if model.showsGrid {
                     TicketGrid(tickets: appState.completed.reversed(), lifted: lifted, namespace: ticketSpace, onTap: lift)
                 } else {
                     CompletedStack(tickets: appState.completed, lifted: lifted, namespace: ticketSpace,
-                                   droppingID: appState.droppingTicketID, onTap: lift)
+                                   droppingID: appState.droppingTicketID, onFront: { frontID = $0.id }, onTap: lift)
                 }
             }
         }
@@ -238,6 +276,13 @@ struct MyJourneyView: View {
         .transition(.opacity.combined(with: .scale(scale: 0.98)))
         .animation(.easeOut(duration: 0.25), value: appState.journeySegment)
         .animation(.easeOut(duration: 0.25), value: model.showsGrid)
+    }
+
+    // Scheduled treks in date order, soonest first (then by start time).
+    private var scheduledByDate: [TrekPlan] {
+        appState.scheduled.sorted { a, b in
+            a.date == b.date ? a.startTime.minutesSinceMidnight < b.startTime.minutesSinceMidnight : a.date < b.date
+        }
     }
 
     // Grid tap: a scheduled pass opens its detail, a saved one opens the Schedule sheet.
@@ -257,7 +302,7 @@ struct MyJourneyView: View {
         case .directions(let id):
             DirectionsView(passID: id)
         case .atlas:
-            AtlasView(tickets: appState.completed, onOpenCard: openFromAtlas)
+            AtlasView(tickets: appState.completed, onOpenCard: openFromAtlas) { model.push(.stamps) }
         case .stamps:
             StampsView { model.replaceTop(with: .atlas) }
         }
@@ -305,5 +350,17 @@ struct MyJourneyView: View {
 }
 
 #Preview {
-    MyJourneyView().environment(AppState()).environment(AppEnvironment())
+    MyJourneyView().environment(AppState()).environment(UserProfile()).environment(AppEnvironment())
+}
+
+private extension String {
+    // "6:30 AM" → 390, for ordering treks on the same day.
+    var minutesSinceMidnight: Int {
+        let f = DateFormatter()
+        f.locale = Locale(identifier: "en_US_POSIX")
+        f.dateFormat = "h:mm a"
+        guard let d = f.date(from: self) else { return 0 }
+        let c = Calendar.current.dateComponents([.hour, .minute], from: d)
+        return (c.hour ?? 0) * 60 + (c.minute ?? 0)
+    }
 }

@@ -88,8 +88,13 @@ struct DiscoverCardView: View {
             HStack(alignment: .top) {
                 PhotoTagPill(text: trek.tag)
                 Spacer()
-                SaveHeartButton(isSaved: appState.isSaved(trek)) {
-                    appState.toggleSaved(trek)
+                if isFront {
+                    SaveHeartButton(isSaved: appState.isSaved(trek)) {
+                        appState.toggleSaved(trek)
+                    }
+                    .id(trek.id)   // its tap counter belongs to this trek only
+                } else {
+                    StaticHeartBadge(isSaved: appState.isSaved(trek))
                 }
             }
         }

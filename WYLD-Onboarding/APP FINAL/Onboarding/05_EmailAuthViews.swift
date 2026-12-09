@@ -342,6 +342,7 @@ struct CreateAccountView: View {
         Task {
             do {
                 try await model.authService.createAccount(name: name, email: email, password: password)
+                model.userName = name
                 model.didAuthenticate()
             } catch {
                 isLoading = false

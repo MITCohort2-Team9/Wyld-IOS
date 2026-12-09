@@ -11,8 +11,10 @@ final class ExploreStore {
     var filters = ExploreFilters()
     var saved: Set<ExplorePlaceID> = []
     var searchText = ""
+    // The Profile is open on top of Explore: the search bar steps aside.
+    var isShowingProfile = false
 
-    let onExternalRoute: (ExploreExternalRoute) -> Void
+    var onExternalRoute: (ExploreExternalRoute) -> Void
 
     init(onExternalRoute: @escaping (ExploreExternalRoute) -> Void = { _ in }) {
         self.onExternalRoute = onExternalRoute
@@ -47,7 +49,7 @@ final class ExploreStore {
     // "3 sample places · Waterfall · easy or moderate · within 100 km" (EX/3.5).
     func filteredSubtitle() -> String {
         let count = filteredResults.count
-        var parts = ["\(count) sample place\(count == 1 ? "" : "s")"]
+        var parts = ["\(count) place\(count == 1 ? "" : "s")"]
         let types = ExploreTrailType.allCases.filter(filters.trailTypes.contains).map(\.chipLabel)
         if !types.isEmpty { parts.append(types.joined(separator: ", ")) }
         let levels = ExploreDifficulty.allCases.filter(filters.difficulty.contains).map(\.summary)

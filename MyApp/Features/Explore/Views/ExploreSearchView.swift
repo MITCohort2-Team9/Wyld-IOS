@@ -1,62 +1,98 @@
 import SwiftUI
 
-// Search screen: search field, recent searches and "Browse by type".
+// Search screen shown while the tab-bar search field is active: recent searches and
+// "Browse by type" until something is typed, then matching places, treks and waterfalls.
 struct ExploreSearchView: View {
     @Environment(ExploreStore.self) private var store
     @Environment(\.exploreTopAdjust) private var topAdjust
-    @FocusState private var focused: Bool
 
-    var body: some View {
-        @Bindable var store = store
-        ScrollView {
-            VStack(alignment: .leading, spacing: 24) {
-                recent
-                browseByType
-            }
-            .padding(.horizontal, 20)
-            .padding(.top, 62 + topAdjust)
-        }
-        .scrollIndicators(.hidden)
-        .scrollDismissesKeyboard(.never)
-        .safeAreaInset(edge: .bottom) {
-            HStack(spacing: 10) {
-                HStack(spacing: 8) {
-                    Image(systemName: "magnifyingglass")
-                        .font(NewspaperFont.system(size: 14, weight: .medium))
-                        .foregroundStyle(ExploreColor.textTertiary)
-                        .frame(width: 16, height: 16)
-                    TextField("", text: $store.searchText)
-                        .font(NewspaperFont.system(size: 17))
-                        .foregroundStyle(ExploreColor.textPrimary)
-                        .tint(ExploreColor.textPrimary)
-                        .focused($focused)
-                        .submitLabel(.search)
-                        .textInputAutocapitalization(.never)
-                        .autocorrectionDisabled()
-                        .onSubmit { focused = false }   // no designed result for submit
-                }
-                .padding(.horizontal, 14)
-                .frame(height: 48)
-                .background(Capsule().fill(ExploreColor.bgRaised))
-                .overlay(Capsule().strokeBorder(ExploreColor.textPrimary, lineWidth: 1.5))
+    private var query: String { store.searchText.trimmingCharacters(in: .whitespaces) }
 
-                Button("Cancel") { close() }
-                    .font(NewspaperFont.system(size: 17))
-                    .foregroundStyle(ExploreColor.actionPrimaryText)
-            }
-            .padding(.horizontal, 20)
-            .padding(.bottom, 12)
+    // Places whose name, tag or area matches the text.
+    private var results: [ExplorePlace] {
+        let q = query.lowercased()
+        return ExploreCatalog.browseOrder.map(ExploreCatalog.place).filter { place in
+            [place.name, place.card.tag, place.card.meta, place.detail.location]
+                .contains { $0.lowercased().contains(q) }
         }
-        .ignoresSafeArea(.container, edges: .top)
-        .background(ExploreColor.bgBase.ignoresSafeArea())
-        .onAppear { focused = true }
     }
 
-    // Closes search and clears the text.
-    private func close() {
-        focused = false
-        store.searchText = ""
+    var body: some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: 24) {
+                Text("Search")
+                    .font(WyldType.display(TabHeader.titleSize, relativeTo: .largeTitle))
+                    .foregroundStyle(ExploreColor.textPrimary)
+                if query.isEmpty {
+                    recent
+                    browseByType
+                } else {
+                    resultsList
+                }
+            }
+            .padding(.horizontal, 20)
+            .padding(.top, TabHeader.top)
+            .padding(.bottom, 24)
+        }
+        .scrollIndicators(.hidden)
+        .scrollDismissesKeyboard(.interactively)
+        .background(ExploreColor.bgBase.ignoresSafeArea())
+    }
+
+    // Matching places, or a note when nothing matches.
+    @ViewBuilder private var resultsList: some View {
+        let found = results
+        if found.isEmpty {
+            VStack(alignment: .leading, spacing: 6) {
+                Text("No places match “\(query)”")
+                    .font(NewspaperFont.system(size: 17, weight: .semibold))
+                    .foregroundStyle(ExploreColor.textPrimary)
+                Text("Try a fort, waterfall, lake or area near Pune.")
+                    .font(NewspaperFont.system(size: 14))
+                    .foregroundStyle(ExploreColor.textSecondary)
+            }
+            .padding(.top, 8)
+        } else {
+            VStack(alignment: .leading, spacing: 0) {
+                Text("\(found.count) place\(found.count == 1 ? "" : "s")")
+                    .font(NewspaperFont.system(size: 13, weight: .semibold))
+                    .foregroundStyle(ExploreColor.textSecondary)
+                    .padding(.bottom, 6)
+                ForEach(found) { place in
+                    Button { open(.detail(place.id)) } label: {
+                        HStack(spacing: 12) {
+                            ExplorePhoto(hash: place.card.photo)
+                                .frame(width: 56, height: 56)
+                                .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
+                            VStack(alignment: .leading, spacing: 2) {
+                                Text(place.name)
+                                    .font(NewspaperFont.system(size: 17, weight: .semibold))
+                                    .foregroundStyle(ExploreColor.textPrimary)
+                                Text("\(place.card.tag) · \(place.card.meta)")
+                                    .font(NewspaperFont.system(size: 13))
+                                    .foregroundStyle(ExploreColor.textSecondary)
+                                    .lineLimit(1)
+                            }
+                            Spacer(minLength: 8)
+                            Image(systemName: "chevron.right")
+                                .font(NewspaperFont.system(size: 12, weight: .semibold))
+                                .foregroundStyle(ExploreColor.textTertiary)
+                        }
+                        .padding(.vertical, 10)
+                        .overlay(alignment: .bottom) { Rectangle().fill(ExploreColor.lineSeparator).frame(height: 1) }
+                        .contentShape(Rectangle())
+                    }
+                    .buttonStyle(.plain)
+                }
+            }
+        }
+    }
+
+    // Closes search and opens a screen.
+    private func open(_ route: ExploreRoute) {
         store.isSearching = false
+        store.searchText = ""
+        store.push(route)
     }
 
     // Recent searches.
@@ -67,25 +103,15 @@ struct ExploreSearchView: View {
                     .font(NewspaperFont.system(size: 17, weight: .semibold))
                     .foregroundStyle(ExploreColor.textPrimary)
                 Spacer()
-                // "Clear recent" has no prototype connection in Figma.
-                Text("Clear recent")
-                    .font(NewspaperFont.system(size: 15))
-                    .foregroundStyle(ExploreColor.actionPrimaryText)
             }
             .padding(.vertical, 6)
 
             recentRow("Plus Valley Trail") { open(.detail(.plusValley)) }
             recentRow("Waterfalls near Tamhini") { open(.waterfallResults) }
-            recentRow("Andharban", action: nil)   // no prototype connection
+            recentRow("Andharban") { open(.detail(.andharban)) }
         }
     }
 
-    // Closes search and opens a screen.
-    private func open(_ route: ExploreRoute) {
-        focused = false
-        store.isSearching = false
-        store.push(route)
-    }
 
     // One recent search row.
     @ViewBuilder
@@ -111,16 +137,22 @@ struct ExploreSearchView: View {
         }
     }
 
+    private static let types: [(String, ExploreExperience)] = [
+        ("Waterfalls", .waterfalls), ("Forts & history", .forts), ("Forest trails", .forest),
+        ("Lakes & dams", .lakes), ("Viewpoints", .viewpoints), ("Birding", .birding),
+    ]
+
     // Category list.
     private var browseByType: some View {
         VStack(alignment: .leading, spacing: 8) {
             Text("Browse by type")
                 .font(NewspaperFont.system(size: 17, weight: .semibold))
                 .foregroundStyle(ExploreColor.textPrimary)
-            // Chips have no prototype connection in Figma (shown as designed).
+            // Each chip opens that experience.
             ExploreFlowLayout(spacing: 8) {
-                ForEach(["Waterfalls", "Forts & history", "Forest trails", "Lakes & dams", "Viewpoints", "Birding"], id: \.self) {
-                    GSChip(label: $0)
+                ForEach(Self.types, id: \.0) { label, experience in
+                    Button { open(.category(experience)) } label: { GSChip(label: label) }
+                        .buttonStyle(.plain)
                 }
             }
         }

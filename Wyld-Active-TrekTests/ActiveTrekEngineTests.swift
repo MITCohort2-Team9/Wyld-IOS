@@ -9,7 +9,8 @@ struct RouteGeometryTests {
 
     @Test func lengthIsPlausible() {
         let geometry = RouteGeometry(trail.route)
-        #expect(geometry.length > 1500 && geometry.length < 3500)
+        // Visapur from Gaimukh Khind: 1.42 km along the OSM route.
+        #expect(geometry.length > 1200 && geometry.length < 1700)
     }
 
     @Test func pointOnRouteHasNoOffset() {
@@ -52,7 +53,8 @@ struct RouteGeometryTests {
 @MainActor
 struct QuestSummaryTests {
     @Test func countsOnlyReviewedCompletions() {
-        var quests = SampleTrailRepository.visapur.questTemplates
+        // Rajmachi: three checkpoint quests plus two open quests.
+        var quests = SampleTrailRepository.rajmachi.questTemplates
         quests[0].state = .completed
         quests[1].state = .submitted
         let summary = QuestSummary(quests: quests)
@@ -68,9 +70,8 @@ struct TrekEngineTests {
     /// Held for the test's lifetime: the view model references it unowned, as in the app.
     private let env = AppEnvironment(storeFolder: "ActiveTrekTests-\(UUID().uuidString)")
 
-    private func makeController() -> ActiveTrekViewModel {
+    private func makeController(_ trail: Trail = SampleTrailRepository.visapur) -> ActiveTrekViewModel {
 
-        let trail = SampleTrailRepository.visapur
         let vm = env.controller(for: trail)
         // Bypass the permission-gated start() and inject a running session.
         vm.restore(TrekSession(
@@ -89,18 +90,18 @@ struct TrekEngineTests {
     @Test func walkingTheRouteAdvancesProgressAndCheckpoints() {
         let vm = makeController()
         let route = vm.trail.route
-        for (i, c) in route.prefix(8).enumerated() {
-            vm.handle(fix(c, secondsAgo: Double(60 - i * 5), altitude: 500 + Double(i) * 5))
+        for (i, c) in route.enumerated() {
+            vm.handle(fix(c, secondsAgo: Double(90 - i * 5), altitude: 866 + Double(i) * 12))
         }
         let session = try! #require(vm.session)
         #expect(session.reachedCheckpoints.contains(1))
         #expect(session.reachedCheckpoints.contains(2))
-        #expect(session.progressFraction > 0.3)
-        #expect(session.distanceMeters > 700)
+        #expect(session.progressFraction > 0.9)
+        #expect(session.distanceMeters > 1200)
         #expect(session.climbMeters > 20)
-        // Checkpoint 1 quest is GPS-only → completed; checkpoint 2 quest needs evidence → available.
-        #expect(vm.quest(id: "reach-first-gate")?.state == .completed)
-        #expect(vm.quest(id: "map-unclear-junction")?.state == .available)
+        // Reaching checkpoint 2 completes its GPS-only quest; the open quests stay available.
+        #expect(vm.quest(id: "visapur-fort-reach-2")?.state == .completed)
+        #expect(vm.quest(id: "visapur-fort-document-overlook")?.state == .available)
     }
 
     @Test func leavingTheRouteRaisesOffRoute() {
@@ -114,7 +115,12 @@ struct TrekEngineTests {
     }
 
     @Test func restrictedWarningShowsOnceAndClearsWhenLeaving() {
-        let vm = makeController()
+        // The real trails carry no restricted areas, so add one beside the route for the test.
+        var trail = SampleTrailRepository.visapur
+        let mid = trail.route[trail.route.count / 2]
+        trail.restrictedAreas = [RestrictedArea(id: "test-area", title: "Restricted area ahead", message: "Test",
+                                                accessInfo: "Test", center: mid, radiusMeters: 45, affectsSegment: "1–2")]
+        let vm = makeController(trail)
         let area = try! #require(vm.trail.restrictedAreas.first)
         // Approach to ~100 m from the area along a line east of it.
         let near = Coordinate(area.center.latitude, area.center.longitude + 0.0013)

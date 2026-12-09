@@ -7,6 +7,12 @@ struct ExploreView: View {
     @State private var pendingExternal: ExploreExternalRoute?
     private let hasHost: Bool
 
+    // The host app owns the store so the tab bar's search field can drive Explore's search.
+    init(store: ExploreStore) {
+        hasHost = true
+        _store = State(initialValue: store)
+    }
+
     // The optional values start Explore on a given screen (for previews and testing).
     init(initialPath: [ExploreRoute] = [], searching: Bool = false,
          filters: ExploreFilters = ExploreFilters(), showingFilters: Bool = false,
@@ -26,22 +32,22 @@ struct ExploreView: View {
             NavigationStack(path: $store.path) {
                 ExploreHomeView()
                     .toolbar(.hidden, for: .navigationBar)
-                    // One bottom bar only: the Explore root draws its own (Discover circle + "Search trails"
-                    // pill), so the system tab bar is hidden there; sub-screens show the normal tab bar.
-                    .toolbar(store.path.isEmpty ? .hidden : .visible, for: .tabBar)
+                    .toolbar(hasHost ? .hidden : .automatic, for: .tabBar)   // the host draws Explore's search bar
                     .navigationDestination(for: ExploreRoute.self) { route in
                         destination(route)
                             .toolbar(.hidden, for: .navigationBar)
+                            .toolbar(hasHost ? .hidden : .automatic, for: .tabBar)
                             .background(ExploreSwipeBackEnabler().frame(width: 0, height: 0))
                     }
             }
             .overlay {
-                if store.isSearching {
+                // Search runs from the field in the tab bar (the Explore circle expands into it).
+                if store.isSearching || !store.searchText.isEmpty {
                     ExploreSearchView()
                         .transition(.opacity)
                 }
             }
-            .animation(.easeInOut(duration: 0.25), value: store.isSearching)
+            .animation(.easeInOut(duration: 0.25), value: store.isSearching || !store.searchText.isEmpty)
             .sheet(isPresented: $store.isShowingFilters) {
                 ExploreFiltersSheet()
                     .presentationDetents([.height(max(geo.size.height + geo.safeAreaInsets.top + geo.safeAreaInsets.bottom - 60, 400))])
@@ -74,7 +80,8 @@ struct ExploreView: View {
         case .category(let experience): ExploreCategoryView(experience: experience)
         case .waterfallResults: ExploreResultsView()
         case .filteredResults: ExploreFilteredResultsView()
-        case .detail(let id): ExplorePlaceDetailView(place: ExploreCatalog.place(id))
+        // The same trek page as Discover, so Explore shows the same facts.
+        case .detail(let id): TrekDetailView(trek: id.trek)
         }
     }
 

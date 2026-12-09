@@ -103,7 +103,7 @@ struct SeasonRecapView: View {
                 .clipShape(RoundedRectangle(cornerRadius: 20, style: .continuous))
                 .frame(maxWidth: .infinity)
                 .padding(.top, 20)
-                .accessibilityLabel("Sample map of the season's treks")
+                .accessibilityLabel("Map of the season's treks")
             HStack(alignment: .top) {
                 total("TREKS", "6")
                 Spacer()

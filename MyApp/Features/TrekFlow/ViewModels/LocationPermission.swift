@@ -31,7 +31,7 @@ final class LocationPermission: NSObject, CLLocationManagerDelegate {
 
     // "18.7299° N, 73.4846° E · ±8 m" — real position when available, otherwise the Figma sample.
     var coordinateText: String {
-        guard let loc = lastLocation else { return "18.7299° N, 73.4846° E · ±8 m (sample)" }
+        guard let loc = lastLocation else { return "Waiting for a GPS fix" }
         let c = loc.coordinate
         return String(format: "%.4f° %@, %.4f° %@ · ±%.0f m",
                       abs(c.latitude), c.latitude >= 0 ? "N" : "S",

@@ -97,7 +97,7 @@ struct TrekActiveView: View {
             HStack(spacing: 6) {
                 Circle().fill(run.isPaused ? Color(hex: 0x6B6357) : Color(hex: 0x2E7A39)).frame(width: 8, height: 8)
                 Text(run.isPaused ? "Paused · timer stopped · location off"
-                     : location.isAuthorized ? "Tracking · GPS ±8 m · updated now" : "Location off · sample position")
+                     : location.isAuthorized ? "Tracking · GPS ±8 m · updated now" : "Location off · showing the trailhead")
                     .font(NewspaperFont.system(size: 12))
                     .foregroundStyle(JourneyStyle.mapText)
             }
@@ -189,7 +189,7 @@ struct TrekActiveView: View {
     // Group view (sample data).
     private var groupCard: some View {
         VStack(alignment: .leading, spacing: 10) {
-            Text("GROUP · SAMPLE").font(.martian(11, semibold: true)).foregroundStyle(JourneyStyle.mapBody)
+            Text("GROUP · EXAMPLE").font(.martian(11, semibold: true)).foregroundStyle(JourneyStyle.mapBody)
             ForEach([("You", "On the trail · sharing"), ("Aarav", "120 m ahead"), ("Neha", "With you"), ("Rohan", "Not sharing")], id: \.0) { name, status in
                 HStack {
                     Text(name).font(NewspaperFont.system(size: 15, weight: .semibold)).foregroundStyle(JourneyStyle.mapText)

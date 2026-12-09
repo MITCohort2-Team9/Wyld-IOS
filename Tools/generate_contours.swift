@@ -8,7 +8,7 @@
 // Usage (from the repo root):
 //   swift Tools/generate_contours.swift
 //
-// Re-run when a trail is added to SampleTrailRepository.
+// Re-run when a trail is added to TrekCatalog (bounds below are each route's extent).
 
 import Foundation
 import ImageIO
@@ -16,12 +16,20 @@ import CoreGraphics
 
 struct Area { let id: String; let minLat, maxLat, minLon, maxLon: Double }
 
-// Trail bounding boxes (from SampleTrailRepository) plus ~2.5 km of margin.
+// Route bounding boxes (from TrekCatalog) plus ~2.5 km of margin.
 let margin = 0.025
 let areas = [
-    Area(id: "visapur-fort", minLat: 18.7226, maxLat: 18.7318, minLon: 73.4795, maxLon: 73.4914),
-    Area(id: "rajmachi-fort", minLat: 18.8282, maxLat: 18.8333, minLon: 73.3961, maxLon: 73.4010),
-    Area(id: "plus-valley", minLat: 18.4609, maxLat: 18.4642, minLon: 73.4269, maxLon: 73.4305),
+    Area(id: "visapur-fort", minLat: 18.7143, maxLat: 18.7212, minLon: 73.4813, maxLon: 73.4903),
+    Area(id: "lohagad-fort", minLat: 18.7067, maxLat: 18.7143, minLon: 73.4694, maxLon: 73.4792),
+    Area(id: "rajmachi-fort", minLat: 18.8257, maxLat: 18.8441, minLon: 73.3760, maxLon: 73.4000),
+    Area(id: "sinhagad-fort", minLat: 18.3647, maxLat: 18.3770, minLon: 73.7550, maxLon: 73.7680),
+    Area(id: "rajgad-fort", minLat: 18.2439, maxLat: 18.2536, minLon: 73.6826, maxLon: 73.7050),
+    Area(id: "torna-fort", minLat: 18.2710, maxLat: 18.2894, minLon: 73.6179, maxLon: 73.6280),
+    Area(id: "tikona-fort", minLat: 18.6313, maxLat: 18.6323, minLon: 73.5125, maxLon: 73.5182),
+    Area(id: "harishchandragad", minLat: 19.3782, maxLat: 19.3962, minLon: 73.7797, maxLon: 73.8080),
+    Area(id: "devkund-waterfall", minLat: 18.4543, maxLat: 18.4823, minLon: 73.3870, maxLon: 73.4069),
+    Area(id: "plus-valley", minLat: 18.4753, maxLat: 18.4780, minLon: 73.4082, maxLon: 73.4173),
+    Area(id: "andharban", minLat: 18.4565, maxLat: 18.5197, minLon: 73.3796, maxLon: 73.4251),
 ]
 let zoom = 13
 let interval = 20.0

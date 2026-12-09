@@ -28,7 +28,7 @@ struct TrekRarityInfoSheet: View {
                     }
                 }
             }
-            Text("Score combines distance, climb, finds and quests (sample).")
+            Text("Score combines distance, climb, finds and quests.")
                 .font(NewspaperFont.system(size: 12)).foregroundStyle(.secondary)
         }
         .padding(24)

@@ -11,7 +11,7 @@ struct ExploreCollectionView: View {
             VStack(spacing: 0) {
                 hero
                 VStack(spacing: 12) {
-                    ForEach(ExploreCatalog.collectionRows) { row in
+                    ForEach(ExploreCatalog.rows(for: collection.id)) { row in
                         Button { store.push(.detail(row.place)) } label: { ExploreCollectionRowView(row: row) }
                             .buttonStyle(.plain)
                     }

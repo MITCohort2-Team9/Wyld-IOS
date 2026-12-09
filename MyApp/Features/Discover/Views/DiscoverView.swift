@@ -9,7 +9,10 @@ struct DiscoverView: View {
     @State private var model = DiscoverViewModel()
     // The photo each card showed when it was opened, so the trail page starts on it.
     @State private var openedPhoto: [String: Int] = [:]
+    // Profile opened from the avatar.
+    @State private var showProfile = false
     @Namespace private var zoom
+    @Environment(AppState.self) private var appState
 
     var body: some View {
         NavigationStack(path: $path) {
@@ -25,20 +28,33 @@ struct DiscoverView: View {
                 .padding(.top, 18)
                 .padding(.bottom, 16)
             }
-            .background { DiscoverBackdrop(photoName: model.current.photo.imageNames[0]) }
+            .background { PhotoBackdrop(photoName: model.current.photo.imageNames[0]) }
             .toolbar(.hidden, for: .navigationBar)
             .navigationDestination(for: Trek.self) { trek in
                 TrekDetailView(trek: trek, startPhoto: openedPhoto[trek.id] ?? 0)
                     .navigationTransition(.zoom(sourceID: trek.id, in: zoom))
                     .toolbar(.hidden, for: .tabBar)
             }
+            .navigationDestination(isPresented: $showProfile) { ProfileView() }
         }
+        // Community follows the trek last shown here.
+        .onChange(of: model.index, initial: true) { appState.backdropPhoto = model.current.photo.imageNames[0] }
+        #if DEBUG
+        .onAppear {
+            if DebugLaunch.is("profile") || DebugLaunch.is("world") || DebugLaunch.is("achievements") { showProfile = true }
+            if ["trek", "trekSafety", "schedule", "ticket", "trailMap"].contains(DebugLaunch.screen ?? "") { path = [Trek.all[2]] }
+        }
+        #endif
     }
 
-    // Title, subtitle and the "For you" line.
+    // Title, subtitle and the "For you" line, with the profile avatar top-right (Figma DW/00).
     private var header: some View {
         VStack(alignment: .leading, spacing: 2) {
-            TabTitle(text: "Discover")
+            HStack(alignment: .center) {
+                TabTitle(text: "Discover")
+                Spacer(minLength: 8)
+                ProfileAvatarButton { showProfile = true }
+            }
             Text("Treks, forts and waterfalls near Pune")
                 .font(NewspaperFont.system(size: 14))
                 .foregroundStyle(Color.wyld.textSecondary)
@@ -50,36 +66,6 @@ struct DiscoverView: View {
     }
 }
 
-// Full-screen blurred copy of the front card photo under a white frost (Figma "Background · blurred photo" + "Frost").
-private struct DiscoverBackdrop: View {
-    let photoName: String
-
-    var body: some View {
-        ZStack(alignment: .topLeading) {
-            Color.wyld.background
-            // Figma: 620 × 1300 at (−113, −224), larger than the screen on every side, 60 pt blur.
-            TrekPhotoView(imageName: photoName)
-                .frame(width: 620, height: 1300)
-                .blur(radius: 60)
-                .offset(x: -113, y: -224)
-                .id(photoName)
-                .transition(.opacity)
-            LinearGradient(
-                stops: [
-                    .init(color: .white.opacity(0.78), location: 0),
-                    .init(color: .white.opacity(0.45), location: 0.5),
-                    .init(color: .white.opacity(0.82), location: 1),
-                ],
-                startPoint: .top, endPoint: .bottom
-            )
-        }
-        .animation(.easeInOut(duration: 0.6), value: photoName)
-        .clipped()
-        .ignoresSafeArea()
-        .allowsHitTesting(false)
-    }
-}
-
 #Preview {
-    DiscoverView().environment(AppState())
+    DiscoverView().environment(AppState()).environment(UserProfile())
 }

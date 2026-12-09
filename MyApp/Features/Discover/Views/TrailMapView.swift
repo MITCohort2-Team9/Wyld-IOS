@@ -1,7 +1,7 @@
 import SwiftUI
 
-// The illustrated trail map with the selected route's name and a photo pin for each
-// "What to expect now" find. Used on the trail page, the routes sheet and the find viewer.
+// The trek's real route with its name and a photo pin for each "What to expect now" find.
+// Used on the trail page, the full-screen map and the find viewer.
 struct TrailMapView: View {
     let trek: Trek
     let selectedRoute: Int
@@ -12,7 +12,7 @@ struct TrailMapView: View {
     var onTapFind: ((Int) -> Void)? = nil
 
     var body: some View {
-        TrailMapPreview(routeCount: trek.routes.count, selected: selectedRoute, seed: trek.mapSeed)
+        TrailMapPreview(route: trek.facts.route)
             .overlay {
                 GeometryReader { geo in
                     routeLabel(in: geo.size)
@@ -24,7 +24,7 @@ struct TrailMapView: View {
     // The selected route's name, on the route itself.
     @ViewBuilder private func routeLabel(in size: CGSize) -> some View {
         if trek.routes.indices.contains(selectedRoute), highlightedFind == nil {
-            let p = TrailMapGeometry.labelPoint(route: selectedRoute, in: size)
+            let p = TrailMapGeometry(route: trek.facts.route, size: size).point(at: 0.5)
             Text(trek.routes[selectedRoute])
                 .font(NewspaperFont.system(size: 12))
                 .foregroundStyle(.white)
@@ -43,10 +43,10 @@ struct TrailMapView: View {
 
     // One pin per find, its tip on the spot it was reported.
     private func pins(in size: CGSize) -> some View {
-        let curves = TrailMapGeometry.routes(in: size)
+        let geo = TrailMapGeometry(route: trek.facts.route, size: size)
         return ForEach(trek.finds.indices, id: \.self) { i in
             let spot = trek.findSpot(i)
-            let p = curves[min(spot.route, curves.count - 1)].point(at: spot.t)
+            let p = geo.point(at: spot.t)
             let isHighlighted = highlightedFind == i
             let s = isHighlighted ? pinSize * 1.35 : pinSize
             let pin = FindMapPin(imageName: trek.findImageName(i), symbol: trek.finds[i].symbol, size: s)
@@ -109,11 +109,9 @@ private struct PinTail: Shape {
 }
 
 extension Trek {
-    // Sample spot for the i-th find on the illustrated map: a route and how far along it.
-    // Placeholder positions until finds carry real coordinates.
+    // Roughly where along the route the i-th find was reported (community posts carry no coordinates).
     func findSpot(_ i: Int) -> (route: Int, t: CGFloat) {
-        let n = max(1, min(routes.count, 3))
-        let along: [CGFloat] = [0.26, 0.74, 0.8, 0.4]
-        return (i % n, along[i % along.count])
+        let along: [CGFloat] = [0.3, 0.62, 0.88, 0.45]
+        return (0, along[i % along.count])
     }
 }

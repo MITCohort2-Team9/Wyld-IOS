@@ -24,7 +24,7 @@ struct StampsView: View {
 
             ScrollView {
                 VStack(alignment: .leading, spacing: 0) {
-                    Text("FIELD STAMPS · 7 FINDS · SAMPLE")
+                    Text("FIELD STAMPS · 7 FINDS")
                         .font(.martian(12))
                         .foregroundStyle(JourneyStyle.muted)
                         .padding(.leading, 20)
