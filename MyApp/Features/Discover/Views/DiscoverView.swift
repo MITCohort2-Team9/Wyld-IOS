@@ -42,7 +42,7 @@ struct DiscoverView: View {
         #if DEBUG
         .onAppear {
             if DebugLaunch.is("profile") || DebugLaunch.is("world") || DebugLaunch.is("achievements") { showProfile = true }
-            if ["trek", "trekSafety", "schedule", "ticket", "trailMap"].contains(DebugLaunch.screen ?? "") { path = [Trek.all[2]] }
+            if ["trek", "trekSafety", "schedule", "ticket", "trailMap", "trekMap", "trekEnd"].contains(DebugLaunch.screen ?? "") { path = [Trek.all[2]] }
         }
         #endif
     }
@@ -56,10 +56,10 @@ struct DiscoverView: View {
                 ProfileAvatarButton { showProfile = true }
             }
             Text("Treks, forts and waterfalls near Pune")
-                .font(NewspaperFont.system(size: 14))
+                .font(AppFont.system(size: 14))
                 .foregroundStyle(Color.wyld.textSecondary)
             Text("For you · Hiking, Waterfalls, Viewpoints")
-                .font(NewspaperFont.system(size: 13, weight: .semibold))
+                .font(AppFont.system(size: 13, weight: .semibold))
                 .foregroundStyle(Color.wyld.forestMid)
                 .padding(.top, 10)
         }

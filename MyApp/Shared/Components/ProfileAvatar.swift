@@ -14,7 +14,7 @@ struct ProfileAvatar: View {
             } else {
                 LinearGradient(colors: [Color(hex: 0x5E7A45), Color(hex: 0x2C3F22)], startPoint: .topLeading, endPoint: .bottomTrailing)
                 Text(profile.initials)
-                    .font(NewspaperFont.system(size: size * 0.38, weight: .semibold))
+                    .font(AppFont.system(size: size * 0.38, weight: .semibold))
                     .foregroundStyle(Color(hex: 0xF4ECDA))
                     .minimumScaleFactor(0.5)
             }

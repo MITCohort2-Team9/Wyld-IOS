@@ -53,14 +53,14 @@ struct ExploreSearchBar: View {
             ZStack {
                 if expanded {
                     Image(systemName: icon(for: returnTab))
-                        .font(NewspaperFont.system(size: 20, weight: .medium))
+                        .font(AppFont.system(size: 20, weight: .medium))
                         .foregroundStyle(Color.wyld.textPrimary)
                         .transition(.opacity.combined(with: .scale(scale: 0.6)))
                 } else {
                     HStack(spacing: 0) {
                         ForEach([AppTab.discover, .myJourney, .community], id: \.self) { tab in
                             Image(systemName: icon(for: tab))
-                                .font(NewspaperFont.system(size: 19))
+                                .font(AppFont.system(size: 19))
                                 .foregroundStyle(Color.wyld.textPrimary)
                                 .frame(maxWidth: .infinity)
                         }
@@ -80,11 +80,11 @@ struct ExploreSearchBar: View {
     private var searchField: some View {
         HStack(spacing: 10) {
             Image(systemName: "magnifyingglass")
-                .font(NewspaperFont.system(size: 17, weight: .medium))
+                .font(AppFont.system(size: 17, weight: .medium))
                 .foregroundStyle(Color.wyld.textSecondary)
             if expanded {
                 TextField("Search treks, waterfalls, forts", text: $store.searchText)
-                    .font(NewspaperFont.system(size: 17))
+                    .font(AppFont.system(size: 17))
                     .foregroundStyle(Color.wyld.textPrimary)
                     .tint(Color.wyld.forest)
                     .focused($focused)
@@ -100,7 +100,7 @@ struct ExploreSearchBar: View {
                         store.isSearching = false
                     } label: {
                         Image(systemName: "xmark.circle.fill")
-                            .font(NewspaperFont.system(size: 17))
+                            .font(AppFont.system(size: 17))
                             .foregroundStyle(Color.wyld.textSecondary)
                             .frame(width: 32, height: 44)
                     }

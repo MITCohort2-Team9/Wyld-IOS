@@ -62,16 +62,16 @@ struct QuestDetailView: View {
                 .foregroundStyle(WyldColor.textPrimary)
                 .fixedSize(horizontal: false, vertical: true)
             Text(quest.detail)
-                .font(NewspaperFont.font(.body))
+                .font(AppFont.font(.body))
                 .foregroundStyle(WyldColor.textSecondary)
                 .fixedSize(horizontal: false, vertical: true)
-            Text("What to send").font(NewspaperFont.font(.headline)).foregroundStyle(WyldColor.textPrimary)
+            Text("What to send").font(AppFont.font(.headline)).foregroundStyle(WyldColor.textPrimary)
             VStack(spacing: 0) {
                 ForEach(Array(quest.requirements.enumerated()), id: \.offset) { index, requirement in
                     HStack(spacing: 12) {
                         if requirement.isAutomatic {
                             Image(systemName: "checkmark")
-                                .font(NewspaperFont.system(size: 9, weight: .heavy))
+                                .font(AppFont.system(size: 9, weight: .heavy))
                                 .foregroundStyle(.white)
                                 .frame(width: 22, height: 22)
                                 .background(WyldColor.statusSuccess, in: Circle())
@@ -79,8 +79,8 @@ struct QuestDetailView: View {
                             Circle().strokeBorder(WyldColor.lineSeparator, lineWidth: 1.5).frame(width: 22, height: 22)
                         }
                         VStack(alignment: .leading, spacing: 1) {
-                            Text(requirement.title).font(NewspaperFont.font(.subheadline).weight(.semibold)).foregroundStyle(WyldColor.textPrimary)
-                            Text(requirement.detail).font(NewspaperFont.font(.footnote)).foregroundStyle(WyldColor.textTertiary)
+                            Text(requirement.title).font(AppFont.font(.subheadline).weight(.semibold)).foregroundStyle(WyldColor.textPrimary)
+                            Text(requirement.detail).font(AppFont.font(.footnote)).foregroundStyle(WyldColor.textTertiary)
                         }
                         .frame(maxWidth: .infinity, alignment: .leading)
                     }
@@ -99,8 +99,8 @@ struct QuestDetailView: View {
 
             if let safety = quest.safetyNote {
                 HStack(spacing: 8) {
-                    Image(systemName: "exclamationmark.triangle").font(NewspaperFont.system(size: 12, weight: .semibold))
-                    Text(safety).font(NewspaperFont.font(.footnote))
+                    Image(systemName: "exclamationmark.triangle").font(AppFont.system(size: 12, weight: .semibold))
+                    Text(safety).font(AppFont.font(.footnote))
                 }
                 .foregroundStyle(WyldColor.statusWarning)
                 .padding(.horizontal, 12).padding(.vertical, 10)
@@ -119,19 +119,19 @@ struct QuestDetailView: View {
             case .available, .inProgress:
                 PrimaryLedgeButton(title: "Capture Evidence", systemImage: "camera", isEnabled: isTrekActive, action: onCapture)
                 if !isTrekActive {
-                    Text("Start the trek to capture evidence.").font(NewspaperFont.font(.caption)).foregroundStyle(WyldColor.textTertiary)
+                    Text("Start the trek to capture evidence.").font(AppFont.font(.caption)).foregroundStyle(WyldColor.textTertiary)
                 }
             case .locked:
                 Text(quest.checkpointIndex.map { "Unlocks when you reach checkpoint \($0)." } ?? "Not available yet.")
-                    .font(NewspaperFont.font(.subheadline)).foregroundStyle(WyldColor.textSecondary)
+                    .font(AppFont.font(.subheadline)).foregroundStyle(WyldColor.textSecondary)
                     .frame(maxWidth: .infinity).frame(height: 52)
             case .submitted:
                 Text("Submitted — waiting for a reviewer to check the evidence.")
-                    .font(NewspaperFont.font(.subheadline)).foregroundStyle(WyldColor.statusWarning)
+                    .font(AppFont.font(.subheadline)).foregroundStyle(WyldColor.statusWarning)
                     .frame(maxWidth: .infinity).frame(height: 52)
             case .completed:
                 Label("Quest completed", systemImage: "checkmark.circle.fill")
-                    .font(NewspaperFont.font(.headline)).foregroundStyle(WyldColor.statusSuccess)
+                    .font(AppFont.font(.headline)).foregroundStyle(WyldColor.statusSuccess)
                     .frame(maxWidth: .infinity).frame(height: 52)
             }
         }

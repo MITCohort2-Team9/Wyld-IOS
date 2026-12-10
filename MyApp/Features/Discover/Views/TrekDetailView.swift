@@ -12,6 +12,8 @@ struct TrekDetailView: View {
     }
 
     @Environment(AppState.self) private var appState
+    @Environment(AppEnvironment.self) private var env
+    @State private var lifeFailed = false
     @Environment(\.dismiss) private var dismiss
     // How far the page has scrolled (drives the hero and header).
     @State private var scrollY: CGFloat = 0
@@ -21,6 +23,11 @@ struct TrekDetailView: View {
     // Sheets and covers opened from this page.
     @State private var showSchedule = false
     @State private var showMap = false
+    // Debug launches ("trekMap", "trekEnd") scroll the page to a section.
+    @State private var debugScroll = ScrollPosition()
+    // Five-day forecast at the trailhead; nil until loaded.
+    @State private var forecast: [ForecastDay]?
+    @State private var forecastFailed = false
     @State private var issued: TrekPlan?
     // A pass scheduled in the sheet waits here until the sheet has closed.
     @State private var pendingIssue: TrekPlan?
@@ -54,6 +61,7 @@ struct TrekDetailView: View {
                 }
             }
             .scrollIndicators(.hidden)
+            .scrollPosition($debugScroll)
             .ignoresSafeArea(edges: .top)
             .onScrollGeometryChange(for: CGFloat.self) { geo in
                 geo.contentOffset.y + geo.contentInsets.top
@@ -103,6 +111,8 @@ struct TrekDetailView: View {
         switch DebugLaunch.screen {
         case "schedule": showSchedule = true
         case "trailMap": showMap = true
+        case "trekMap": withAnimation { debugScroll.scrollTo(y: 700) }
+        case "trekEnd": withAnimation { debugScroll.scrollTo(edge: .bottom) }
         case "ticket":
             issued = TrekPlan(trek: trek, route: trek.routes[0], date: .now.addingTimeInterval(86_400 * 4), startTime: "6:30 AM",
                               meetPoint: trek.meetPoint, crewLabel: "You + 3", serial: appState.nextSerial())
@@ -214,7 +224,7 @@ struct TrekDetailView: View {
                     .foregroundStyle(Color.wyld.textOnPhoto)
                 HStack(alignment: .center) {
                     Text(trek.location)
-                        .font(NewspaperFont.system(size: 14))
+                        .font(AppFont.system(size: 14))
                         .foregroundStyle(Color.wyld.textOnPhotoSecondary)
                     Spacer(minLength: 8)
                     PhotoStatPill(text: trek.ratingLabel)
@@ -237,7 +247,7 @@ struct TrekDetailView: View {
                 .opacity(headerOpacity)
                 .overlay(alignment: .bottom) {
                     Text(trek.name)
-                        .font(NewspaperFont.system(size: 17, weight: .semibold))
+                        .font(AppFont.system(size: 17, weight: .semibold))
                         .foregroundStyle(Color.wyld.textPrimary)
                         .padding(.bottom, 18)
                         .opacity(headerOpacity)
@@ -249,7 +259,7 @@ struct TrekDetailView: View {
                 Spacer()
                 ShareLink(item: "\(trek.name) — \(trek.location) on WYLD") {
                     Image(systemName: WYLDIcon.share.sfSymbol)
-                        .font(NewspaperFont.system(size: 16, weight: .semibold))
+                        .font(AppFont.system(size: 16, weight: .semibold))
                         .foregroundStyle(Color.wyld.textPrimary)
                         .frame(width: 40, height: 40)
                 }
@@ -269,6 +279,7 @@ struct TrekDetailView: View {
             weather.padding(.top, 24)
             trailMap.padding(.top, 24)
             expectNow.padding(.top, 24)
+            natureHere.padding(.top, 24)
             knowBeforeYouGo.padding(.top, 24)
             offlineCard.padding(.top, 24)
             difficultyNote.padding(.top, 12)
@@ -304,32 +315,7 @@ struct TrekDetailView: View {
                 divider
                 TrekStatBlock(value: trek.difficulty, label: "Level", valueColor: Color.wyld.difficulty(trek.difficulty)).padding(.leading, 12)
             }
-            VStack(alignment: .leading, spacing: 10) {
-                infoLine("mappin.and.ellipse", "Start", trek.facts.startingPoint)
-                if let name = trek.facts.highPointName, let m = trek.facts.highPointMeters {
-                    infoLine("mountain.2", "High point", "\(name), \(m.formatted()) m")
-                }
-                infoLine("calendar", "Best season", trek.facts.bestSeason)
-                infoLine("car", "Getting there", "\(trek.facts.access) \(trek.facts.roadLabel) by road.")
-            }
-            .padding(.top, 14)
         }
-    }
-
-    // One fact with a symbol and a small label.
-    private func infoLine(_ symbol: String, _ label: String, _ value: String) -> some View {
-        HStack(alignment: .firstTextBaseline, spacing: 10) {
-            Image(systemName: symbol)
-                .font(NewspaperFont.system(size: 13, weight: .semibold))
-                .foregroundStyle(Color.wyld.forestMid)
-                .frame(width: 18)
-            VStack(alignment: .leading, spacing: 1) {
-                Text(label).font(NewspaperFont.system(size: 12, weight: .semibold)).foregroundStyle(Color.wyld.textSecondary)
-                Text(value).font(NewspaperFont.system(size: 14)).foregroundStyle(Color.wyld.textPrimary)
-                    .fixedSize(horizontal: false, vertical: true)
-            }
-        }
-        .accessibilityElement(children: .combine)
     }
 
     // Thin line between the stats.
@@ -337,27 +323,156 @@ struct TrekDetailView: View {
         Rectangle().fill(Color.wyld.separator).frame(width: 1, height: 40)
     }
 
-    // What the weather is usually like this month (long-term average, not a forecast).
+    // The real forecast for the next five days at the trailhead (Open-Meteo).
+    // Offline, it falls back to the usual weather for the month.
     private var weather: some View {
-        let typical = Trek.typicalWeather()
-        let month = Date.now.formatted(.dateTime.month(.wide))
-        return HStack(spacing: 14) {
-            Image(typical.icon.rawValue)
-                .renderingMode(.original)
-                .resizable().scaledToFit()
-                .frame(width: 34, height: 30)
-            VStack(alignment: .leading, spacing: 2) {
-                Text("Usually in \(month)").font(NewspaperFont.system(size: 13, weight: .semibold)).foregroundStyle(Color.wyld.textSecondary)
-                Text("\(typical.high)° · \(typical.label)").font(NewspaperFont.system(size: 17, weight: .bold)).foregroundStyle(Color.wyld.textPrimary)
-                Text("Average daytime high near Pune; hilltops are a few degrees cooler. Check the forecast before you go.")
-                    .font(NewspaperFont.system(size: 11)).foregroundStyle(Color.wyld.textSecondary)
-                    .fixedSize(horizontal: false, vertical: true)
+        VStack(alignment: .leading, spacing: 12) {
+            HStack {
+                Text("Weather this week").font(AppFont.system(size: 13, weight: .semibold)).foregroundStyle(Color.wyld.textSecondary)
+                Spacer()
+                Text(forecast == nil ? "" : "Forecast at the trailhead").font(AppFont.system(size: 11)).foregroundStyle(Color.wyld.textSecondary)
             }
-            Spacer(minLength: 0)
+            if let forecast, !forecast.isEmpty {
+                HStack {
+                    ForEach(forecast) { day in
+                        VStack(spacing: 6) {
+                            Text(day.day).font(AppFont.system(size: 12, weight: .semibold)).foregroundStyle(Color.wyld.textPrimary)
+                            Image(day.icon.rawValue)
+                                .renderingMode(.original)
+                                .resizable().scaledToFit()
+                                .frame(width: 24, height: 22)
+                            Text("\(day.high)°").font(AppFont.system(size: 17, weight: .bold)).foregroundStyle(Color.wyld.textPrimary)
+                            Text(day.label).font(AppFont.system(size: 11)).foregroundStyle(Color.wyld.textSecondary)
+                                .lineLimit(1).minimumScaleFactor(0.8)
+                        }
+                        .frame(maxWidth: .infinity)
+                        .accessibilityElement(children: .combine)
+                    }
+                }
+            } else if forecastFailed {
+                let typical = Trek.typicalWeather()
+                HStack(spacing: 12) {
+                    Image(typical.icon.rawValue)
+                        .renderingMode(.original)
+                        .resizable().scaledToFit()
+                        .frame(width: 28, height: 26)
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text("Forecast unavailable offline").font(AppFont.system(size: 15, weight: .semibold)).foregroundStyle(Color.wyld.textPrimary)
+                        Text("Usually \(typical.high)° and \(typical.label.lowercased()) in \(Date.now.formatted(.dateTime.month(.wide))).")
+                            .font(AppFont.system(size: 12)).foregroundStyle(Color.wyld.textSecondary)
+                    }
+                    Spacer(minLength: 0)
+                    Button("Retry") { Task { await loadForecast() } }
+                        .font(AppFont.system(size: 13, weight: .semibold))
+                }
+                .accessibilityElement(children: .combine)
+            } else {
+                ProgressView()
+                    .frame(maxWidth: .infinity, minHeight: 80)
+                    .accessibilityLabel("Loading the forecast")
+            }
         }
         .padding(cardPadding)
         .background(Color.wyld.surfaceMuted, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
-        .accessibilityElement(children: .combine)
+        .task(id: trek.id) { await loadForecast() }
+    }
+
+    // "Nature here": what's been recorded around this trail (GBIF, 10 km), what the user
+    // has logged here, and why their finds matter.
+    private var natureHere: some View {
+        let life = env.nature.lifeNearby(trek.natureCentre)
+        let mine = env.store.findings(forTrail: trek.id)
+        return VStack(alignment: .leading, spacing: 12) {
+            VStack(alignment: .leading, spacing: 4) {
+                Text("Nature here").font(WyldType.display(26, relativeTo: .title2)).foregroundStyle(Color.wyld.textPrimary)
+                    .accessibilityAddTraits(.isHeader)
+                Text(life.map { "\($0.total.formatted()) published records of wildlife and plants within \($0.radiusKm) km" }
+                     ?? "Wildlife and plants recorded around this trail")
+                    .font(AppFont.system(size: 13)).foregroundStyle(Color.wyld.textSecondary)
+            }
+
+            VStack(alignment: .leading, spacing: 10) {
+                if let life {
+                    let rows = Array(life.rows.prefix(6))
+                    let top = max(rows.first?.count ?? 1, 1)
+                    ForEach(rows) { row in
+                        HStack(spacing: 10) {
+                            Image(systemName: row.systemImage)
+                                .font(AppFont.system(size: 13, weight: .semibold))
+                                .foregroundStyle(Color.wyld.textPrimary)
+                                .frame(width: 22)
+                            Text(row.title).font(AppFont.system(size: 14, weight: .medium)).foregroundStyle(Color.wyld.textPrimary)
+                                .frame(width: 104, alignment: .leading)
+                            GeometryReader { g in
+                                Capsule().fill(Color.wyld.textPrimary.opacity(0.08))
+                                    .overlay(alignment: .leading) {
+                                        Capsule().fill(Color.wyld.forestMid)
+                                            .frame(width: max(6, g.size.width * CGFloat(row.count) / CGFloat(top)))
+                                    }
+                            }
+                            .frame(height: 6)
+                            Text(row.count.formatted()).font(AppFont.system(size: 13, weight: .semibold).monospacedDigit())
+                                .foregroundStyle(Color.wyld.textSecondary)
+                                .frame(minWidth: 48, alignment: .trailing)
+                        }
+                        .accessibilityElement(children: .ignore)
+                        .accessibilityLabel("\(row.title): \(row.count) records")
+                    }
+                    if life.rows.count <= 2 {
+                        Text("Few records so far. Almost anything you log here adds something new.")
+                            .font(AppFont.system(size: 12)).foregroundStyle(Color.wyld.textSecondary)
+                    }
+                } else if lifeFailed {
+                    HStack {
+                        Text("Records load when you're online.").font(AppFont.system(size: 13)).foregroundStyle(Color.wyld.textSecondary)
+                        Spacer()
+                        Button("Retry") { Task { await loadLife() } }.font(AppFont.system(size: 13, weight: .semibold))
+                    }
+                } else {
+                    ProgressView().frame(maxWidth: .infinity, minHeight: 60).accessibilityLabel("Loading records")
+                }
+
+                Divider().padding(.vertical, 2)
+
+                HStack(alignment: .top, spacing: 10) {
+                    Image(systemName: "binoculars.fill")
+                        .font(AppFont.system(size: 14, weight: .semibold))
+                        .foregroundStyle(Color.wyld.textPrimary)
+                        .frame(width: 22)
+                    VStack(alignment: .leading, spacing: 3) {
+                        Text(mine.isEmpty ? "You haven't logged anything here yet"
+                             : "You've logged \(mine.count) \(mine.count == 1 ? "find" : "finds") here")
+                            .font(AppFont.system(size: 14, weight: .semibold)).foregroundStyle(Color.wyld.textPrimary)
+                        Text("A photo with a place and date is a real record. Ecologists use sightings like yours to see which species are holding on, returning or disappearing.")
+                            .font(AppFont.system(size: 12)).foregroundStyle(Color.wyld.textSecondary)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
+                }
+                Text("Records from GBIF, the open global biodiversity database.")
+                    .font(AppFont.system(size: 11)).foregroundStyle(Color.wyld.textSecondary.opacity(0.8))
+            }
+            .padding(cardPadding)
+            .background(Color.wyld.surfaceMuted, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+        }
+        .task(id: trek.id) {
+            await loadLife()
+            await trek.loadFindRarities(env.nature)
+        }
+    }
+
+    private func loadLife() async {
+        lifeFailed = false
+        do { try await env.nature.loadLife(trek.natureCentre) } catch { lifeFailed = true }
+    }
+
+    private func loadForecast() async {
+        guard let start = trek.facts.route.first else { forecastFailed = true; return }
+        forecastFailed = false
+        do {
+            forecast = try await TrekForecast.load(at: start.clCoordinate)
+        } catch {
+            if forecast == nil { forecastFailed = true }
+        }
     }
 
     // Map preview with a Full screen button; the routes are chosen inside the full-screen map.
@@ -367,7 +482,7 @@ struct TrekDetailView: View {
                 Text("Trail map").font(WyldType.display(26, relativeTo: .title2)).foregroundStyle(Color.wyld.textPrimary)
                     .accessibilityAddTraits(.isHeader)
                 Spacer()
-                Text(trek.facts.isMapped ? trek.facts.routeName : "No mapped route").font(NewspaperFont.system(size: 13)).foregroundStyle(Color.wyld.textSecondary)
+                Text(trek.facts.isMapped ? trek.facts.routeName : "No mapped route").font(AppFont.system(size: 13)).foregroundStyle(Color.wyld.textSecondary)
             }
             TrailMapView(trek: trek, selectedRoute: selectedRoute, onTapFind: openFind)
                 .frame(height: 190)
@@ -377,7 +492,7 @@ struct TrekDetailView: View {
                 .overlay(alignment: .bottomTrailing) {
                     Button { showMap = true } label: {
                         Image(systemName: "arrow.up.left.and.arrow.down.right")
-                            .font(NewspaperFont.system(size: 15, weight: .semibold))
+                            .font(AppFont.system(size: 15, weight: .semibold))
                             .foregroundStyle(Color.wyld.textPrimary)
                             .frame(width: 40, height: 40)
                             .contentShape(Circle())
@@ -413,7 +528,7 @@ struct TrekDetailView: View {
             .padding(.horizontal, -margin)
             .padding(.top, 12)
             Text("Posts from the WYLD community")
-                .font(NewspaperFont.system(size: 12)).foregroundStyle(Color.wyld.textSecondary)
+                .font(AppFont.system(size: 12)).foregroundStyle(Color.wyld.textSecondary)
                 .padding(.top, 10)
         }
     }
@@ -422,8 +537,8 @@ struct TrekDetailView: View {
     private var offlineCard: some View {
         HStack {
             VStack(alignment: .leading, spacing: 2) {
-                Text("Download for offline").font(NewspaperFont.system(size: 15, weight: .semibold)).foregroundStyle(Color.wyld.textPrimary)
-                Text("Map, routes and tips").font(NewspaperFont.system(size: 12)).foregroundStyle(Color.wyld.textSecondary)
+                Text("Download for offline").font(AppFont.system(size: 15, weight: .semibold)).foregroundStyle(Color.wyld.textPrimary)
+                Text("Map, routes and tips").font(AppFont.system(size: 12)).foregroundStyle(Color.wyld.textSecondary)
             }
             Spacer()
             Button(action: startDownload) {
@@ -434,7 +549,7 @@ struct TrekDetailView: View {
                     case .done: Label("Saved", systemImage: "checkmark")
                     }
                 }
-                .font(NewspaperFont.system(size: 14, weight: .semibold))
+                .font(AppFont.system(size: 14, weight: .semibold))
                 .foregroundStyle(Color.wyld.forest)
                 .padding(.horizontal, 14).frame(height: 34)
                 .background(Color.wyld.forestTint, in: Capsule())
@@ -453,7 +568,7 @@ struct TrekDetailView: View {
         HStack(alignment: .top, spacing: 10) {
             Image(systemName: "info.circle").foregroundStyle(Color.wyld.textTertiary)
             Text("Difficulty is community-based: it reflects how people who completed this trek rated it.")
-                .font(NewspaperFont.system(size: 12)).foregroundStyle(Color.wyld.textTertiary)
+                .font(AppFont.system(size: 12)).foregroundStyle(Color.wyld.textTertiary)
         }
         .padding(cardPadding)
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -465,7 +580,7 @@ struct TrekDetailView: View {
         VStack(alignment: .leading, spacing: 0) {
             HStack(alignment: .center, spacing: 12) {
                 Image(systemName: "exclamationmark.shield.fill")
-                    .font(NewspaperFont.system(size: 22))
+                    .font(AppFont.system(size: 22))
                     .foregroundStyle(Color.wyld.alertText)
                     .frame(width: 44, height: 44)
                     .background(Color.wyld.alertText.opacity(0.12), in: Circle())
@@ -475,7 +590,7 @@ struct TrekDetailView: View {
                         .foregroundStyle(Color.wyld.alertText)
                         .accessibilityAddTraits(.isHeader)
                     Text("\(trek.safetyNotes.count) safety note\(trek.safetyNotes.count == 1 ? "" : "s") for this trail · read before you start")
-                        .font(NewspaperFont.system(size: 12))
+                        .font(AppFont.system(size: 12))
                         .foregroundStyle(Color.wyld.alertText.opacity(0.8))
                 }
             }
@@ -484,17 +599,17 @@ struct TrekDetailView: View {
                 ForEach(Array(trek.safetyNotes.enumerated()), id: \.element) { i, note in
                     HStack(alignment: .top, spacing: 12) {
                         Text("\(i + 1)")
-                            .font(NewspaperFont.system(size: 13, weight: .bold))
+                            .font(AppFont.system(size: 13, weight: .bold))
                             .foregroundStyle(Color.wyld.alertBackground)
                             .frame(width: 24, height: 24)
                             .background(Color.wyld.alertText, in: Circle())
                         VStack(alignment: .leading, spacing: 3) {
                             Text(note.title)
-                                .font(NewspaperFont.system(size: 16, weight: .semibold))
+                                .font(AppFont.system(size: 16, weight: .semibold))
                                 .foregroundStyle(Color.wyld.textPrimary)
                                 .fixedSize(horizontal: false, vertical: true)
                             Text(note.detail)
-                                .font(NewspaperFont.system(size: 13))
+                                .font(AppFont.system(size: 13))
                                 .foregroundStyle(Color.wyld.textTertiary)
                                 .fixedSize(horizontal: false, vertical: true)
                         }

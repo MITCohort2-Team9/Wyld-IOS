@@ -23,6 +23,21 @@ struct Finding: Identifiable, Codable, Hashable, Sendable {
     var coordinate: Coordinate?
     var horizontalAccuracy: Double?
     var syncState: SyncState
+
+    // Nature record (see NatureLog.swift). All optional so finds saved before
+    // these fields existed still load.
+    /// `NatureCategory` raw value.
+    var category: String? = nil
+    var speciesName: String? = nil
+    var scientificName: String? = nil
+    /// What it was doing, or the kind of feature (e.g. "Flowering", "Spring").
+    var detail: String? = nil
+    var count: Int? = nil
+    var confidence: IDConfidence? = nil
+    /// Metres above sea level, from GPS.
+    var altitude: Double? = nil
+    /// What the public records say, once checked (needs a connection).
+    var natureCheck: NatureCheck? = nil
 }
 
 enum FindingType: String, CaseIterable, Identifiable {
@@ -41,20 +56,19 @@ enum FindingType: String, CaseIterable, Identifiable {
 /// Map style and layer choices (TM/05, TM/09). Persisted in UserDefaults.
 struct MapPreferences: Codable, Equatable {
     enum Style: String, Codable, CaseIterable, Identifiable {
-        /// `standard` is the vintage atlas map (MapLibre + OpenStreetMap); the raw
-        /// value is kept so saved preferences still decode.
+        /// Apple Maps styles.
         case standard, satellite, hybrid
         var id: String { rawValue }
         var title: String {
             switch self {
-            case .standard: "Vintage"
+            case .standard: "Standard"
             case .satellite: "Satellite"
             case .hybrid: "Hybrid"
             }
         }
         var subtitle: String {
             switch self {
-            case .standard: "Paths & contours"
+            case .standard: "Roads & paths"
             case .satellite: "Imagery"
             case .hybrid: "Imagery + labels"
             }
@@ -62,7 +76,7 @@ struct MapPreferences: Codable, Equatable {
     }
 
     var style: Style = .standard
-    /// Vintage map: relief shading. Satellite/hybrid: Apple's 3D terrain.
+    /// Apple's 3D terrain where available.
     var realisticElevation = true
     var showContours = true
     var showCheckpoints = true

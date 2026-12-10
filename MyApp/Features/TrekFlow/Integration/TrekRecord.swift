@@ -90,8 +90,9 @@ final class TrekRecord: Hashable, Identifiable {
         }
     }
 
-    /// "Karvi near the gate" — the explorer's note, or the finding type.
+    /// "Malabar whistling thrush" — the species, feature or note, else the finding type.
     static func label(of finding: Finding) -> String {
+        if finding.speciesName != nil || finding.category != nil { return finding.displayName }
         let note = finding.note.trimmingCharacters(in: .whitespacesAndNewlines)
         if !note.isEmpty { return note }
         return finding.type ?? "Find"

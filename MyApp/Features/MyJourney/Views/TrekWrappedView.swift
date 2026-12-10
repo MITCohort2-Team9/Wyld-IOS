@@ -56,7 +56,7 @@ struct TrekWrappedView: View {
                     if !(isNewTrek && index == pages.count - 1) {
                         Button(action: close) {
                             Image(systemName: "xmark")
-                                .font(NewspaperFont.system(size: 18, weight: .semibold))
+                                .font(AppFont.system(size: 18, weight: .semibold))
                                 .frame(width: 44, height: 44)
                                 .contentShape(Rectangle())
                         }
@@ -323,7 +323,7 @@ private struct CoverPage: View {
             Text(data.record == nil
                  ? "A look back at one trek, page by page."
                  : "Every figure in this edition was recorded on the trail by your phone.")
-                .font(NewspaperFont.system(size: 16))
+                .font(AppFont.system(size: 16))
                 .foregroundStyle(WyldPalette.cream.opacity(0.75))
                 .padding(.top, 14)
                 .rise(0.45)
@@ -353,7 +353,7 @@ private struct DistancePage: View {
             .padding(.top, 24)
             .rise(0.15)
             Text("on foot, in \(data.ticket.duration) of walking time")
-                .font(NewspaperFont.system(size: 19, weight: .semibold))
+                .font(AppFont.system(size: 19, weight: .semibold))
                 .foregroundStyle(WyldPalette.inkSoft)
                 .rise(0.3)
             PaperCard {
@@ -361,7 +361,7 @@ private struct DistancePage: View {
                     Text("Steps").wyldLabelStyle()
                     Text("≈ \(data.ticket.steps)").font(WyldType.display(30, relativeTo: .title2)).foregroundStyle(WyldPalette.ink)
                     Text("An estimate from your distance (average stride 0.75 m), not a step count.")
-                        .font(NewspaperFont.font(.footnote)).foregroundStyle(WyldPalette.inkSoft)
+                        .font(AppFont.font(.footnote)).foregroundStyle(WyldPalette.inkSoft)
                 }
             }
             .padding(.top, 28)
@@ -389,7 +389,7 @@ private struct ElevationPage: View {
                 .padding(.top, 22)
                 .rise(0.15)
                 Text("of ascent — about \(max(1, Int((climb / 3).rounded()))) floors of stairs.")
-                    .font(NewspaperFont.system(size: 19, weight: .semibold))
+                    .font(AppFont.system(size: 19, weight: .semibold))
                     .foregroundStyle(WyldPalette.cream.opacity(0.85))
                     .rise(0.3)
             } else {
@@ -399,7 +399,7 @@ private struct ElevationPage: View {
                     .padding(.top, 22)
                     .rise(0.15)
                 Text("Your phone didn’t get a reliable altitude on this trek, so no climb is shown.")
-                    .font(NewspaperFont.system(size: 17))
+                    .font(AppFont.system(size: 17))
                     .foregroundStyle(WyldPalette.cream.opacity(0.8))
                     .rise(0.3)
             }
@@ -456,7 +456,7 @@ private struct RoutePage: View {
                 if record.trail.isMapped {
                     HStack(alignment: .lastTextBaseline, spacing: 6) {
                         AnimatedStat(target: Double(record.checkpointsReached)).font(WyldType.display(64, relativeTo: .largeTitle))
-                        Text("of \(record.checkpointsTotal) checkpoints").font(NewspaperFont.system(size: 18, weight: .semibold))
+                        Text("of \(record.checkpointsTotal) checkpoints").font(AppFont.system(size: 18, weight: .semibold))
                     }
                     .foregroundStyle(WyldPalette.ink)
                     .padding(.top, 8)
@@ -468,7 +468,7 @@ private struct RoutePage: View {
                                 Image(systemName: reached ? "checkmark.seal.fill" : "seal")
                                     .foregroundStyle(reached ? WyldPalette.olive : WyldPalette.sepia.opacity(0.6))
                                 Text("\(cp.index). \(cp.name)")
-                                    .font(NewspaperFont.system(size: 16, weight: reached ? .semibold : .regular))
+                                    .font(AppFont.system(size: 16, weight: reached ? .semibold : .regular))
                                     .foregroundStyle(reached ? WyldPalette.ink : WyldPalette.inkSoft)
                             }
                             .accessibilityElement(children: .combine)
@@ -479,7 +479,7 @@ private struct RoutePage: View {
                     .rise(0.45)
                 } else {
                     Text("There’s no mapped route for \(record.trail.name) yet, so this is the path you walked, from GPS.")
-                        .font(NewspaperFont.system(size: 17)).foregroundStyle(WyldPalette.inkSoft)
+                        .font(AppFont.system(size: 17)).foregroundStyle(WyldPalette.inkSoft)
                         .padding(.top, 12)
                         .rise(0.3)
                 }
@@ -514,7 +514,7 @@ private struct TrackSketch: View {
                         .stroke(WyldPalette.burgundy, style: StrokeStyle(lineWidth: 2.5, lineCap: .round, lineJoin: .round))
                 } else {
                     Text("Not enough GPS points to draw the track.")
-                        .font(NewspaperFont.font(.footnote)).foregroundStyle(WyldPalette.inkSoft)
+                        .font(AppFont.font(.footnote)).foregroundStyle(WyldPalette.inkSoft)
                 }
                 ForEach(Array(checkpoints.enumerated()), id: \.offset) { _, cp in
                     Circle()
@@ -568,7 +568,7 @@ private struct FieldGuidePage: View {
                             AnimatedStat(target: Double(record.findings(in: group).count))
                                 .font(WyldType.display(34, relativeTo: .title))
                                 .foregroundStyle(WyldPalette.ink)
-                            Text(group.rawValue).font(NewspaperFont.font(.caption).weight(.semibold)).foregroundStyle(WyldPalette.inkSoft)
+                            Text(group.rawValue).font(AppFont.font(.caption).weight(.semibold)).foregroundStyle(WyldPalette.inkSoft)
                         }
                         .accessibilityElement(children: .combine)
                     }
@@ -587,7 +587,7 @@ private struct FieldGuidePage: View {
             }
             if data.record != nil {
                 Text("Finds stay “Reported” until a reviewer verifies them.")
-                    .font(NewspaperFont.font(.footnote)).foregroundStyle(WyldPalette.inkSoft).padding(.top, 10)
+                    .font(AppFont.font(.footnote)).foregroundStyle(WyldPalette.inkSoft).padding(.top, 10)
             }
             Spacer()
         }
@@ -611,7 +611,7 @@ private struct PlateView: View {
             VStack(alignment: .leading, spacing: 2) {
                 Text("Pl. \(number) · \(plate.group)").wyldLabelStyle(WyldPalette.sepia, size: 8)
                 Text(plate.caption)
-                    .font(NewspaperFont.system(size: 14, weight: .semibold, design: .serif)).italic()
+                    .font(AppFont.system(size: 14, weight: .semibold, design: .serif)).italic()
                     .foregroundStyle(WyldPalette.ink)
                     .lineLimit(2)
             }
@@ -645,11 +645,11 @@ private struct PlateView: View {
                 }
             HStack {
                 Text("WYLD")
-                    .font(NewspaperFont.system(size: 7, weight: .heavy))
+                    .font(AppFont.system(size: 7, weight: .heavy))
                     .tracking(1.4)
                 Spacer()
                 Text(plate.group.uppercased())
-                    .font(NewspaperFont.system(size: 6.5, weight: .bold))
+                    .font(AppFont.system(size: 6.5, weight: .bold))
                     .tracking(0.8)
                     .lineLimit(1)
             }
@@ -707,7 +707,7 @@ private struct QuestsPage: View {
                 ForEach(Array(rows.enumerated()), id: \.offset) { i, row in
                     HStack(alignment: .firstTextBaseline) {
                         Text(row.title)
-                            .font(NewspaperFont.system(size: 16, weight: row.done ? .semibold : .regular))
+                            .font(AppFont.system(size: 16, weight: row.done ? .semibold : .regular))
                             .foregroundStyle(row.done ? WyldPalette.ink : WyldPalette.inkSoft)
                         Spacer(minLength: 8)
                         Text(row.state).wyldLabelStyle(row.done ? WyldPalette.olive : WyldPalette.sepia, size: 9)
@@ -724,7 +724,7 @@ private struct QuestsPage: View {
             .padding(.top, 8)
             if !data.ticket.nextQuest.isEmpty {
                 Text("Next time: \(data.ticket.nextQuest)")
-                    .font(NewspaperFont.system(size: 15, weight: .semibold, design: .serif)).italic()
+                    .font(AppFont.system(size: 15, weight: .semibold, design: .serif)).italic()
                     .foregroundStyle(WyldPalette.burgundy)
                     .padding(.top, 16)
                     .rise(0.6)
@@ -763,14 +763,14 @@ private struct CrewPage: View {
     private func teamRow(initials: String, name: String, line: String, color: Color, sample: Bool) -> some View {
         HStack(spacing: 12) {
             Text(initials)
-                .font(NewspaperFont.system(size: initials.count > 2 ? 10 : 13, weight: .bold, design: .serif))
+                .font(AppFont.system(size: initials.count > 2 ? 10 : 13, weight: .bold, design: .serif))
                 .foregroundStyle(WyldPalette.cream)
                 .frame(width: 40, height: 40)
                 .background(color, in: Circle())
                 .overlay(Circle().strokeBorder(WyldPalette.goldLight.opacity(0.7), lineWidth: 1))
             VStack(alignment: .leading, spacing: 2) {
-                Text(name).font(NewspaperFont.system(size: 17, weight: .semibold)).foregroundStyle(WyldPalette.cream)
-                Text(line).font(NewspaperFont.font(.subheadline)).foregroundStyle(WyldPalette.cream.opacity(0.7))
+                Text(name).font(AppFont.system(size: 17, weight: .semibold)).foregroundStyle(WyldPalette.cream)
+                Text(line).font(AppFont.font(.subheadline)).foregroundStyle(WyldPalette.cream.opacity(0.7))
             }
             Spacer()
             if sample { Text("Example").wyldLabelStyle(WyldPalette.goldLight, size: 8) }
@@ -794,7 +794,7 @@ private struct HonoursPage: View {
                 let titles = record.score.achievementTitles
                 if titles.isEmpty {
                     Text("No new distinctions this time — they come from firsts and personal bests.")
-                        .font(NewspaperFont.system(size: 16)).foregroundStyle(WyldPalette.inkSoft)
+                        .font(AppFont.system(size: 16)).foregroundStyle(WyldPalette.inkSoft)
                         .padding(.top, 14)
                 } else {
                     FlowStamps(titles: titles).padding(.top, 18)
@@ -812,14 +812,14 @@ private struct HonoursPage: View {
                         }
                         ForEach(record.xpLines, id: \.title) { line in
                             HStack {
-                                Text(line.title).font(NewspaperFont.font(.subheadline).weight(.semibold)).foregroundStyle(WyldPalette.ink)
+                                Text(line.title).font(AppFont.font(.subheadline).weight(.semibold)).foregroundStyle(WyldPalette.ink)
                                 Spacer()
-                                Text("+\(line.xp)").font(NewspaperFont.font(.subheadline).monospacedDigit()).foregroundStyle(WyldPalette.inkSoft)
+                                Text("+\(line.xp)").font(AppFont.font(.subheadline).monospacedDigit()).foregroundStyle(WyldPalette.inkSoft)
                             }
                             .accessibilityElement(children: .combine)
                         }
                         Text("XP is your rarity score × 10: \(record.score.total)/100 · \(record.tier.title).")
-                            .font(NewspaperFont.font(.footnote)).foregroundStyle(WyldPalette.inkSoft)
+                            .font(AppFont.font(.footnote)).foregroundStyle(WyldPalette.inkSoft)
                     }
                 }
                 .padding(.top, 22)
@@ -873,7 +873,7 @@ private struct FinalPage: View {
                 .padding(.top, 22)
                 .rise(0.15)
             Text(ticket.summary)
-                .font(NewspaperFont.system(size: 15, weight: .medium))
+                .font(AppFont.system(size: 15, weight: .medium))
                 .foregroundStyle(WyldPalette.cream.opacity(0.85))
                 .multilineTextAlignment(.center)
                 .frame(maxWidth: .infinity)
@@ -881,14 +881,14 @@ private struct FinalPage: View {
             Spacer(minLength: 12)
             if let onFile {
                 JourneyCapsuleButton(title: "FILE TO MY JOURNEY", height: 52, fill: WyldPalette.goldLight, tint: WyldPalette.ink,
-                                     font: NewspaperFont.system(size: 15, weight: .bold), action: onFile)
+                                     font: AppFont.system(size: 15, weight: .bold), action: onFile)
             } else {
                 JourneyCapsuleButton(title: "BACK TO MY JOURNEY", height: 52, fill: WyldPalette.goldLight, tint: WyldPalette.ink,
-                                     font: NewspaperFont.system(size: 15, weight: .bold), action: onClose)
+                                     font: AppFont.system(size: 15, weight: .bold), action: onClose)
             }
             ShareLink(item: "My \(ticket.name) trek, from The Wyld Gazette: \(ticket.summary)") {
                 Text("SHARE YOUR WRAP")
-                    .font(NewspaperFont.system(size: 15, weight: .bold))
+                    .font(AppFont.system(size: 15, weight: .bold))
                     .foregroundStyle(WyldPalette.cream)
                     .frame(maxWidth: .infinity, minHeight: 52)
                     .overlay(Capsule().strokeBorder(WyldPalette.goldLight.opacity(0.6), lineWidth: 1))
@@ -896,7 +896,7 @@ private struct FinalPage: View {
             .padding(.top, 12)
             Button(action: onPlanNext) {
                 Text("Plan your next trek →")
-                    .font(NewspaperFont.system(size: 16, weight: .semibold))
+                    .font(AppFont.system(size: 16, weight: .semibold))
                     .foregroundStyle(WyldPalette.goldLight)
                     .frame(maxWidth: .infinity, minHeight: 44)
             }

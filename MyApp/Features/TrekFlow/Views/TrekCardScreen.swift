@@ -18,17 +18,17 @@ struct TrekCardScreen: View {
             Color(hex: 0x141210).ignoresSafeArea()
             VStack(spacing: 0) {
                 ZStack {
-                    Text("Adventure Card").font(NewspaperFont.system(size: 17, weight: .semibold)).foregroundStyle(JourneyStyle.text)
+                    Text("Adventure Card").font(AppFont.system(size: 17, weight: .semibold)).foregroundStyle(JourneyStyle.text)
                     HStack {
                         Button(action: onBack) {
-                            Image(systemName: "chevron.left").font(NewspaperFont.system(size: 20, weight: .medium))
+                            Image(systemName: "chevron.left").font(AppFont.system(size: 20, weight: .medium))
                                 .foregroundStyle(JourneyStyle.text)
                                 .frame(width: 44, height: 44)
                         }
                         .accessibilityLabel("Back")
                         Spacer()
                         Button("Done", action: onDone)
-                            .font(NewspaperFont.system(size: 17, weight: .semibold))
+                            .font(AppFont.system(size: 17, weight: .semibold))
                             .foregroundStyle(Color(hex: 0xE58C54))
                             .frame(minHeight: 44)
                     }
@@ -47,19 +47,19 @@ struct TrekCardScreen: View {
                     .accessibilityHint(ticket.hasBack ? "Flips the card" : "")
                 if ticket.hasBack {
                     Text("Tap the card to flip it")
-                        .font(NewspaperFont.system(size: 12))
+                        .font(AppFont.system(size: 12))
                         .foregroundStyle(JourneyStyle.text.opacity(0.55))
                         .padding(.top, 14)
                 }
                 Spacer(minLength: 8)
                 JourneyCapsuleButton(title: "Save card to Photos", systemImage: "arrow.down.to.line", width: 353, height: 52,
-                                     fill: JourneyStyle.laterite, font: NewspaperFont.system(size: 17, weight: .semibold), action: save)
+                                     fill: JourneyStyle.laterite, font: AppFont.system(size: 17, weight: .semibold), action: save)
                     .padding(.bottom, 8)
             }
 
             if savedToast {
                 Text(toastText)
-                    .font(NewspaperFont.system(size: 13, weight: .semibold))
+                    .font(AppFont.system(size: 13, weight: .semibold))
                     .foregroundStyle(JourneyStyle.ink)
                     .padding(.horizontal, 20)
                     .frame(minWidth: 200, minHeight: 40)

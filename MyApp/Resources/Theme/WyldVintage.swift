@@ -5,10 +5,8 @@ import UIKit
 // maps and old newspaper layouts. One palette, one display face, one paper.
 //
 // Rules of thumb
-// • `WyldType.display` (Old Newspaper Types) only for headlines, trek/destination
+// • All text is SF Pro. `WyldType.display` (bold) is for headlines, trek/destination
 //   titles, editorial section heads, Adventure Card type and big statistics.
-// • Everything people read in passing or act on (labels, buttons, body, numbers
-//   in lists) stays in SF Pro / Martian Mono for readability.
 // • Paper grain, rules and stamps are seasoning — one or two per screen.
 
 // MARK: - Palette
@@ -45,28 +43,21 @@ enum WyldPalette {
 // MARK: - Type
 
 enum WyldType {
-    /// PostScript name of Old Newspaper Types (display name "Old Newspaper Types";
-    /// the PostScript name has no spaces — checked with CoreText).
-    static let displayFontName = NewspaperFont.name
-
-    /// Headline face. Grows with Dynamic Type relative to `style`.
+    /// Headline face: SF Pro Bold. Grows with Dynamic Type relative to `style`.
     static func display(_ size: CGFloat, relativeTo style: Font.TextStyle = .title) -> Font {
-        .custom(displayFontName, size: size, relativeTo: style)
+        AppFont.scaled(size, relativeTo: style, weight: .bold)
     }
 
     /// Headline face at a fixed size — only for printed artefacts (tickets, cards,
     /// stamps) whose layout is fixed and which are exported as images.
     static func displayFixed(_ size: CGFloat) -> Font {
-        .custom(displayFontName, fixedSize: size)
+        AppFont.fixed(size, weight: .bold)
     }
 
-    /// Small caps-style label: mono, uppercase, tracked (like a printed form).
+    /// Small caps-style label: uppercase, tracked (like a printed form).
     static func label(_ size: CGFloat = 11) -> Font {
-        NewspaperFont.scaled(size, relativeTo: .caption)
+        AppFont.scaled(size, relativeTo: .caption, weight: .semibold)
     }
-
-    /// True once the display font is registered (UIAppFonts in MyApp-Info.plist).
-    static var isDisplayFontAvailable: Bool { UIFont(name: displayFontName, size: 12) != nil }
 }
 
 extension View {
@@ -208,7 +199,7 @@ struct VintageStamp: View {
                 .minimumScaleFactor(0.6)
             if let subtitle {
                 Text(subtitle.uppercased())
-                    .font(NewspaperFont.fixed(7.5))
+                    .font(AppFont.fixed(7.5))
                     .tracking(0.8)
                     .lineLimit(1)
                     .minimumScaleFactor(0.6)

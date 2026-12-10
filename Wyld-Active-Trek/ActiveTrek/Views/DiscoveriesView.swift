@@ -16,7 +16,7 @@ struct DiscoveriesView: View {
                 VStack(alignment: .leading, spacing: 2) {
                     Text("On this trail").font(WyldFont.displayL.weight(.bold)).foregroundStyle(WyldColor.textPrimary)
                     Text("Places people documented along \(trail.name)")
-                        .font(NewspaperFont.font(.footnote)).foregroundStyle(WyldColor.textSecondary)
+                        .font(AppFont.font(.footnote)).foregroundStyle(WyldColor.textSecondary)
                 }
 
                 if let hero = discoveries.first {
@@ -40,7 +40,7 @@ struct DiscoveriesView: View {
 
                 if discoveries.isEmpty && findings.isEmpty {
                     Text("Nothing documented on this trail yet. Findings you capture will appear here.")
-                        .font(NewspaperFont.font(.subheadline)).foregroundStyle(WyldColor.textSecondary)
+                        .font(AppFont.font(.subheadline)).foregroundStyle(WyldColor.textSecondary)
                         .padding(.top, 24)
                 }
             }
@@ -68,10 +68,10 @@ private struct DiscoveryTile: View {
                 .clipped()
             LinearGradient(colors: [.clear, .black.opacity(0.75)], startPoint: .center, endPoint: .bottom)
             VStack(alignment: .leading, spacing: 3) {
-                Text(discovery.title).font(NewspaperFont.font(.headline)).foregroundStyle(.white)
+                Text(discovery.title).font(AppFont.font(.headline)).foregroundStyle(.white)
                     .lineLimit(2)
                 if showsSubtitle {
-                    Text(discovery.subtitle).font(NewspaperFont.font(.caption2)).foregroundStyle(.white.opacity(0.85))
+                    Text(discovery.subtitle).font(AppFont.font(.caption2)).foregroundStyle(.white.opacity(0.85))
                         .lineLimit(2)
                 }
             }
@@ -104,8 +104,8 @@ private struct FindingTile: View {
                 .clipped()
             LinearGradient(colors: [.clear, .black.opacity(0.75)], startPoint: .center, endPoint: .bottom)
             VStack(alignment: .leading, spacing: 2) {
-                Text(finding.type ?? "Finding").font(NewspaperFont.font(.subheadline).weight(.semibold)).foregroundStyle(.white)
-                Text(WyldFormat.capturedTime(finding.capturedAt)).font(NewspaperFont.font(.caption2)).foregroundStyle(.white.opacity(0.85))
+                Text(finding.type ?? "Finding").font(AppFont.font(.subheadline).weight(.semibold)).foregroundStyle(.white)
+                Text(WyldFormat.capturedTime(finding.capturedAt)).font(AppFont.font(.caption2)).foregroundStyle(.white.opacity(0.85))
             }
             .padding(10)
         }

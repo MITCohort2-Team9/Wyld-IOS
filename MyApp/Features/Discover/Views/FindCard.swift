@@ -16,14 +16,14 @@ struct FindCard: View {
             } else {
                 LinearGradient(colors: [Color.wyld.forestMid, Color.wyld.photoPlaceholder], startPoint: .topTrailing, endPoint: .bottomLeading)
                 Image(systemName: find.symbol)
-                    .font(NewspaperFont.system(size: 54))
+                    .font(AppFont.system(size: 54))
                     .foregroundStyle(.white.opacity(0.18))
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
             }
         }
         .overlay(alignment: .topLeading) {
             Text(find.when)
-                .font(NewspaperFont.system(size: 11, weight: .semibold))
+                .font(AppFont.system(size: 11, weight: .semibold))
                 .foregroundStyle(Color.wyld.textPrimary)
                 .padding(.horizontal, 8).frame(height: 24)
                 .background(Color.wyld.tagOnPhoto, in: Capsule())
@@ -32,8 +32,8 @@ struct FindCard: View {
         .overlay(alignment: .bottom) {
             // Full-width shade along the bottom of the photo, text inset like the chip.
             VStack(alignment: .leading, spacing: 3) {
-                Text(find.name).font(NewspaperFont.system(size: 16, weight: .bold)).foregroundStyle(.white).lineLimit(1)
-                Text(find.quote).font(NewspaperFont.system(size: 12.5)).foregroundStyle(.white.opacity(0.9)).lineLimit(3)
+                Text(find.name).font(AppFont.system(size: 16, weight: .bold)).foregroundStyle(.white).lineLimit(1)
+                Text(find.quote).font(AppFont.system(size: 12.5)).foregroundStyle(.white.opacity(0.9)).lineLimit(3)
                     .fixedSize(horizontal: false, vertical: true)
             }
             .padding(.horizontal, inset)

@@ -66,7 +66,7 @@ private struct TicketArtwork: View {
             HStack(alignment: .top, spacing: 0) {
                 // Printed vertically up the left edge.
                 Text("WYLD · TREK TICKET")
-                    .font(NewspaperFont.system(size: 7, weight: .bold))
+                    .font(AppFont.system(size: 7, weight: .bold))
                     .tracking(1.6)
                     .foregroundStyle(ink.opacity(0.7))
                     .fixedSize()
@@ -75,7 +75,7 @@ private struct TicketArtwork: View {
 
                 VStack(alignment: .leading, spacing: 0) {
                     Text(trek.pass.genre)
-                        .font(NewspaperFont.system(size: 7.5, weight: .bold))
+                        .font(AppFont.system(size: 7.5, weight: .bold))
                         .tracking(1)
                         .foregroundStyle(paper)
                         .padding(.horizontal, 6)
@@ -92,7 +92,7 @@ private struct TicketArtwork: View {
                         .padding(.trailing, 58)   // room for the photo sticker
 
                     Text("via \(scheduled?.route ?? trek.facts.routeName)")
-                        .font(NewspaperFont.system(size: 10.5, weight: .semibold))
+                        .font(AppFont.system(size: 10.5, weight: .semibold))
                         .foregroundStyle(ink.opacity(0.8))
                         .lineLimit(1)
                         .padding(.top, 2)
@@ -112,9 +112,9 @@ private struct TicketArtwork: View {
                     }
                     Rectangle().fill(ink.opacity(0.25)).frame(height: 0.75).padding(.vertical, 6)
                     HStack(spacing: 4) {
-                        Image(systemName: "mappin.and.ellipse").font(NewspaperFont.system(size: 8.5, weight: .bold))
+                        Image(systemName: "mappin.and.ellipse").font(AppFont.system(size: 8.5, weight: .bold))
                         Text("Meet at \(scheduled?.meetPoint ?? trek.facts.meetPoint)")
-                            .font(NewspaperFont.system(size: 9.5, weight: .semibold))
+                            .font(AppFont.system(size: 9.5, weight: .semibold))
                             .lineLimit(1)
                             .minimumScaleFactor(0.8)
                     }
@@ -145,11 +145,11 @@ private struct TicketArtwork: View {
     private func field(_ label: String, _ value: String) -> some View {
         VStack(alignment: .leading, spacing: 1) {
             Text(label.uppercased())
-                .font(NewspaperFont.system(size: 6.5, weight: .bold))
+                .font(AppFont.system(size: 6.5, weight: .bold))
                 .tracking(0.8)
                 .foregroundStyle(ink.opacity(0.6))
             Text(value)
-                .font(NewspaperFont.system(size: 10, weight: .bold))
+                .font(AppFont.system(size: 10, weight: .bold))
                 .foregroundStyle(ink)
                 .lineLimit(1)
                 .minimumScaleFactor(0.7)
@@ -160,7 +160,7 @@ private struct TicketArtwork: View {
     private var stubSide: some View {
         VStack(spacing: 2) {
             Text("ADMIT ONE")
-                .font(NewspaperFont.system(size: 7, weight: .heavy))
+                .font(AppFont.system(size: 7, weight: .heavy))
                 .tracking(1.2)
                 .opacity(0.85)
             if let scheduled {
@@ -168,14 +168,14 @@ private struct TicketArtwork: View {
                     .font(WyldType.displayFixed(34))
                     .padding(.top, 2)
                 Text("\(scheduled.date.formatted(.dateTime.weekday(.abbreviated)).uppercased()) · \(scheduled.date.formatted(.dateTime.month(.abbreviated)).uppercased())")
-                    .font(NewspaperFont.system(size: 7, weight: .bold))
+                    .font(AppFont.system(size: 7, weight: .bold))
                     .opacity(0.85)
             } else {
                 Text(trek.pass.code)
                     .font(WyldType.displayFixed(28))
                     .padding(.top, 4)
                 Text("SAVED")
-                    .font(NewspaperFont.system(size: 7, weight: .bold))
+                    .font(AppFont.system(size: 7, weight: .bold))
                     .opacity(0.85)
             }
             SealedRarityWindow()
@@ -183,7 +183,7 @@ private struct TicketArtwork: View {
                 .padding(.top, 6)
             if let scheduled {
                 Text("№ \(String(format: "%03d", scheduled.serial))")
-                    .font(NewspaperFont.system(size: 8, weight: .bold, design: .monospaced))
+                    .font(AppFont.system(size: 8, weight: .bold, design: .monospaced))
                     .opacity(0.85)
                     .padding(.top, 4)
             }

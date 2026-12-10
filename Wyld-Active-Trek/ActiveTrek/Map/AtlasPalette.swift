@@ -4,7 +4,7 @@ import UIKit
 /// Colours of the vintage atlas map, sampled from the two reference images:
 /// a warm paper ground, grey-beige blocks and buildings, dusty blue water,
 /// sage woodland, and pins in olive and oxblood with cream centres.
-/// Hex strings feed the MapLibre style JSON; the same values back SwiftUI colours.
+/// Colours for map pins and labels.
 enum AtlasPalette {
     // Ground
     static let paper = "#ECE8E0"

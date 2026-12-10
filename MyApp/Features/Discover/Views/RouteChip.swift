@@ -9,7 +9,7 @@ struct RouteChip: View {
     var body: some View {
         Button(action: action) {
             Text(title)
-                .font(NewspaperFont.system(size: 14, weight: .semibold))
+                .font(AppFont.system(size: 14, weight: .semibold))
                 .foregroundStyle(isSelected ? Color.white : Color.wyld.textPrimary)
                 .padding(.horizontal, 14).frame(height: 36)
                 .background {

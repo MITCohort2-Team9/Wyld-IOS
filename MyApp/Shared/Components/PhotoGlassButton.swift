@@ -10,7 +10,7 @@ struct PhotoGlassButton: View {
     var body: some View {
         Button(action: action) {
             Image(systemName: systemImage)
-                .font(NewspaperFont.system(size: 16, weight: .semibold))
+                .font(AppFont.system(size: 16, weight: .semibold))
                 .foregroundStyle(tint)
                 .frame(width: size, height: size)
                 .contentShape(Circle())

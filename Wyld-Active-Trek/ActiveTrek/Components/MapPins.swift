@@ -1,8 +1,7 @@
 import SwiftUI
 
-// GS / Map pin / … components, in the vintage atlas style: teardrop pins in
-// oxblood (checkpoints) and olive (places), each with a cream centre.
-// Pins point at their coordinate with the tip, so place them with a bottom anchor.
+// GS / Map pin / … components. Markers match the Discover trail map and sit centred
+// on their coordinate.
 
 /// Classic map-pin teardrop: a circle tapering to a point at the bottom centre.
 struct PinDrop: Shape {
@@ -49,33 +48,40 @@ private struct DropPin<Glyph: View>: View {
     }
 }
 
+// Same look as the Discover trail map: round markers on the orange route.
 struct CheckpointPin: View {
     let state: CheckpointState
     var isSelected = false
 
     var body: some View {
-        Group {
-            switch state {
-            case .locked:
-                DropPin(fill: AtlasPalette.oxbloodFaded, width: 26) {
-                    Image(systemName: "lock.fill").font(NewspaperFont.system(size: 6.5, weight: .bold))
-                        .foregroundStyle(AtlasPalette.oxbloodFaded)
-                }
-            case .available:
-                DropPin(fill: AtlasPalette.oxblood, width: 32) {
-                    Image(systemName: "flag.fill").font(NewspaperFont.system(size: 8, weight: .bold))
-                        .foregroundStyle(AtlasPalette.oxblood)
-                }
-            case .completed:
-                DropPin(fill: AtlasPalette.oxblood, width: 28) {
-                    Image(systemName: "checkmark").font(NewspaperFont.system(size: 7.5, weight: .heavy))
-                        .foregroundStyle(AtlasPalette.oxblood)
-                }
-            }
+        ZStack {
+            Circle().fill(fill)
+            Circle().stroke(.white, lineWidth: 2)
+            Image(systemName: symbol)
+                .font(AppFont.system(size: 10, weight: .bold))
+                .foregroundStyle(.white)
         }
-        .scaleEffect(isSelected ? 1.18 : 1, anchor: .bottom)
+        .frame(width: 24, height: 24)
+        .shadow(color: .black.opacity(0.25), radius: 2, y: 1)
+        .scaleEffect(isSelected ? 1.25 : 1)
         .animation(.spring(duration: 0.3), value: state)
         .animation(.spring(duration: 0.3), value: isSelected)
+    }
+
+    private var fill: Color {
+        switch state {
+        case .locked: Color(hex: 0x8A8F8B)
+        case .available: WyldColor.mapInk
+        case .completed: WyldColor.mapRoute
+        }
+    }
+
+    private var symbol: String {
+        switch state {
+        case .locked: "lock.fill"
+        case .available: "flag.fill"
+        case .completed: "checkmark"
+        }
     }
 }
 
@@ -85,35 +91,37 @@ struct SpecialPlacePin: View {
     var isSelected = false
 
     var body: some View {
-        DropPin(fill: AtlasPalette.olive, width: 28) {
-            Image(systemName: place.kind.systemImage)
-                .font(NewspaperFont.system(size: 7, weight: .bold))
-                .foregroundStyle(AtlasPalette.olive)
-        }
-        .scaleEffect(isSelected ? 1.18 : 1, anchor: .bottom)
-        // The label hangs under the tip without moving the tip off the coordinate.
-        .overlay(alignment: .bottom) {
-            if showsLabel {
-                AtlasLabel(text: place.name)
-                    .fixedSize()
-                    .alignmentGuide(.bottom) { d in d[.top] - 2 }
+        Image(systemName: place.kind.systemImage)
+            .font(AppFont.system(size: 12, weight: .semibold))
+            .foregroundStyle(WyldColor.mapInk)
+            .frame(width: 28, height: 28)
+            .background(.white, in: Circle())
+            .overlay(Circle().stroke(WyldColor.mapInk.opacity(0.6), lineWidth: 1.5))
+            .shadow(color: .black.opacity(0.25), radius: 3, y: 1)
+            .scaleEffect(isSelected ? 1.2 : 1)
+            // The label hangs under the marker without moving it off the coordinate.
+            .overlay(alignment: .bottom) {
+                if showsLabel {
+                    AtlasLabel(text: place.name)
+                        .fixedSize()
+                        .alignmentGuide(.bottom) { d in d[.top] - 4 }
+                }
             }
-        }
-        .animation(.spring(duration: 0.3), value: isSelected)
+            .animation(.spring(duration: 0.3), value: isSelected)
     }
 }
 
-/// Italic serif map label with a paper halo, as lettered on old survey maps.
+/// Place name under its marker, with a white halo so it reads on any map.
 struct AtlasLabel: View {
     let text: String
 
     var body: some View {
         Text(text)
-            .font(NewspaperFont.system(size: 11, weight: .medium, design: .serif).italic())
-            .foregroundStyle(Color(hex: 0x4A4238))
-            .shadow(color: AtlasPalette.paperColor, radius: 0.8)
-            .shadow(color: AtlasPalette.paperColor, radius: 0.8)
-            .shadow(color: AtlasPalette.paperColor, radius: 1.5)
+            .font(AppFont.system(size: 11, weight: .semibold))
+            .foregroundStyle(WyldColor.mapInk)
+            .shadow(color: .white, radius: 0.8)
+            .shadow(color: .white, radius: 0.8)
+            .shadow(color: .white, radius: 1.5)
             .lineLimit(1)
     }
 }
@@ -121,21 +129,24 @@ struct AtlasLabel: View {
 struct RouteStartPin: View {
     var body: some View {
         Circle()
-            .fill(AtlasPalette.cream)
-            .frame(width: 16, height: 16)
-            .overlay(Circle().strokeBorder(AtlasPalette.ink, lineWidth: 3.5))
-            .shadow(color: .black.opacity(0.18), radius: 1.5, y: 1)
+            .fill(.white)
+            .frame(width: 14, height: 14)
+            .overlay(Circle().stroke(WyldColor.mapRoute, lineWidth: 3))
+            .shadow(color: .black.opacity(0.25), radius: 2, y: 1)
     }
 }
 
 struct RouteEndPin: View {
     var body: some View {
-        RoundedRectangle(cornerRadius: 4)
-            .fill(AtlasPalette.ink)
-            .frame(width: 20, height: 20)
-            .overlay(RoundedRectangle(cornerRadius: 4).strokeBorder(AtlasPalette.cream, lineWidth: 2))
-            .overlay(Rectangle().fill(AtlasPalette.cream).frame(width: 6, height: 6))
-            .shadow(color: .black.opacity(0.2), radius: 1.5, y: 1)
+        ZStack {
+            Circle().fill(WyldColor.mapRoute)
+            Circle().stroke(.white, lineWidth: 3)
+            Image(systemName: "flag.fill")
+                .font(AppFont.system(size: 9, weight: .bold))
+                .foregroundStyle(.white)
+        }
+        .frame(width: 22, height: 22)
+        .shadow(color: .black.opacity(0.25), radius: 2, y: 1)
     }
 }
 

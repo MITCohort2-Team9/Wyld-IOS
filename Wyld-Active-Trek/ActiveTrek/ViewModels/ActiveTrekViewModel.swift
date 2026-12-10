@@ -29,6 +29,12 @@ struct FindingDraft {
     var quest: Quest?
     var type: String?
     var note: String = ""
+    // Nature record
+    var category: NatureCategory? = nil
+    var species: SpeciesInfo? = nil
+    var detail: String? = nil
+    var count: Int? = nil
+    var confidence: IDConfidence? = nil
 }
 
 /// Owns one trail's trek: GPS processing, progress, checkpoints, quests,
@@ -400,9 +406,17 @@ final class ActiveTrekViewModel {
             photoFileName: fileName, capturedAt: draft.capturedAt,
             coordinate: draft.location.map { Coordinate($0.coordinate) },
             horizontalAccuracy: draft.location?.horizontalAccuracy,
-            syncState: .queued
+            syncState: .queued,
+            category: draft.category?.rawValue,
+            speciesName: draft.species?.commonName,
+            scientificName: draft.species?.scientificName,
+            detail: draft.detail,
+            count: draft.count,
+            confidence: draft.species == nil ? nil : draft.confidence,
+            altitude: draft.location.flatMap { $0.verticalAccuracy >= 0 ? $0.altitude : nil }
         )
         store.add(finding)
+        Task { await environment.nature.checkPending() }
 
         if var s = session {
             s.findingIDs.append(finding.id)

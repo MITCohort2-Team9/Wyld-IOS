@@ -8,7 +8,7 @@ struct ExploreGlassBackButton: View {
     var body: some View {
         Button(action: action) {
             Image(systemName: "chevron.left")
-                .font(NewspaperFont.system(size: 17, weight: .semibold))
+                .font(AppFont.system(size: 17, weight: .semibold))
                 .foregroundStyle(ExploreColor.textPrimary)
                 .frame(width: 44, height: 44)
                 .background(Circle().fill(.ultraThinMaterial))

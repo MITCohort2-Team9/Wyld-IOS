@@ -42,7 +42,7 @@ struct TrekQuestPanel: View {
                 .accessibilityHidden(true)
             HStack(spacing: 10) {
                 Image(systemName: "flag")
-                    .font(NewspaperFont.system(size: 13, weight: .semibold))
+                    .font(AppFont.system(size: 13, weight: .semibold))
                     .foregroundStyle(TrekColor.purple)
                     .frame(width: 28, height: 28)
                     .background(Color(hex: 0xE9DFF5), in: RoundedRectangle(cornerRadius: 8, style: .continuous))
@@ -51,7 +51,7 @@ struct TrekQuestPanel: View {
                 Text("40% complete").font(.martian(12)).foregroundStyle(TrekColor.purple)
                 Button { snap(to: isExpanded ? Self.collapsed : Self.expanded, velocity: 0) } label: {
                     Image(systemName: "chevron.up")
-                        .font(NewspaperFont.system(size: 12, weight: .semibold))
+                        .font(AppFont.system(size: 12, weight: .semibold))
                         .foregroundStyle(JourneyStyle.mapText)
                         .rotationEffect(.degrees(isExpanded ? 180 : 0))
                         .frame(width: 32, height: 32)
@@ -70,7 +70,7 @@ struct TrekQuestPanel: View {
             .frame(height: 6)
             .padding(.top, 10)
             Text("2 of 5 completed · \(awaiting) awaiting review")
-                .font(NewspaperFont.system(size: 13))
+                .font(AppFont.system(size: 13))
                 .foregroundStyle(JourneyStyle.mapBody)
                 .padding(.top, 6)
 
@@ -82,7 +82,7 @@ struct TrekQuestPanel: View {
                 Rectangle().fill(TrekColor.line).frame(height: 0.5)
                 Button(action: onAllQuests) {
                     Text("All 5 quests")
-                        .font(NewspaperFont.system(size: 15, weight: .semibold))
+                        .font(AppFont.system(size: 15, weight: .semibold))
                         .foregroundStyle(TrekColor.laterite)
                         .frame(maxWidth: .infinity, minHeight: 40, alignment: .leading)
                 }
@@ -99,15 +99,15 @@ struct TrekQuestPanel: View {
             HStack(alignment: .center, spacing: 12) {
                 Circle().fill(Color(hex: quest.dot)).frame(width: 9, height: 9)
                 VStack(alignment: .leading, spacing: 3) {
-                    Text(quest.title).font(NewspaperFont.system(size: 15, weight: .semibold)).foregroundStyle(JourneyStyle.mapText)
-                    Text(quest.line).font(NewspaperFont.system(size: 13)).foregroundStyle(JourneyStyle.mapBody).lineLimit(1)
+                    Text(quest.title).font(AppFont.system(size: 15, weight: .semibold)).foregroundStyle(JourneyStyle.mapText)
+                    Text(quest.line).font(AppFont.system(size: 13)).foregroundStyle(JourneyStyle.mapBody).lineLimit(1)
                     Text(quest.statusText)
                         .font(.martian(11))
                         .foregroundStyle(quest.status == .submitted ? Color(hex: 0xB7791F) : JourneyStyle.mapText)
                 }
                 Spacer(minLength: 0)
                 if !quest.isLocked {
-                    Image(systemName: "chevron.right").font(NewspaperFont.system(size: 12, weight: .semibold)).foregroundStyle(JourneyStyle.mapBody)
+                    Image(systemName: "chevron.right").font(AppFont.system(size: 12, weight: .semibold)).foregroundStyle(JourneyStyle.mapBody)
                 }
             }
             .frame(height: 81)

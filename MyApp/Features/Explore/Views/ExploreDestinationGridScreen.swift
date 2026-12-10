@@ -15,7 +15,7 @@ struct ExploreDestinationGridScreen: View {
             VStack(alignment: .leading, spacing: 0) {
                 ExploreDisplayTitle(text: title)
                 Text(subtitle)
-                    .font(NewspaperFont.system(size: 15))
+                    .font(AppFont.system(size: 15))
                     .foregroundStyle(ExploreColor.textSecondary)
                     .frame(minHeight: 20, alignment: .topLeading)
                     .fixedSize(horizontal: false, vertical: true)

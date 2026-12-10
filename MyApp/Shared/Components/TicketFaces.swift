@@ -45,9 +45,9 @@ struct RecordTicketBack: View {
     private var content: some View {
         VStack(alignment: .leading, spacing: 0) {
             HStack {
-                Text("WYLD · FIELD RECORD").font(NewspaperFont.fixed(7.5)).tracking(1)
+                Text("WYLD · FIELD RECORD").font(AppFont.fixed(7.5)).tracking(1)
                 Spacer()
-                Text(record.content.numberText).font(NewspaperFont.fixed(7.5))
+                Text(record.content.numberText).font(AppFont.fixed(7.5))
             }
             .foregroundStyle(gold)
 
@@ -58,7 +58,7 @@ struct RecordTicketBack: View {
                 .frame(maxWidth: .infinity)
                 .padding(.top, 8)
             Text("\(record.tier.title.uppercased()) · SCORE \(record.score.total) / 100 · \(record.dateText.uppercased())")
-                .font(NewspaperFont.fixed(6.5))
+                .font(AppFont.fixed(6.5))
                 .foregroundStyle(paper.opacity(0.75))
                 .frame(maxWidth: .infinity)
                 .padding(.top, 2)
@@ -75,7 +75,7 @@ struct RecordTicketBack: View {
             HStack(alignment: .bottom) {
                 VStack(alignment: .leading, spacing: 4) {
                     Text("\(record.trail.startPlace.uppercased()) → \(record.trail.shortDestination.uppercased())")
-                        .font(NewspaperFont.fixed(6.5))
+                        .font(AppFont.fixed(6.5))
                         .foregroundStyle(paper.opacity(0.7))
                         .lineLimit(1).minimumScaleFactor(0.6)
                     timeBlock("Start", record.session.startedAt)
@@ -89,7 +89,7 @@ struct RecordTicketBack: View {
             }
             .padding(.top, 10)
             Text("WALK · NOTICE · KEEP")
-                .font(NewspaperFont.fixed(7))
+                .font(AppFont.fixed(7))
                 .tracking(1)
                 .foregroundStyle(gold)
                 .padding(.top, 8)
@@ -107,19 +107,19 @@ struct RecordTicketBack: View {
         let finds = record.findings(in: group)
         return VStack(alignment: .leading, spacing: 3) {
             HStack(alignment: .firstTextBaseline) {
-                Text(group.rawValue).font(NewspaperFont.system(size: 12, weight: .semibold)).foregroundStyle(paper)
+                Text(group.rawValue).font(AppFont.system(size: 12, weight: .semibold)).foregroundStyle(paper)
                 Spacer()
                 Text("\(finds.count)").font(WyldType.displayFixed(18)).foregroundStyle(gold)
             }
             Text(finds.isEmpty ? "NONE LOGGED" : finds.map(TrekRecord.label(of:)).joined(separator: " · ").uppercased())
-                .font(NewspaperFont.fixed(6.5))
+                .font(AppFont.fixed(6.5))
                 .foregroundStyle(paper.opacity(0.6))
                 .lineLimit(1)
             if !finds.isEmpty {
                 HStack(spacing: 5) {
                     ForEach(finds.prefix(3)) { thumb($0) }
                     Text("Reported")
-                        .font(NewspaperFont.system(size: 7, weight: .semibold))
+                        .font(AppFont.system(size: 7, weight: .semibold))
                         .foregroundStyle(paper)
                         .padding(.horizontal, 6).frame(height: 14)
                         .background(Color.white.opacity(0.18), in: Capsule())
@@ -134,7 +134,7 @@ struct RecordTicketBack: View {
     private var photosRow: some View {
         VStack(alignment: .leading, spacing: 3) {
             HStack(alignment: .firstTextBaseline) {
-                Text("Photos captured").font(NewspaperFont.system(size: 12, weight: .semibold)).foregroundStyle(paper)
+                Text("Photos captured").font(AppFont.system(size: 12, weight: .semibold)).foregroundStyle(paper)
                 Spacer()
                 Text("\(record.findings.count)").font(WyldType.displayFixed(18)).foregroundStyle(gold)
             }
@@ -152,9 +152,9 @@ struct RecordTicketBack: View {
 
     private func timeBlock(_ label: String, _ date: Date) -> some View {
         VStack(alignment: .leading, spacing: 0) {
-            Text(label.uppercased()).font(NewspaperFont.fixed(6.5)).foregroundStyle(paper.opacity(0.6))
+            Text(label.uppercased()).font(AppFont.fixed(6.5)).foregroundStyle(paper.opacity(0.6))
             Text(date.formatted(.dateTime.hour(.twoDigits(amPM: .omitted)).minute(.twoDigits)))
-                .font(NewspaperFont.fixed(22)).foregroundStyle(paper)
+                .font(AppFont.fixed(22)).foregroundStyle(paper)
         }
     }
 
@@ -280,7 +280,7 @@ struct SampleTicketBack: View {
                 Spacer()
                 Text(String(format: "№ %03d", ticket.sampleNumber))
             }
-            .font(NewspaperFont.fixed(9)).tracking(1)
+            .font(AppFont.fixed(9)).tracking(1)
             .foregroundStyle(gold)
 
             Text(ticket.name.uppercased())
@@ -290,7 +290,7 @@ struct SampleTicketBack: View {
                 .frame(maxWidth: .infinity)
                 .padding(.top, 8)
             Text("\(ticket.rarity.rawValue.uppercased()) · \(ticket.date.uppercased())")
-                .font(NewspaperFont.fixed(9))
+                .font(AppFont.fixed(9))
                 .foregroundStyle(paper.opacity(0.75))
                 .frame(maxWidth: .infinity)
                 .padding(.top, 2)
@@ -305,7 +305,7 @@ struct SampleTicketBack: View {
             Spacer(minLength: 8)
             HStack(alignment: .bottom) {
                 Text("Next time: \(ticket.nextQuest)")
-                    .font(NewspaperFont.fixed(11))
+                    .font(AppFont.fixed(11))
                     .foregroundStyle(paper.opacity(0.8))
                     .fixedSize(horizontal: false, vertical: true)
                 Spacer(minLength: 8)
@@ -315,7 +315,7 @@ struct SampleTicketBack: View {
                     .rotationEffect(.degrees(-8))
             }
             Text("WALK · NOTICE · KEEP")
-                .font(NewspaperFont.fixed(9)).tracking(1)
+                .font(AppFont.fixed(9)).tracking(1)
                 .foregroundStyle(gold)
                 .padding(.top, 8)
         }
@@ -326,9 +326,9 @@ struct SampleTicketBack: View {
     private func row(_ label: String, _ value: String) -> some View {
         VStack(alignment: .leading, spacing: 4) {
             HStack(alignment: .firstTextBaseline) {
-                Text(label).font(NewspaperFont.fixed(12)).foregroundStyle(paper.opacity(0.75))
+                Text(label).font(AppFont.fixed(12)).foregroundStyle(paper.opacity(0.75))
                 Spacer()
-                Text(value).font(NewspaperFont.fixed(14)).foregroundStyle(gold)
+                Text(value).font(AppFont.fixed(14)).foregroundStyle(gold)
                     .lineLimit(1).minimumScaleFactor(0.7)
             }
             rule
@@ -338,9 +338,9 @@ struct SampleTicketBack: View {
 
     private func list(_ label: String, _ items: [String]) -> some View {
         VStack(alignment: .leading, spacing: 3) {
-            Text(label).font(NewspaperFont.fixed(12)).foregroundStyle(paper.opacity(0.75))
+            Text(label).font(AppFont.fixed(12)).foregroundStyle(paper.opacity(0.75))
             ForEach(items, id: \.self) { item in
-                Text("· \(item)").font(NewspaperFont.fixed(13)).foregroundStyle(paper)
+                Text("· \(item)").font(AppFont.fixed(13)).foregroundStyle(paper)
                     .lineLimit(1).minimumScaleFactor(0.7)
             }
             rule.padding(.top, 3)

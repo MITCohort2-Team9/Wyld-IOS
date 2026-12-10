@@ -9,7 +9,7 @@ struct TimeChip: View {
     var body: some View {
         Button(action: action) {
             Text(title)
-                .font(NewspaperFont.system(size: 14, weight: .medium))
+                .font(AppFont.system(size: 14, weight: .medium))
                 .foregroundStyle(Color.wyld.textPrimary)
                 .padding(.horizontal, 12).frame(height: 36)
                 .background {

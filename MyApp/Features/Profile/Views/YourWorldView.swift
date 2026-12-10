@@ -52,14 +52,14 @@ struct YourWorldView: View {
     private func stat(symbol: String, value: String, label: String) -> some View {
         HStack(spacing: 10) {
             Image(systemName: symbol)
-                .font(NewspaperFont.system(size: 18, weight: .medium))
+                .font(AppFont.system(size: 18, weight: .medium))
                 .foregroundStyle(.black)
             VStack(alignment: .leading, spacing: 0) {
                 Text(value)
                     .font(WyldType.display(24, relativeTo: .title2))
                     .foregroundStyle(.black)
                 Text(label)
-                    .font(NewspaperFont.system(size: 12))
+                    .font(AppFont.system(size: 12))
                     .foregroundStyle(.black.opacity(0.6))
             }
         }
@@ -96,7 +96,7 @@ struct YourWorldView: View {
             withAnimation(.easeInOut(duration: 0.6)) { position = .region(Self.puneRegion) }
         } label: {
             Image(systemName: "scope")
-                .font(NewspaperFont.system(size: 17, weight: .semibold))
+                .font(AppFont.system(size: 17, weight: .semibold))
                 .foregroundStyle(.black)
                 .frame(width: 48, height: 48)
         }
@@ -119,7 +119,7 @@ private struct PlaceMarker: View {
         VStack(spacing: 4) {
             if isSelected {
                 Text(place.name)
-                    .font(NewspaperFont.system(size: 12, weight: .semibold))
+                    .font(AppFont.system(size: 12, weight: .semibold))
                     .foregroundStyle(isDiscovered ? Color(hex: 0x1E2A16) : Color.wyld.textPrimary)
                     .padding(.horizontal, 10)
                     .frame(height: 26)
@@ -130,7 +130,7 @@ private struct PlaceMarker: View {
             }
             Button(action: onTap) {
                 Image(systemName: isDiscovered ? place.symbol : "circle.fill")
-                    .font(NewspaperFont.system(size: isDiscovered ? 13 : 6, weight: .bold))
+                    .font(AppFont.system(size: isDiscovered ? 13 : 6, weight: .bold))
                     .foregroundStyle(isDiscovered ? Color(hex: 0x1E2A16) : Color.white)
                     .frame(width: isDiscovered ? 30 : 18, height: isDiscovered ? 30 : 18)
                     .background(isDiscovered ? ProfileStyle.green : Color(hex: 0x6F6A60), in: Circle())

@@ -10,7 +10,7 @@ struct ExploreFilterChip: View {
     var body: some View {
         Button(action: action) {
             Text(label)
-                .font(NewspaperFont.system(size: 15, weight: .semibold))
+                .font(AppFont.system(size: 15, weight: .semibold))
                 .foregroundStyle(isOn ? ExploreColor.bgBase : ExploreColor.textPrimary)
                 .padding(.horizontal, 15)
                 .frame(height: 36)

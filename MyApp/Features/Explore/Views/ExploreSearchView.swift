@@ -45,17 +45,17 @@ struct ExploreSearchView: View {
         if found.isEmpty {
             VStack(alignment: .leading, spacing: 6) {
                 Text("No places match “\(query)”")
-                    .font(NewspaperFont.system(size: 17, weight: .semibold))
+                    .font(AppFont.system(size: 17, weight: .semibold))
                     .foregroundStyle(ExploreColor.textPrimary)
                 Text("Try a fort, waterfall, lake or area near Pune.")
-                    .font(NewspaperFont.system(size: 14))
+                    .font(AppFont.system(size: 14))
                     .foregroundStyle(ExploreColor.textSecondary)
             }
             .padding(.top, 8)
         } else {
             VStack(alignment: .leading, spacing: 0) {
                 Text("\(found.count) place\(found.count == 1 ? "" : "s")")
-                    .font(NewspaperFont.system(size: 13, weight: .semibold))
+                    .font(AppFont.system(size: 13, weight: .semibold))
                     .foregroundStyle(ExploreColor.textSecondary)
                     .padding(.bottom, 6)
                 ForEach(found) { place in
@@ -66,16 +66,16 @@ struct ExploreSearchView: View {
                                 .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
                             VStack(alignment: .leading, spacing: 2) {
                                 Text(place.name)
-                                    .font(NewspaperFont.system(size: 17, weight: .semibold))
+                                    .font(AppFont.system(size: 17, weight: .semibold))
                                     .foregroundStyle(ExploreColor.textPrimary)
                                 Text("\(place.card.tag) · \(place.card.meta)")
-                                    .font(NewspaperFont.system(size: 13))
+                                    .font(AppFont.system(size: 13))
                                     .foregroundStyle(ExploreColor.textSecondary)
                                     .lineLimit(1)
                             }
                             Spacer(minLength: 8)
                             Image(systemName: "chevron.right")
-                                .font(NewspaperFont.system(size: 12, weight: .semibold))
+                                .font(AppFont.system(size: 12, weight: .semibold))
                                 .foregroundStyle(ExploreColor.textTertiary)
                         }
                         .padding(.vertical, 10)
@@ -100,7 +100,7 @@ struct ExploreSearchView: View {
         VStack(alignment: .leading, spacing: 0) {
             HStack {
                 Text("Recent")
-                    .font(NewspaperFont.system(size: 17, weight: .semibold))
+                    .font(AppFont.system(size: 17, weight: .semibold))
                     .foregroundStyle(ExploreColor.textPrimary)
                 Spacer()
             }
@@ -118,11 +118,11 @@ struct ExploreSearchView: View {
     private func recentRow(_ title: String, action: (() -> Void)?) -> some View {
         let row = HStack(spacing: 12) {
             Image(systemName: "clock")
-                .font(NewspaperFont.system(size: 12))
+                .font(AppFont.system(size: 12))
                 .foregroundStyle(ExploreColor.textTertiary)
                 .frame(width: 14, height: 14)
             Text(title)
-                .font(NewspaperFont.system(size: 17))
+                .font(AppFont.system(size: 17))
                 .foregroundStyle(ExploreColor.textPrimary)
                 .frame(maxWidth: .infinity, alignment: .leading)
         }
@@ -146,7 +146,7 @@ struct ExploreSearchView: View {
     private var browseByType: some View {
         VStack(alignment: .leading, spacing: 8) {
             Text("Browse by type")
-                .font(NewspaperFont.system(size: 17, weight: .semibold))
+                .font(AppFont.system(size: 17, weight: .semibold))
                 .foregroundStyle(ExploreColor.textPrimary)
             // Each chip opens that experience.
             ExploreFlowLayout(spacing: 8) {

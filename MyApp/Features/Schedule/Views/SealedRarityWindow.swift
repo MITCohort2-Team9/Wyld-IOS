@@ -11,9 +11,9 @@ struct SealedRarityWindow: View {
             .opacity(0.85)
             .overlay {
                 VStack(spacing: 1) {
-                    Image(systemName: "lock.fill").font(NewspaperFont.system(size: 9, weight: .bold))
-                    Text("SEALED").font(NewspaperFont.system(size: 6, weight: .heavy))
-                    Text("OPENS AT THE FINISH").font(NewspaperFont.system(size: 4, weight: .bold))
+                    Image(systemName: "lock.fill").font(AppFont.system(size: 9, weight: .bold))
+                    Text("SEALED").font(AppFont.system(size: 6, weight: .heavy))
+                    Text("OPENS AT THE FINISH").font(AppFont.system(size: 4, weight: .bold))
                 }
                 .foregroundStyle(.black.opacity(0.65))
             }

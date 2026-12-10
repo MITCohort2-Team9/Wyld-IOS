@@ -53,7 +53,7 @@ struct RootTabView: View {
     // Simulator checks: `-wyldScreen journey|completed|saved|community|explore|exploreSearch`.
     private func applyDebugLaunch() {
         switch DebugLaunch.screen {
-        case "journey", "activeTrek": appState.tab = .myJourney
+        case "journey", "activeTrek", "atlas": appState.tab = .myJourney
         case "completed", "wrapNoticed": appState.journeySegment = .completed; appState.tab = .myJourney
         case "saved": appState.journeySegment = .saved; appState.tab = .myJourney
         case "exploreForts": appState.tab = .search; Task { try? await Task.sleep(for: .seconds(1)); explore.push(.category(.forts)) }

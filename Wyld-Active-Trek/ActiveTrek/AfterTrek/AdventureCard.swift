@@ -121,7 +121,7 @@ struct RarityScore: Equatable, Sendable {
             Line(title: "Discoveries", points: discoveries, maximum: 40,
                  detail: findCount == 0
                     ? "No finds logged on this trek."
-                    : "\(findCount) \(findCount == 1 ? "find" : "finds"). Finds count half until a reviewer verifies them."),
+                    : "\(findCount) \(findCount == 1 ? "find" : "finds"). Named finds score by how rare they are here; unnamed ones count half."),
             Line(title: "Quests", points: quests, maximum: 25,
                  detail: "\(questsDone) of \(questsTotal) completed. Quests waiting for review count half."),
             Line(title: "Achievements", points: achievements, maximum: 20,
@@ -131,16 +131,14 @@ struct RarityScore: Equatable, Sendable {
         ]
     }
 
-    /// Points for one find. Species rarity needs a regional reference the app
-    /// doesn't have yet, so every find scores as a common one (Figma: common 4).
+    /// Points for a find with no rarity yet (unnamed, or not checked offline): half a common one.
+    /// Named finds score by their rarity from the public records (common 4 … legendary 12).
     static let pointsPerFind = 4
     static let pointsPerAchievement = 5
 
     static func compute(findings: [Finding], quests: [Quest], achievements: [String],
                         difficulty: TrailDifficulty) -> RarityScore {
-        // Reviewers verify finds on the server and `SyncState` has no verified
-        // case yet, so on the device every find is still "reported": half points.
-        let discoveryPoints = min(40, findings.count * pointsPerFind / 2)
+        let discoveryPoints = min(40, findings.reduce(0) { $0 + ($1.rarity?.points ?? pointsPerFind / 2) })
 
         let done = quests.filter { $0.state == .completed }.count
         let waiting = quests.filter { $0.state == .submitted }.count
@@ -271,7 +269,8 @@ struct TicketContent {
         let findings = session.findingIDs.compactMap(store.finding(id:))
         let score = RarityScore.compute(
             findings: findings, quests: session.quests,
-            achievements: RarityScore.achievements(for: session, trail: trail, earlier: earlier),
+            achievements: RarityScore.achievements(for: session, trail: trail, earlier: earlier)
+                + (findings.contains { $0.natureCheck?.isNotable == true } ? ["Notable sighting"] : []),
             difficulty: trail.difficulty)
         return TicketContent(
             trail: trail, session: session,

@@ -23,10 +23,8 @@ struct TrailMapScreen: View {
     var onEnded: ((TrekSession) -> Void)? = nil
 
     @Namespace private var mapScope
-    /// Apple Maps camera (satellite / hybrid styles).
+    /// Apple Maps camera.
     @State private var camera: MapCameraPosition = .automatic
-    /// Vintage atlas camera (default style).
-    @State private var atlas = AtlasMapController()
     @State private var mode: TrailMapMode = .trail
     @State private var trailCardExpanded = false
     @State private var questsExpanded = false
@@ -64,8 +62,6 @@ struct TrailMapScreen: View {
     private var trail: Trail { vm.trail }
     private var prefs: MapPreferences { env.mapPreferences.preferences }
     private var isOnline: Bool { env.connectivity.isOnline }
-    /// The default "Vintage" style renders with MapLibre; satellite and hybrid stay on Apple Maps.
-    private var isVintage: Bool { prefs.style == .standard }
 
     var body: some View {
         ZStack {
@@ -109,13 +105,6 @@ struct TrailMapScreen: View {
         .onDisappear { if !vm.hasStarted { env.location.stopPreview() } }
         .onChange(of: env.location.authorization) { _, _ in handleAuthorizationChange() }
         .onChange(of: isOnline) { _, online in handleConnectivity(online) }
-        .onChange(of: env.location.lastLocation) { _, location in
-            if let location { atlas.userMoved(to: location.coordinate) }
-        }
-        .onChange(of: prefs.style) { _, _ in
-            // Carry the camera intent across map engines.
-            if isFollowing { followUser(animated: false) } else { showOverview(animated: false) }
-        }
         .onChange(of: env.sync.completedSyncCount) { _, _ in
             if wasOfflineDuringTrek && isOnline {
                 wasOfflineDuringTrek = false
@@ -175,74 +164,9 @@ struct TrailMapScreen: View {
 
     // MARK: - Map
 
-    @ViewBuilder
-    private var map: some View {
-        if isVintage { vintageMap } else { appleMap }
-    }
-
-    // MARK: Vintage atlas (MapLibre + OpenStreetMap)
-
-    private var vintageMap: some View {
-        let split = vm.routeSplit
-        return VintageMapView(
-            controller: atlas,
-            overlays: AtlasOverlays(
-                routeAhead: trail.isMapped ? split.ahead.map { Coordinate($0) } : [],
-                // GPS-only trail: there is no mapped route, so draw the path you've walked.
-                routeDone: trail.isMapped ? split.done.map { Coordinate($0) } : walkedTrack.map { Coordinate($0) },
-                isTrekActive: vm.hasStarted,
-                detours: (vm.session?.detours ?? []).map { $0.points.map(\.coordinate) },
-                closedAreas: prefs.showRestrictedAreas
-                    ? trail.restrictedAreas.map { .init(center: $0.center, radiusMeters: $0.radiusMeters) } : []
-            ),
-            markers: atlasMarkers,
-            contoursTrailID: trail.id,
-            showsContours: prefs.showContours,
-            showsRelief: prefs.realisticElevation,
-            // During a trek the stats card and quest panel cover the lower part of the screen.
-            contentInsets: UIEdgeInsets(top: 60, left: 0, bottom: vm.hasStarted ? 300 : 0, right: 0)
-        )
-    }
-
-    private var atlasMarkers: [AtlasMarker] {
-        var markers: [AtlasMarker] = []
-        if prefs.showRestrictedAreas {
-            for area in trail.restrictedAreas {
-                // Label to the left of the area: the right side is under the map controls.
-                markers.append(AtlasMarker(id: "closed-\(area.id)", coordinate: area.center.clCoordinate, anchor: .trailing,
-                                           view: AnyView(closedSectionLabel.padding(.trailing, 18).padding(.top, 28))))
-            }
-        }
-        markers.append(AtlasMarker(id: "start", coordinate: trail.trailhead.clCoordinate, view: AnyView(RouteStartPin())))
-        if trail.isMapped {
-            markers.append(AtlasMarker(id: "end", coordinate: trail.endPoint.clCoordinate, view: AnyView(RouteEndPin())))
-        }
-        for position in crewPositions {
-            markers.append(AtlasMarker(id: position.id, coordinate: position.coordinate,
-                                       view: AnyView(CrewMemberPin(member: position.member).allowsHitTesting(false))))
-        }
-        if prefs.showSpecialPlaces {
-            for place in trail.specialPlaces {
-                markers.append(AtlasMarker(id: "place-\(place.id)", coordinate: place.coordinate.clCoordinate, anchor: .bottom,
-                                           view: AnyView(placePin(place))))
-            }
-        }
-        if prefs.showCheckpoints {
-            for checkpoint in trail.checkpoints {
-                markers.append(AtlasMarker(id: "cp-\(checkpoint.index)", coordinate: checkpoint.coordinate.clCoordinate,
-                                           anchor: .bottom, view: AnyView(checkpointPin(checkpoint))))
-            }
-        }
-        if let here = env.location.lastLocation, env.location.isAuthorized {
-            markers.append(AtlasMarker(id: "you", coordinate: here.coordinate,
-                                       view: AnyView(UserLocationPin().allowsHitTesting(false))))
-        }
-        return markers
-    }
-
     private var closedSectionLabel: some View {
         Text("Closed section · sample")
-            .font(NewspaperFont.font(.caption2).weight(.semibold))
+            .font(AppFont.font(.caption2).weight(.semibold))
             .foregroundStyle(AtlasPalette.cream)
             .padding(.horizontal, 6).padding(.vertical, 2)
             .background(AtlasPalette.oxblood, in: RoundedRectangle(cornerRadius: 4))
@@ -267,23 +191,31 @@ struct TrailMapScreen: View {
             .accessibilityAddTraits(.isButton)
     }
 
-    // MARK: Apple Maps (satellite / hybrid)
+    // MARK: - Map (Apple Maps)
 
-    private var appleMap: some View {
+    private var map: some View {
         let split = vm.routeSplit
         return Map(position: $camera, scope: mapScope) {
+            // Same line as the Discover trail map: orange on a white edge. During a trek
+            // the part still ahead is fainter than the part walked.
             if !trail.isMapped, walkedTrack.count > 1 {
                 MapPolyline(coordinates: walkedTrack)
-                    .stroke(WyldColor.routeMain, style: StrokeStyle(lineWidth: 6, lineCap: .round, lineJoin: .round))
+                    .stroke(WyldColor.mapRouteCasing, style: StrokeStyle(lineWidth: 9, lineCap: .round, lineJoin: .round))
+                MapPolyline(coordinates: walkedTrack)
+                    .stroke(WyldColor.mapRoute, style: StrokeStyle(lineWidth: 5, lineCap: .round, lineJoin: .round))
             }
             if trail.isMapped, split.ahead.count > 1 {
                 MapPolyline(coordinates: split.ahead)
-                    .stroke(WyldColor.routeMain.opacity(vm.hasStarted ? 0.4 : 1),
-                            style: StrokeStyle(lineWidth: 7, lineCap: .round, lineJoin: .round))
+                    .stroke(WyldColor.mapRouteCasing, style: StrokeStyle(lineWidth: 9, lineCap: .round, lineJoin: .round))
+                MapPolyline(coordinates: split.ahead)
+                    .stroke(WyldColor.mapRoute.opacity(vm.hasStarted ? 0.45 : 1),
+                            style: StrokeStyle(lineWidth: 5, lineCap: .round, lineJoin: .round))
             }
             if split.done.count > 1 {
                 MapPolyline(coordinates: split.done)
-                    .stroke(WyldColor.routeMain, style: StrokeStyle(lineWidth: 7, lineCap: .round, lineJoin: .round))
+                    .stroke(WyldColor.mapRouteCasing, style: StrokeStyle(lineWidth: 9, lineCap: .round, lineJoin: .round))
+                MapPolyline(coordinates: split.done)
+                    .stroke(WyldColor.mapRoute, style: StrokeStyle(lineWidth: 5, lineCap: .round, lineJoin: .round))
             }
 
             ForEach(vm.session?.detours ?? []) { detour in
@@ -322,7 +254,7 @@ struct TrailMapScreen: View {
 
             if prefs.showCheckpoints {
                 ForEach(trail.checkpoints) { checkpoint in
-                    Annotation("Checkpoint \(checkpoint.index)", coordinate: checkpoint.coordinate.clCoordinate, anchor: .bottom) {
+                    Annotation("Checkpoint \(checkpoint.index)", coordinate: checkpoint.coordinate.clCoordinate) {
                         checkpointPin(checkpoint)
                     }
                     .annotationTitles(.hidden)
@@ -331,7 +263,7 @@ struct TrailMapScreen: View {
 
             if prefs.showSpecialPlaces {
                 ForEach(trail.specialPlaces) { place in
-                    Annotation(place.name, coordinate: place.coordinate.clCoordinate, anchor: .bottom) {
+                    Annotation(place.name, coordinate: place.coordinate.clCoordinate) {
                         placePin(place)
                     }
                     .annotationTitles(.hidden)
@@ -348,26 +280,21 @@ struct TrailMapScreen: View {
     private var mapStyle: MapStyle {
         let elevation: MapStyle.Elevation = prefs.realisticElevation ? .realistic : .flat
         switch prefs.style {
-        case .standard: return .standard(elevation: elevation, emphasis: .muted, pointsOfInterest: .excludingAll, showsTraffic: false)
+        case .standard: return .standard(elevation: elevation, pointsOfInterest: .excludingAll, showsTraffic: false)
         case .satellite: return .imagery(elevation: elevation)
         case .hybrid: return .hybrid(elevation: elevation, pointsOfInterest: .excludingAll, showsTraffic: false)
         }
     }
 
-    private var isFollowing: Bool { isVintage ? atlas.isFollowing : camera.followsUserLocation }
+    private var isFollowing: Bool { camera.followsUserLocation }
 
     /// Whole trail in view, clear of the top bar, right-hand controls and bottom card.
     private func showOverview(animated: Bool = true) {
-        camera = .region(trailRegion)
-        atlas.fit(overviewCoordinates,
-                  // During a trek the map's content inset already clears the bottom panels.
-                  padding: UIEdgeInsets(top: 70, left: 44, bottom: vm.hasStarted ? 30 : 210, right: 76),
-                  animated: animated)
+        camera = .rect(trailRect)
     }
 
     private func followUser(animated: Bool = true) {
         camera = .userLocation(followsHeading: false, fallback: .region(trailRegion))
-        atlas.follow(env.location.lastLocation?.coordinate, animated: animated)
     }
 
     /// The mapped route, or for a GPS-only trail the trailhead with ~1 km around it
@@ -394,16 +321,25 @@ struct TrailMapScreen: View {
     }
 
     private var trailRegion: MKCoordinateRegion {
-        let points = overviewCoordinates
-        let lats = points.map(\.latitude), lons = points.map(\.longitude)
-        let minLat = lats.min() ?? 0, maxLat = lats.max() ?? 0
-        let minLon = lons.min() ?? 0, maxLon = lons.max() ?? 0
-        // Fit the route to ~80% of the width; on a tall phone the height has room to spare,
-        // so the route centred vertically stays clear of the bottom card.
-        let spanLat = max(0.004, (maxLat - minLat) * 1.4)
-        let spanLon = max(0.004, (maxLon - minLon) * 1.25)
-        let center = CLLocationCoordinate2D(latitude: (minLat + maxLat) / 2 - spanLat * 0.05, longitude: (minLon + maxLon) / 2)
-        return MKCoordinateRegion(center: center, span: MKCoordinateSpan(latitudeDelta: spanLat, longitudeDelta: spanLon))
+        MKCoordinateRegion(trailRect)
+    }
+
+    /// The whole trail, framed in the part of the screen the chrome leaves free:
+    /// the top bar (~16%), the right-hand controls (~22%) and the bottom card (~30%).
+    private var trailRect: MKMapRect {
+        let points = overviewCoordinates.map(MKMapPoint.init)
+        guard let first = points.first else { return .world }
+        var minX = first.x, maxX = first.x, minY = first.y, maxY = first.y
+        for p in points {
+            minX = min(minX, p.x); maxX = max(maxX, p.x)
+            minY = min(minY, p.y); maxY = max(maxY, p.y)
+        }
+        let minSpan = 500 * MKMapPointsPerMeterAtLatitude(first.coordinate.latitude)
+        let w = max(maxX - minX, minSpan) * 1.15, h = max(maxY - minY, minSpan) * 1.15
+        let left = 0.06, right = 0.22, top = 0.16, bottom = vm.hasStarted ? 0.42 : 0.30
+        let fullW = w / (1 - left - right), fullH = h / (1 - top - bottom)
+        let midX = (minX + maxX) / 2, midY = (minY + maxY) / 2
+        return MKMapRect(x: midX - w / 2 - fullW * left, y: midY - h / 2 - fullH * top, width: fullW, height: fullH)
     }
 
     // MARK: - Chrome
@@ -509,12 +445,8 @@ struct TrailMapScreen: View {
                 CameraFAB { capture = CaptureRequest(quest: nil) }
                     .padding(.trailing, -4)
             }
-            if isVintage {
-                AtlasCompassButton(heading: atlas.heading, action: atlas.resetNorth)
-            } else {
-                MapCompass(scope: mapScope)
-                    .mapControlVisibility(.automatic)
-            }
+            MapCompass(scope: mapScope)
+                .mapControlVisibility(.automatic)
         }
         .padding(.trailing, 16)
         .padding(.top, 62)
@@ -667,6 +599,8 @@ struct TrailMapScreen: View {
     // MARK: - Actions
 
     private func onAppear() {
+        // Open on the same standard map as Discover; Satellite and Hybrid stay a choice for this visit.
+        if prefs.style != .standard { env.mapPreferences.preferences.style = .standard }
         if vm.isRunning { followUser(animated: false) } else { showOverview(animated: false) }
         env.location.startPreview()
         wasOfflineDuringTrek = !isOnline && vm.hasStarted

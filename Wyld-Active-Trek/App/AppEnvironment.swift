@@ -35,6 +35,8 @@ final class AppEnvironment {
     let sync: SyncQueue
     let trails: any TrailProviding
     let mapPreferences: MapPreferencesStore
+    /// Records checks (rarity, notable sightings) against public biodiversity data.
+    let nature: NatureRecords
 
     @ObservationIgnored private var controllers: [String: ActiveTrekViewModel] = [:]
 
@@ -52,6 +54,14 @@ final class AppEnvironment {
         self.trails = trails
         self.mapPreferences = MapPreferencesStore()
         self.sync = SyncQueue(store: store, backend: backend, connectivity: connectivity)
+        let nature = NatureRecords(store: store, connectivity: connectivity)
+        self.nature = nature
+        // Finds logged offline are checked as soon as there's a connection again.
+        let syncOnChange = connectivity.onChange
+        connectivity.onChange = { online in
+            syncOnChange?(online)
+            if online { Task { await nature.checkPending() } }
+        }
 
         // Resume a trek that was running when the app was last terminated.
         if let unfinished = store.unfinishedSession, let trail = trails.trail(id: unfinished.trailID) {

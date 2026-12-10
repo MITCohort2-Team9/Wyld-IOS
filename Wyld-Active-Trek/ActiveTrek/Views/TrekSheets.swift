@@ -12,7 +12,7 @@ struct LocationPermissionSheet: View {
         ScrollView {
             VStack(spacing: 14) {
                 Image(systemName: isDenied ? "location.slash" : "location")
-                    .font(NewspaperFont.system(size: 22, weight: .medium))
+                    .font(AppFont.system(size: 22, weight: .medium))
                     .foregroundStyle(WyldColor.statusInfo)
                     .frame(width: 56, height: 56)
                     .background(WyldColor.statusInfoSoft, in: RoundedRectangle(cornerRadius: 18))
@@ -25,7 +25,7 @@ struct LocationPermissionSheet: View {
                     Text(isDenied
                          ? "To start a trek, allow location “While Using the App” in Settings. WYLD uses it only while a trek is active."
                          : "We use GPS to draw your path, unlock checkpoints when you reach them and estimate your return time. Location is used only while a trek is active, and you can stop at any time.")
-                        .font(NewspaperFont.font(.body))
+                        .font(AppFont.font(.body))
                         .foregroundStyle(WyldColor.textSecondary)
                         .fixedSize(horizontal: false, vertical: true)
                     VStack(alignment: .leading, spacing: 8) {
@@ -48,8 +48,8 @@ struct LocationPermissionSheet: View {
 
     private func point(_ text: String) -> some View {
         HStack(spacing: 8) {
-            Image(systemName: "checkmark").font(NewspaperFont.system(size: 11, weight: .bold)).foregroundStyle(WyldColor.statusSuccess)
-            Text(text).font(NewspaperFont.font(.subheadline)).foregroundStyle(WyldColor.textPrimary)
+            Image(systemName: "checkmark").font(AppFont.system(size: 11, weight: .bold)).foregroundStyle(WyldColor.statusSuccess)
+            Text(text).font(AppFont.font(.subheadline)).foregroundStyle(WyldColor.textPrimary)
         }
     }
 }
@@ -65,11 +65,11 @@ struct MapStyleSheet: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 16) {
             HStack {
-                Text("Map style").font(NewspaperFont.font(.headline)).foregroundStyle(WyldColor.textPrimary)
+                Text("Map style").font(AppFont.font(.headline)).foregroundStyle(WyldColor.textPrimary)
                 Spacer()
                 Button { dismiss() } label: {
                     Image(systemName: "xmark")
-                        .font(NewspaperFont.system(size: 11, weight: .bold))
+                        .font(AppFont.system(size: 11, weight: .bold))
                         .foregroundStyle(WyldColor.textSecondary)
                         .frame(width: 30, height: 30)
                         .background(WyldColor.fillSegmented, in: Circle())
@@ -89,8 +89,8 @@ struct MapStyleSheet: View {
                                         .padding(-3)
                                 )
                                 .padding(3)
-                            Text(style.title).font(NewspaperFont.font(.subheadline).weight(.semibold)).foregroundStyle(WyldColor.textPrimary)
-                            Text(style.subtitle).font(NewspaperFont.font(.caption2)).foregroundStyle(WyldColor.textTertiary)
+                            Text(style.title).font(AppFont.font(.subheadline).weight(.semibold)).foregroundStyle(WyldColor.textPrimary)
+                            Text(style.subtitle).font(AppFont.font(.caption2)).foregroundStyle(WyldColor.textTertiary)
                         }
                         // The preview map ignores touches, so make the whole card the tap target.
                         .contentShape(Rectangle())
@@ -101,43 +101,34 @@ struct MapStyleSheet: View {
             }
             Toggle(isOn: $preferences.realisticElevation) {
                 VStack(alignment: .leading, spacing: 2) {
-                    Text(preferences.style == .standard ? "Relief shading" : "Realistic elevation")
-                        .font(NewspaperFont.font(.subheadline)).foregroundStyle(WyldColor.textPrimary)
-                    Text(preferences.style == .standard ? "Soft hill shading under the contour lines"
-                                                        : "3D terrain where Apple Maps supports it")
-                        .font(NewspaperFont.font(.caption2)).foregroundStyle(WyldColor.textTertiary)
+                    Text("Realistic elevation")
+                        .font(AppFont.font(.subheadline)).foregroundStyle(WyldColor.textPrimary)
+                    Text("3D terrain where Apple Maps supports it")
+                        .font(AppFont.font(.caption2)).foregroundStyle(WyldColor.textTertiary)
                 }
             }
             .tint(WyldColor.statusSuccess)
             .padding(12)
             .background(WyldColor.bgRaised, in: RoundedRectangle(cornerRadius: 14))
             Text("Your trail, checkpoints and position stay where they are when you switch.")
-                .font(NewspaperFont.font(.caption)).foregroundStyle(WyldColor.textTertiary)
+                .font(AppFont.font(.caption)).foregroundStyle(WyldColor.textTertiary)
         }
         .padding(20)
         .animation(.snappy, value: preferences)
     }
 
-    @State private var thumbnailController = AtlasMapController()
-
-    @ViewBuilder
     private func thumbnail(_ style: MapPreferences.Style) -> some View {
-        if style == .standard {
-            VintageMapView(controller: thumbnailController, contoursTrailID: trailID,
-                           isInteractive: false, showsPaperFinish: false, showsAttribution: false)
-                .allowsHitTesting(false)
-                .onAppear {
-                    let d = 0.007
-                    thumbnailController.fit([
-                        CLLocationCoordinate2D(latitude: center.latitude - d, longitude: center.longitude - d),
-                        CLLocationCoordinate2D(latitude: center.latitude + d, longitude: center.longitude + d),
-                    ], padding: .zero, animated: false)
-                }
-        } else {
-            Map(initialPosition: .region(MKCoordinateRegion(center: center, latitudinalMeters: 1600, longitudinalMeters: 1600)),
-                interactionModes: [])
-                .mapStyle(style == .satellite ? .imagery : .hybrid)
-                .allowsHitTesting(false)
+        Map(initialPosition: .region(MKCoordinateRegion(center: center, latitudinalMeters: 1600, longitudinalMeters: 1600)),
+            interactionModes: [])
+            .mapStyle(thumbnailStyle(style))
+            .allowsHitTesting(false)
+    }
+
+    private func thumbnailStyle(_ style: MapPreferences.Style) -> MapStyle {
+        switch style {
+        case .standard: .standard(pointsOfInterest: .excludingAll)
+        case .satellite: .imagery
+        case .hybrid: .hybrid
         }
     }
 }
@@ -154,10 +145,10 @@ struct MapLayersSheet: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 10) {
                 HStack {
-                    Text("Show on map").font(NewspaperFont.font(.headline)).foregroundStyle(WyldColor.textPrimary)
+                    Text("Show on map").font(AppFont.font(.headline)).foregroundStyle(WyldColor.textPrimary)
                     Spacer()
                     Button("Done") { dismiss() }
-                        .font(NewspaperFont.font(.headline)).foregroundStyle(WyldColor.actionPrimaryText)
+                        .font(AppFont.font(.headline)).foregroundStyle(WyldColor.actionPrimaryText)
                 }
                 .padding(.bottom, 6)
                 row("Checkpoints", "Unlock when you reach them", $preferences.showCheckpoints)
@@ -167,9 +158,8 @@ struct MapLayersSheet: View {
                     .disabled(!isGroupTrek)
                     .opacity(isGroupTrek ? 1 : 0.55)
                 row("Restricted areas", "Shown only from reliable sources", $preferences.showRestrictedAreas)
-                row("Contour lines", "Every 20 m of height · vintage map only", $preferences.showContours)
-                Text("Map style (vintage, satellite, hybrid) lives under the map button.")
-                    .font(NewspaperFont.font(.caption)).foregroundStyle(WyldColor.textTertiary)
+                Text("Map style (standard, satellite, hybrid) lives under the map button.")
+                    .font(AppFont.font(.caption)).foregroundStyle(WyldColor.textTertiary)
                     .padding(.top, 4)
                 #if DEBUG
                 row("Simulate offline (debug)", "Exercise offline buffering and sync", $connectivity.simulateOffline)
@@ -183,8 +173,8 @@ struct MapLayersSheet: View {
     private func row(_ title: String, _ subtitle: String, _ isOn: Binding<Bool>) -> some View {
         Toggle(isOn: isOn) {
             VStack(alignment: .leading, spacing: 2) {
-                Text(title).font(NewspaperFont.font(.body)).foregroundStyle(WyldColor.textPrimary)
-                Text(subtitle).font(NewspaperFont.font(.caption)).foregroundStyle(WyldColor.textTertiary)
+                Text(title).font(AppFont.font(.body)).foregroundStyle(WyldColor.textPrimary)
+                Text(subtitle).font(AppFont.font(.caption)).foregroundStyle(WyldColor.textTertiary)
             }
         }
         .tint(WyldColor.statusSuccess)
@@ -202,7 +192,6 @@ struct DetourReviewSheet: View {
 
     @State private var name = ""
     @State private var pathType = "Footpath"
-    @State private var mapController = AtlasMapController()
     private let pathTypes = ["Footpath", "Shortcut", "Bypass", "Unclear"]
 
     var body: some View {
@@ -221,31 +210,29 @@ struct DetourReviewSheet: View {
                 .background(WyldColor.bgRaised, in: RoundedRectangle(cornerRadius: 16))
 
                 if detour.points.count > 1 {
-                    VintageMapView(controller: mapController,
-                                   overlays: AtlasOverlays(detours: [detour.points.map(\.coordinate)]),
-                                   isInteractive: false, showsPaperFinish: false, showsAttribution: false)
-                        .frame(height: 160)
-                        .clipShape(RoundedRectangle(cornerRadius: 16))
-                        .onAppear {
-                            mapController.fit(detour.points.map(\.coordinate.clCoordinate),
-                                              padding: UIEdgeInsets(top: 24, left: 24, bottom: 24, right: 24),
-                                              animated: false)
-                        }
+                    Map(initialPosition: .automatic, interactionModes: []) {
+                        MapPolyline(coordinates: detour.points.map(\.coordinate.clCoordinate))
+                            .stroke(WyldColor.mapRecorded, style: StrokeStyle(lineWidth: 4, lineCap: .round, dash: [1, 7]))
+                    }
+                    .mapStyle(.standard(pointsOfInterest: .excludingAll))
+                    .allowsHitTesting(false)
+                    .frame(height: 160)
+                    .clipShape(RoundedRectangle(cornerRadius: 16))
                 }
 
                 VStack(alignment: .leading, spacing: 6) {
-                    Text("Name").font(NewspaperFont.font(.footnote)).foregroundStyle(WyldColor.textSecondary)
+                    Text("Name").font(AppFont.font(.footnote)).foregroundStyle(WyldColor.textSecondary)
                     WyldTextField(placeholder: "e.g. Ridge path to the north bastion", text: $name)
                 }
                 VStack(alignment: .leading, spacing: 6) {
-                    Text("How would you describe it?").font(NewspaperFont.font(.footnote)).foregroundStyle(WyldColor.textSecondary)
+                    Text("How would you describe it?").font(AppFont.font(.footnote)).foregroundStyle(WyldColor.textSecondary)
                     Picker("Path type", selection: $pathType) {
                         ForEach(pathTypes, id: \.self) { Text($0) }
                     }
                     .pickerStyle(.segmented)
                 }
                 Text("Detours are reviewed before they appear for others. Your planned trail stays unchanged.")
-                    .font(NewspaperFont.font(.footnote)).foregroundStyle(WyldColor.textTertiary)
+                    .font(AppFont.font(.footnote)).foregroundStyle(WyldColor.textTertiary)
 
                 PrimaryLedgeButton(title: "Submit Detour", isEnabled: detour.points.count > 1) {
                     onSubmit(name.isEmpty ? "Unnamed detour" : name, pathType)
@@ -254,7 +241,7 @@ struct DetourReviewSheet: View {
                     .frame(maxWidth: .infinity)
                 if detour.points.count <= 1 {
                     Text("Not enough GPS points were recorded to submit this detour.")
-                        .font(NewspaperFont.font(.caption)).foregroundStyle(WyldColor.statusWarning)
+                        .font(AppFont.font(.caption)).foregroundStyle(WyldColor.statusWarning)
                 }
             }
             .padding(.horizontal, 20)

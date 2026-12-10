@@ -9,12 +9,12 @@ struct TrekStatBlock: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
             Text(value)
-                .font(NewspaperFont.system(size: 18, weight: .bold))
+                .font(AppFont.system(size: 18, weight: .bold))
                 .foregroundStyle(valueColor)
                 .lineLimit(1)
                 .minimumScaleFactor(0.8)
             Text(label)
-                .font(NewspaperFont.system(size: 12))
+                .font(AppFont.system(size: 12))
                 .foregroundStyle(Color.wyld.textSecondary)
         }
         .frame(maxWidth: .infinity, alignment: .leading)

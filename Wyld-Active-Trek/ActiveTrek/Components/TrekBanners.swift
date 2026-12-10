@@ -8,17 +8,17 @@ struct QuestAvailableBanner: View {
     var body: some View {
         HStack(spacing: 10) {
             Image(systemName: "flag.fill")
-                .font(NewspaperFont.system(size: 12, weight: .semibold))
+                .font(AppFont.system(size: 12, weight: .semibold))
                 .foregroundStyle(.white)
                 .frame(width: 28, height: 28)
                 .background(WyldColor.statusInfo, in: RoundedRectangle(cornerRadius: 8))
             Text("Quest available: \(quest.title)")
-                .font(NewspaperFont.font(.footnote).weight(.semibold))
+                .font(AppFont.font(.footnote).weight(.semibold))
                 .foregroundStyle(.white)
                 .lineLimit(1)
             Spacer(minLength: 4)
             Button("Open", action: onOpen)
-                .font(NewspaperFont.font(.subheadline).weight(.semibold))
+                .font(AppFont.font(.subheadline).weight(.semibold))
                 .foregroundStyle(WyldColor.textPrimary)
                 .padding(.horizontal, 14)
                 .frame(height: 32)
@@ -58,25 +58,25 @@ struct AlertCard: View {
         VStack(alignment: .leading, spacing: 12) {
             HStack(alignment: .top, spacing: 10) {
                 Image(systemName: systemImage)
-                    .font(NewspaperFont.system(size: 13, weight: .semibold))
+                    .font(AppFont.system(size: 13, weight: .semibold))
                     .foregroundStyle(tint)
                     .frame(width: 28, height: 28)
                     .background(tintSoft, in: RoundedRectangle(cornerRadius: 8))
                 VStack(alignment: .leading, spacing: 3) {
-                    Text(title).font(NewspaperFont.font(.headline)).foregroundStyle(WyldColor.textPrimary)
-                    Text(message).font(NewspaperFont.font(.footnote)).foregroundStyle(WyldColor.textSecondary)
+                    Text(title).font(AppFont.font(.headline)).foregroundStyle(WyldColor.textPrimary)
+                    Text(message).font(AppFont.font(.footnote)).foregroundStyle(WyldColor.textSecondary)
                         .fixedSize(horizontal: false, vertical: true)
                     Text(detail).stampStyle(WyldColor.textSecondary)
                 }
             }
             HStack(spacing: 8) {
                 Button(action: onPrimary) {
-                    Text(primaryTitle).font(NewspaperFont.font(.subheadline).weight(.semibold)).foregroundStyle(.white)
+                    Text(primaryTitle).font(AppFont.font(.subheadline).weight(.semibold)).foregroundStyle(.white)
                         .frame(maxWidth: .infinity).frame(height: 40)
                         .background(WyldColor.lineInk, in: Capsule())
                 }
                 Button(action: onSecondary) {
-                    Text(secondaryTitle).font(NewspaperFont.font(.subheadline).weight(.semibold)).foregroundStyle(WyldColor.textPrimary)
+                    Text(secondaryTitle).font(AppFont.font(.subheadline).weight(.semibold)).foregroundStyle(WyldColor.textPrimary)
                         .frame(maxWidth: .infinity).frame(height: 40)
                         .overlay(Capsule().strokeBorder(WyldColor.lineInk, lineWidth: 1.5))
                 }
@@ -100,15 +100,15 @@ struct FindingSubmittedCard: View {
         VStack(alignment: .leading, spacing: 8) {
             HStack(spacing: 10) {
                 Image(systemName: "checkmark")
-                    .font(NewspaperFont.system(size: 12, weight: .heavy))
+                    .font(AppFont.system(size: 12, weight: .heavy))
                     .foregroundStyle(.white)
                     .frame(width: 26, height: 26)
                     .background(WyldColor.statusSuccess, in: Circle())
                 Text(isOnline ? "Finding submitted" : "Finding saved on this phone")
-                    .font(NewspaperFont.font(.headline)).foregroundStyle(WyldColor.textPrimary)
+                    .font(AppFont.font(.headline)).foregroundStyle(WyldColor.textPrimary)
             }
             Text(message)
-                .font(NewspaperFont.font(.footnote)).foregroundStyle(WyldColor.textSecondary)
+                .font(AppFont.font(.footnote)).foregroundStyle(WyldColor.textSecondary)
                 .fixedSize(horizontal: false, vertical: true)
             if let questTitle {
                 StampTag(text: "\(questTitle) · Submitted", foreground: WyldColor.statusWarning, background: WyldColor.statusWarningSoft)
@@ -152,13 +152,13 @@ struct DetourChip: View {
                 .padding(.leading, 10)
                 Button(action: onPause) {
                     Label(detour.isPaused ? "Resume" : "Pause", systemImage: detour.isPaused ? "play.fill" : "pause.fill")
-                        .font(NewspaperFont.font(.footnote).weight(.semibold)).foregroundStyle(WyldColor.textPrimary)
+                        .font(AppFont.font(.footnote).weight(.semibold)).foregroundStyle(WyldColor.textPrimary)
                         .padding(.horizontal, 10).frame(height: 30)
                         .background(WyldColor.fillSegmented, in: Capsule())
                 }
                 Button(action: onFinish) {
                     Label("Finish", systemImage: "checkmark")
-                        .font(NewspaperFont.font(.footnote).weight(.semibold)).foregroundStyle(.white)
+                        .font(AppFont.font(.footnote).weight(.semibold)).foregroundStyle(.white)
                         .padding(.horizontal, 10).frame(height: 30)
                         .background(WyldColor.rewardViolet, in: Capsule())
                 }
@@ -170,7 +170,7 @@ struct DetourChip: View {
             .shadow(color: .black.opacity(0.12), radius: 4, y: 2)
 
             Text("Your planned trail stays unchanged")
-                .font(NewspaperFont.font(.caption2))
+                .font(AppFont.font(.caption2))
                 .foregroundStyle(WyldColor.rewardViolet)
                 .padding(.horizontal, 8).padding(.vertical, 4)
                 .background(WyldColor.rewardVioletSoft, in: Capsule())

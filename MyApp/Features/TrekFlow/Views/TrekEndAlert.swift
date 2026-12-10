@@ -11,9 +11,9 @@ struct TrekEndAlert: View {
             Color.black.opacity(0.3).ignoresSafeArea().onTapGesture(perform: onKeepGoing)
             VStack(spacing: 0) {
                 VStack(spacing: 8) {
-                    Text("End this trek?").font(NewspaperFont.system(size: 17, weight: .semibold)).foregroundStyle(JourneyStyle.mapText)
+                    Text("End this trek?").font(AppFont.system(size: 17, weight: .semibold)).foregroundStyle(JourneyStyle.mapText)
                     Text("You've covered 42% and haven't reached the top. Ending now saves it as a partial trek — partial treks don't become a story card.")
-                        .font(NewspaperFont.system(size: 13))
+                        .font(AppFont.system(size: 13))
                         .foregroundStyle(JourneyStyle.mapBody)
                         .multilineTextAlignment(.center)
                         .fixedSize(horizontal: false, vertical: true)
@@ -36,7 +36,7 @@ struct TrekEndAlert: View {
             Rectangle().fill(TrekColor.line).frame(height: 0.5)
             Button(action: action) {
                 Text(title)
-                    .font(NewspaperFont.system(size: 17, weight: weight))
+                    .font(AppFont.system(size: 17, weight: weight))
                     .foregroundStyle(color)
                     .frame(maxWidth: .infinity, minHeight: 49)
                     .contentShape(Rectangle())

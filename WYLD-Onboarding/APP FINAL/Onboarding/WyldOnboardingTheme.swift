@@ -44,7 +44,7 @@ struct WyldButtonStyle: ButtonStyle {
         let isUppercase = kind == .primary || kind == .secondary
 
         configuration.label
-            .font(isUppercase ? NewspaperFont.font(.caption).weight(.bold) : NewspaperFont.font(.subheadline).weight(.semibold))
+            .font(isUppercase ? AppFont.font(.caption).weight(.bold) : AppFont.font(.subheadline).weight(.semibold))
             .tracking(isUppercase ? 1.2 : 0)
             .textCase(isUppercase ? .uppercase : nil)
             .foregroundStyle(foreground)
@@ -91,7 +91,7 @@ struct WyldBackButton: View {
     var body: some View {
         Button(action: action) {
             Image(systemName: "chevron.left")
-                .font(NewspaperFont.font(.body).weight(.semibold))
+                .font(AppFont.font(.body).weight(.semibold))
                 .foregroundStyle(.primary)
                 .frame(width: 44, height: 44)
                 .contentShape(.rect)
@@ -115,10 +115,10 @@ struct LabeledField<Field: View>: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 6) {
             Text(label)
-                .font(NewspaperFont.font(.caption))
+                .font(AppFont.font(.caption))
                 .foregroundStyle(.secondary)
             field
-                .font(NewspaperFont.font(.subheadline))
+                .font(AppFont.font(.subheadline))
                 .padding(.horizontal, 14)
                 .frame(minHeight: 48)
                 .overlay {
@@ -130,7 +130,7 @@ struct LabeledField<Field: View>: View {
                 }
             if let error {
                 Text(error)
-                    .font(NewspaperFont.font(.caption))
+                    .font(AppFont.font(.caption))
                     .foregroundStyle(WyldTheme.error)
                     .fixedSize(horizontal: false, vertical: true)
             }
@@ -185,7 +185,7 @@ struct PasswordField: View {
                     Task { isFocused = true }
                 }
             }
-            .font(NewspaperFont.font(.caption))
+            .font(AppFont.font(.caption))
             .foregroundStyle(.secondary)
             .buttonStyle(.plain)
         }
@@ -228,7 +228,7 @@ struct WyldLogo: View {
                 .resizable()
                 .frame(width: size * 26.03 / 31, height: size * 13.51 / 31)
             Text("WYLD")
-                .font(NewspaperFont.system(size: size, weight: .heavy))
+                .font(AppFont.system(size: size, weight: .heavy))
                 .tracking(size * 0.08)
         }
         .foregroundStyle(color)
@@ -267,7 +267,7 @@ struct AdventureArtwork: View {
             LinearGradient(colors: colors, startPoint: .top, endPoint: .bottom)
                 .overlay {
                     Image(systemName: symbol)
-                        .font(NewspaperFont.system(size: 34, weight: .light))
+                        .font(AppFont.system(size: 34, weight: .light))
                         .foregroundStyle(.white.opacity(0.55))
                 }
         }

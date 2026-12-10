@@ -23,7 +23,7 @@ struct MonthCalendar: View {
         VStack(spacing: 10) {
             HStack {
                 Text(month.formatted(.dateTime.month(.wide).year()))
-                    .font(NewspaperFont.system(size: 15, weight: .semibold))
+                    .font(AppFont.system(size: 15, weight: .semibold))
                     .foregroundStyle(Color.wyld.textPrimary)
                 Spacer()
                 Button { shiftMonth(-1) } label: { Image(systemName: "chevron.left") }
@@ -33,14 +33,14 @@ struct MonthCalendar: View {
                     .padding(.leading, 18)
                     .accessibilityLabel("Next month")
             }
-            .font(NewspaperFont.system(size: 15, weight: .semibold))
+            .font(AppFont.system(size: 15, weight: .semibold))
             .tint(Color.wyld.forest)
             .sensoryFeedback(.selection, trigger: selection)
 
             let columns = Array(repeating: GridItem(.flexible(), spacing: 0), count: 7)
             LazyVGrid(columns: columns, spacing: 6) {
                 ForEach(Array(["M", "T", "W", "T", "F", "S", "S"].enumerated()), id: \.offset) { _, d in
-                    Text(d).font(NewspaperFont.system(size: 12, weight: .medium)).foregroundStyle(Color.wyld.textSecondary)
+                    Text(d).font(AppFont.system(size: 12, weight: .medium)).foregroundStyle(Color.wyld.textSecondary)
                 }
                 ForEach(Array(cells.enumerated()), id: \.offset) { _, day in
                     if let day {
@@ -82,7 +82,7 @@ struct MonthCalendar: View {
             withAnimation(.spring(duration: 0.3, bounce: 0.2)) { selection = day }
         } label: {
             Text("\(calendar.component(.day, from: day))")
-                .font(NewspaperFont.system(size: 16, weight: isSelected ? .bold : .regular))
+                .font(AppFont.system(size: 16, weight: isSelected ? .bold : .regular))
                 .foregroundStyle(isSelected ? Color.white : (isPast ? Color.wyld.textSecondary.opacity(0.45) : Color.wyld.textPrimary))
                 .frame(width: 38, height: 38)
                 .background { if isSelected { Circle().fill(Color.wyld.forest) } }

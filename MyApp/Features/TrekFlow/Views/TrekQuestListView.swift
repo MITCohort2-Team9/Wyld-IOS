@@ -16,14 +16,14 @@ struct TrekQuestListView: View {
                 .padding(.bottom, 16)
                 ForEach(TrekQuestItem.all, id: \.title) { quest in
                     VStack(alignment: .leading, spacing: 4) {
-                        Text(quest.title).font(NewspaperFont.system(size: 15, weight: .semibold)).foregroundStyle(JourneyStyle.mapText)
+                        Text(quest.title).font(AppFont.system(size: 15, weight: .semibold)).foregroundStyle(JourneyStyle.mapText)
                         Text(quest.state).font(.martian(11)).foregroundStyle(JourneyStyle.mapBody)
                     }
                     .padding(.vertical, 14)
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .overlay(alignment: .bottom) { Rectangle().fill(TrekColor.line).frame(height: 0.5) }
                 }
-                Text("Sample quests").font(NewspaperFont.system(size: 12)).foregroundStyle(JourneyStyle.mapBody).padding(.top, 12)
+                Text("Sample quests").font(AppFont.system(size: 12)).foregroundStyle(JourneyStyle.mapBody).padding(.top, 12)
             }
             .padding(20)
         }

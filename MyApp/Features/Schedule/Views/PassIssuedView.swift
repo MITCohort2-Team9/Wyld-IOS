@@ -47,7 +47,7 @@ struct PassIssuedView: View {
                     .multilineTextAlignment(.center)
                     .padding(.top, 18)
                 Text("\(scheduled.date.formatted(.dateTime.weekday(.abbreviated).day().month(.abbreviated))) · \(scheduled.startTime) · \(scheduled.meetPoint)")
-                    .font(NewspaperFont.system(size: 14))
+                    .font(AppFont.system(size: 14))
                     .foregroundStyle(Color.wyld.textSecondary)
                     .padding(.top, 6)
 
@@ -62,7 +62,7 @@ struct PassIssuedView: View {
                     ForEach(Array(lines.enumerated()), id: \.offset) { i, line in
                         if i < visibleLines {
                             Label {
-                                Text(line).font(NewspaperFont.system(size: 14)).foregroundStyle(Color.wyld.textPrimary)
+                                Text(line).font(AppFont.system(size: 14)).foregroundStyle(Color.wyld.textPrimary)
                             } icon: {
                                 Image(systemName: "checkmark.circle.fill").foregroundStyle(Color.wyld.forest)
                             }

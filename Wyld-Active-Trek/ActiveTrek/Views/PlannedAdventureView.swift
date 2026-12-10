@@ -85,11 +85,11 @@ struct PlannedAdventureView: View {
             Image(systemName: downloaded ? "checkmark.circle.fill" : "arrow.down.to.line")
                 .foregroundStyle(downloaded ? WyldColor.statusSuccess : WyldColor.statusWarning)
             VStack(alignment: .leading, spacing: 2) {
-                Text(downloaded ? "Offline ready" : "Not downloaded yet").font(NewspaperFont.font(.headline)).foregroundStyle(WyldColor.textPrimary)
+                Text(downloaded ? "Offline ready" : "Not downloaded yet").font(AppFont.font(.headline)).foregroundStyle(WyldColor.textPrimary)
                 Text(downloaded
                      ? "Route, checkpoints, quests and places are saved on this phone."
                      : "Route, checkpoints and quests · best before you go")
-                    .font(NewspaperFont.font(.caption)).foregroundStyle(WyldColor.textSecondary)
+                    .font(AppFont.font(.caption)).foregroundStyle(WyldColor.textSecondary)
             }
             Spacer()
             if !downloaded {
@@ -99,7 +99,7 @@ struct PlannedAdventureView: View {
                     Group {
                         if isDownloading { ProgressView().tint(.white) } else { Text("Download") }
                     }
-                    .font(NewspaperFont.font(.subheadline).weight(.semibold))
+                    .font(AppFont.font(.subheadline).weight(.semibold))
                     .foregroundStyle(.white)
                     .padding(.horizontal, 16).frame(height: 36)
                     .background(WyldColor.lineInk, in: Capsule())
@@ -125,8 +125,8 @@ struct PlannedAdventureView: View {
     private func row(_ icon: String, _ title: String, color: Color = WyldColor.textPrimary, isLast: Bool = false, action: @escaping () -> Void) -> some View {
         Button(action: action) {
             HStack(spacing: 12) {
-                Image(systemName: icon).font(NewspaperFont.system(size: 14)).frame(width: 20)
-                Text(title).font(NewspaperFont.font(.body))
+                Image(systemName: icon).font(AppFont.system(size: 14)).frame(width: 20)
+                Text(title).font(AppFont.font(.body))
                 Spacer()
             }
             .foregroundStyle(color)
@@ -176,7 +176,7 @@ struct DirectionsSheet: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 14) {
-                Text("Getting to the trailhead").font(NewspaperFont.font(.headline)).foregroundStyle(WyldColor.textPrimary)
+                Text("Getting to the trailhead").font(AppFont.font(.headline)).foregroundStyle(WyldColor.textPrimary)
                     .padding(.top, 20)
                 VStack(spacing: 0) {
                     endpoint(icon: "location", caption: "From · current location",
@@ -198,12 +198,12 @@ struct DirectionsSheet: View {
                         Text("Estimating drive time…")
                     }
                 }
-                .font(NewspaperFont.font(.headline))
+                .font(AppFont.font(.headline))
                 .foregroundStyle(WyldColor.textPrimary)
 
                 HStack(alignment: .top, spacing: 8) {
-                    Image(systemName: "exclamationmark.triangle").font(NewspaperFont.system(size: 12, weight: .semibold))
-                    Text("\(trail.access). Rules can change — confirm locally before you go.").font(NewspaperFont.font(.footnote))
+                    Image(systemName: "exclamationmark.triangle").font(AppFont.system(size: 12, weight: .semibold))
+                    Text("\(trail.access). Rules can change — confirm locally before you go.").font(AppFont.font(.footnote))
                 }
                 .foregroundStyle(WyldColor.statusWarning)
                 .padding(12)
@@ -227,10 +227,10 @@ struct DirectionsSheet: View {
 
     private func endpoint(icon: String, caption: String, value: String) -> some View {
         HStack(spacing: 12) {
-            Image(systemName: icon).font(NewspaperFont.system(size: 13)).foregroundStyle(WyldColor.textSecondary).frame(width: 16)
+            Image(systemName: icon).font(AppFont.system(size: 13)).foregroundStyle(WyldColor.textSecondary).frame(width: 16)
             VStack(alignment: .leading, spacing: 1) {
-                Text(caption).font(NewspaperFont.font(.caption2)).foregroundStyle(WyldColor.textTertiary)
-                Text(value).font(NewspaperFont.font(.body)).foregroundStyle(WyldColor.textPrimary)
+                Text(caption).font(AppFont.font(.caption2)).foregroundStyle(WyldColor.textTertiary)
+                Text(value).font(AppFont.font(.body)).foregroundStyle(WyldColor.textPrimary)
             }
             Spacer(minLength: 0)
         }

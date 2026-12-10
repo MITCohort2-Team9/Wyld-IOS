@@ -47,14 +47,14 @@ struct ExploreHomeView: View {
             Spacer(minLength: 8)
             Button { store.isShowingFilters = true } label: {
                 Image(systemName: "line.3.horizontal.decrease")
-                    .font(NewspaperFont.system(size: 15, weight: .medium))
+                    .font(AppFont.system(size: 15, weight: .medium))
                     .foregroundStyle(ExploreColor.filterIcon)
                     .frame(width: 40, height: 40)
                     .background(Circle().fill(ExploreColor.fillSegmented))
                     .overlay(alignment: .topTrailing) {
                         if store.filters.activeCount > 0 {
                             Text("\(store.filters.activeCount)")
-                                .font(NewspaperFont.system(size: 10, weight: .semibold))
+                                .font(AppFont.system(size: 10, weight: .semibold))
                                 .foregroundStyle(.white)
                                 .frame(width: 16, height: 16)
                                 .background(Circle().fill(ExploreColor.primaryButton))
@@ -99,20 +99,20 @@ struct ExploreHomeView: View {
         Button { store.open(.downloads) } label: {
             HStack(spacing: 10) {
                 Image(systemName: "arrow.down.circle")
-                    .font(NewspaperFont.system(size: 14))
+                    .font(AppFont.system(size: 14))
                     .foregroundStyle(ExploreColor.textSecondary)
                     .frame(width: 16, height: 16)
                 VStack(alignment: .leading, spacing: 1) {
                     Text("Going where signal drops?")
-                        .font(NewspaperFont.system(size: 15, weight: .semibold))
+                        .font(AppFont.system(size: 15, weight: .semibold))
                         .foregroundStyle(ExploreColor.textPrimary)
                     Text("3 trails downloaded · Manage downloads")
-                        .font(NewspaperFont.system(size: 13))
+                        .font(AppFont.system(size: 13))
                         .foregroundStyle(ExploreColor.textSecondary)
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
                 Image(systemName: "chevron.right")
-                    .font(NewspaperFont.system(size: 9, weight: .semibold))
+                    .font(AppFont.system(size: 9, weight: .semibold))
                     .foregroundStyle(ExploreColor.textTertiary)
             }
             .padding(.horizontal, 14)

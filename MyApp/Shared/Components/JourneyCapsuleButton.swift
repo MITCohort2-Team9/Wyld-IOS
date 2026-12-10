@@ -8,7 +8,7 @@ struct JourneyCapsuleButton: View {
     var height: CGFloat = 44
     var fill: Color = JourneyStyle.laterite
     var tint: Color = .white
-    var font: Font = NewspaperFont.system(size: 15, weight: .semibold)
+    var font: Font = AppFont.system(size: 15, weight: .semibold)
     let action: () -> Void
 
     var body: some View {

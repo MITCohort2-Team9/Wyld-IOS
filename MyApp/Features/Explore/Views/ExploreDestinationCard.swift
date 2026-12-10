@@ -20,12 +20,12 @@ struct ExploreDestinationCard: View {
                 .overlay(alignment: .bottomLeading) {
                     VStack(alignment: .leading, spacing: 4) {
                         Text(place.name)
-                            .font(NewspaperFont.system(size: 19, weight: .bold))
+                            .font(AppFont.system(size: 19, weight: .bold))
                             .lineSpacing(-1)
                             .foregroundStyle(.white)
                             .multilineTextAlignment(.leading)
                         Text(place.card.meta)
-                            .font(NewspaperFont.system(size: 12))
+                            .font(AppFont.system(size: 12))
                             .foregroundStyle(.white.opacity(0.85))
                             .lineLimit(1)
                         HStack(spacing: 4) {
@@ -38,7 +38,7 @@ struct ExploreDestinationCard: View {
                 }
                 .overlay(alignment: .topLeading) {
                     Text(place.card.tag)
-                        .font(NewspaperFont.system(size: 11, weight: .semibold))
+                        .font(AppFont.system(size: 11, weight: .semibold))
                         .foregroundStyle(ExploreColor.forest)
                         .padding(.horizontal, 9)
                         .padding(.vertical, 5)
@@ -61,7 +61,7 @@ struct ExploreDestinationCard: View {
     // A small stat pill.
     private func pill(_ text: String, fill: Color) -> some View {
         Text(text)
-            .font(NewspaperFont.system(size: 11, weight: .semibold))
+            .font(AppFont.system(size: 11, weight: .semibold))
             .foregroundStyle(.white)
             .padding(.horizontal, 8)
             .frame(height: 22)

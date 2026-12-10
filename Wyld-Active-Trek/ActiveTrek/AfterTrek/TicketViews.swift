@@ -261,7 +261,7 @@ struct BoardingPassBody: View {
                     .tracking(1.4)
                 Spacer()
                 if content.isAvailableOffline {
-                    Text("Available offline").font(NewspaperFont.system(size: 9))
+                    Text("Available offline").font(AppFont.system(size: 9))
                 }
             }
             .foregroundStyle(TicketInk.brown)
@@ -290,12 +290,12 @@ struct BoardingPassBody: View {
                     Spacer()
                     Text(content.trail.destination)
                 }
-                .font(NewspaperFont.system(size: 10.5, weight: .semibold))
+                .font(AppFont.system(size: 10.5, weight: .semibold))
                 HStack(spacing: 6) {
                     Text(fromCode)
                     Capsule().frame(width: 34, height: 1.6)
                         .overlay(alignment: .trailing) {
-                            Image(systemName: "chevron.right").font(NewspaperFont.system(size: 9, weight: .bold)).offset(x: 3)
+                            Image(systemName: "chevron.right").font(AppFont.system(size: 9, weight: .bold)).offset(x: 3)
                         }
                     Text(toCode)
                 }
@@ -327,8 +327,8 @@ struct BoardingPassBody: View {
 
     private func field(_ label: String, _ value: String) -> some View {
         VStack(alignment: .leading, spacing: 2) {
-            Text(label).font(NewspaperFont.system(size: 9)).foregroundStyle(TicketInk.brown)
-            Text(value).font(NewspaperFont.system(size: 10.5, weight: .semibold)).foregroundStyle(TicketInk.ink)
+            Text(label).font(AppFont.system(size: 9)).foregroundStyle(TicketInk.brown)
+            Text(value).font(AppFont.system(size: 10.5, weight: .semibold)).foregroundStyle(TicketInk.ink)
                 .lineLimit(1).minimumScaleFactor(0.7)
         }
     }
@@ -390,7 +390,7 @@ struct BoardingPassStub: View {
                 .padding(2)
             VStack(spacing: 2) {
                 Image(systemName: "questionmark.diamond")
-                    .font(NewspaperFont.system(size: 15, weight: .medium))
+                    .font(AppFont.system(size: 15, weight: .medium))
                 Text("READY").font(.wyldFixed(.martianMono, size: 6.5, weight: 700)).tracking(0.8)
                 Text("TEAR TO REVEAL").font(.wyldFixed(.martianMono, size: 5, weight: 600)).tracking(0.6)
             }
@@ -634,7 +634,7 @@ struct AdventureCardFront: View {
             HStack(spacing: 3) {
                 ForEach(0..<5, id: \.self) { i in
                     Image(systemName: i < tier.gems ? "diamond.fill" : "diamond")
-                        .font(NewspaperFont.system(size: 7.5, weight: .bold))
+                        .font(AppFont.system(size: 7.5, weight: .bold))
                 }
                 Text(tier.title.uppercased())
                     .font(.wyldFixed(.martianMono, size: 7, weight: 700)).tracking(0.8)

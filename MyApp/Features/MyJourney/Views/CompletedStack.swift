@@ -172,7 +172,7 @@ struct CompletedStack: View {
             // Card-holder label on the front, like a record bin divider.
             VStack(spacing: 4) {
                 Text("WYLD · FIELD RECORDS")
-                    .font(NewspaperFont.system(size: 9, weight: .bold))
+                    .font(AppFont.system(size: 9, weight: .bold))
                     .tracking(1.6)
                     .foregroundStyle(WyldPalette.ink.opacity(0.65))
                 if let current {
@@ -183,12 +183,12 @@ struct CompletedStack: View {
                         .minimumScaleFactor(0.7)
                         .contentTransition(.opacity)
                     Text(current.isPartial ? "\(current.date) · partial trek" : "\(current.date) · \(current.distance) · \(current.duration)")
-                        .font(NewspaperFont.system(size: 12))
+                        .font(AppFont.system(size: 12))
                         .foregroundStyle(WyldPalette.inkSoft)
                         .lineLimit(1)
                 }
                 Text("\(min(selected + 1, crate.count)) of \(crate.count) · swipe to flip · tap to lift")
-                    .font(NewspaperFont.system(size: 10))
+                    .font(AppFont.system(size: 10))
                     .foregroundStyle(WyldPalette.inkSoft.opacity(0.85))
                     .padding(.top, 2)
             }

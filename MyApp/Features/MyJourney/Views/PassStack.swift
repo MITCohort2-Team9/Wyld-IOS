@@ -50,7 +50,7 @@ struct PassStack<Card: Identifiable, Face: View>: View where Card.ID: Hashable {
 
             if let front = shown.last, let slot = positions.last {
                 Text(caption(front))
-                    .font(NewspaperFont.system(size: 13, weight: .semibold))
+                    .font(AppFont.system(size: 13, weight: .semibold))
                     .foregroundStyle(Color.wyld.textSecondary)
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .padding(.horizontal, (393 - slot.width) / 2)

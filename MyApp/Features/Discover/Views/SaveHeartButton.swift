@@ -17,7 +17,7 @@ struct SaveHeartButton: View {
             action()
         } label: {
             Image(systemName: isSaved ? "heart.fill" : "heart")
-                .font(NewspaperFont.system(size: 17, weight: .semibold))
+                .font(AppFont.system(size: 17, weight: .semibold))
                 .foregroundStyle(isSaved ? Color.wyld.difficultyHard : Color.wyld.textPrimary)
                 .symbolEffect(.bounce, value: taps)
                 .contentTransition(.symbolEffect(.replace))
@@ -39,7 +39,7 @@ struct StaticHeartBadge: View {
 
     var body: some View {
         Image(systemName: isSaved ? "heart.fill" : "heart")
-            .font(NewspaperFont.system(size: 17, weight: .semibold))
+            .font(AppFont.system(size: 17, weight: .semibold))
             .foregroundStyle(isSaved ? Color.wyld.difficultyHard : Color.wyld.textPrimary)
             .frame(width: size, height: size)
             .background(.ultraThinMaterial, in: Circle())

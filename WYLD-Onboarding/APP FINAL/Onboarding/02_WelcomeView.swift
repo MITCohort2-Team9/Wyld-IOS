@@ -27,7 +27,7 @@ struct WelcomeView: View {
                     .font(WyldType.display(34, relativeTo: .title))
                     .multilineTextAlignment(.center)
                 Text("Find trails, waterfalls and wild places around Pune.")
-                    .font(NewspaperFont.font(.subheadline))
+                    .font(AppFont.font(.subheadline))
                     .foregroundStyle(.secondary)
                     .multilineTextAlignment(.center)
             }

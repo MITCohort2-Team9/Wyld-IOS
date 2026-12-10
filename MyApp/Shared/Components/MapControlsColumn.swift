@@ -6,7 +6,7 @@ struct MapControlsColumn: View {
         VStack(spacing: 0) {
             ForEach(["map", "square.3.layers.3d", "location"], id: \.self) { symbol in
                 Image(systemName: symbol)
-                    .font(NewspaperFont.system(size: 16, weight: .medium))
+                    .font(AppFont.system(size: 16, weight: .medium))
                     .foregroundStyle(JourneyStyle.mapText)
                     .frame(width: 45, height: 48.6)
             }

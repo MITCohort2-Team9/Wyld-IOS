@@ -69,7 +69,7 @@ struct TrekRevealScreen: View {
             JourneyCircleButton(systemImage: "chevron.left", size: 40, fill: .white.opacity(0.16), label: "Back") { back() }
             Spacer()
             Button("Skip", action: onCard)
-                .font(NewspaperFont.system(size: 17))
+                .font(AppFont.system(size: 17))
                 .foregroundStyle(JourneyStyle.text)
                 .frame(minWidth: 44, minHeight: 44)
         }
@@ -82,7 +82,7 @@ struct TrekRevealScreen: View {
             Text("Trek complete").font(WyldType.display(28, relativeTo: .title)).foregroundStyle(JourneyStyle.text)
             if phase == .pass {
                 Text("\(ticket.duration) · \(ticket.distance)\(ticket.climb.map { " · \($0)" } ?? ""). Tear off the stub of your trek ticket to reveal your Adventure Card.")
-                    .font(NewspaperFont.system(size: 14))
+                    .font(AppFont.system(size: 14))
                     .foregroundStyle(JourneyStyle.text.opacity(0.65))
                     .multilineTextAlignment(.center)
                     .padding(.horizontal, 40)
@@ -149,7 +149,7 @@ struct TrekRevealScreen: View {
     // Sealed window on the stub: "READY · TEAR TO REVEAL".
     private var readyWindow: some View {
         VStack(spacing: 2) {
-            Image(systemName: "sparkle").font(NewspaperFont.system(size: 12, weight: .bold))
+            Image(systemName: "sparkle").font(AppFont.system(size: 12, weight: .bold))
             Text("READY").font(.martian(8, semibold: true))
             Text("TEAR TO REVEAL").font(.martian(5))
         }
@@ -167,8 +167,8 @@ struct TrekRevealScreen: View {
     // "Pull the stub" hint.
     private var pullHint: some View {
         HStack(alignment: .top, spacing: 4) {
-            Text("Pull the stub").font(NewspaperFont.system(size: 13, weight: .semibold)).foregroundStyle(TrekColor.gold)
-            Image(systemName: "arrow.turn.up.right").font(NewspaperFont.system(size: 18, weight: .medium)).foregroundStyle(TrekColor.gold)
+            Text("Pull the stub").font(AppFont.system(size: 13, weight: .semibold)).foregroundStyle(TrekColor.gold)
+            Image(systemName: "arrow.turn.up.right").font(AppFont.system(size: 18, weight: .medium)).foregroundStyle(TrekColor.gold)
                 .offset(y: -12)
         }
         .accessibilityHidden(true)
@@ -219,7 +219,7 @@ struct TrekRevealScreen: View {
         VStack(spacing: 0) {
             HStack {
                 Text("NEW")
-                    .font(NewspaperFont.system(size: 12, weight: .bold))
+                    .font(AppFont.system(size: 12, weight: .bold))
                     .foregroundStyle(.white)
                     .padding(.horizontal, 10).frame(height: 24)
                     .background(JourneyStyle.laterite, in: Capsule())
@@ -232,11 +232,11 @@ struct TrekRevealScreen: View {
                 .font(.martian(12))
                 .foregroundStyle(ticket.rarity == .rare ? Color(hex: 0x6EA8FF) : ticket.rarity.color)
             Button("How rarity works") { showsRarityInfo = true }
-                .font(NewspaperFont.system(size: 12))
+                .font(AppFont.system(size: 12))
                 .foregroundStyle(JourneyStyle.text.opacity(0.55))
                 .padding(.top, 22)
             JourneyCapsuleButton(title: "View your card", width: 353, height: 54, fill: JourneyStyle.laterite,
-                                 font: NewspaperFont.system(size: 17, weight: .semibold), action: onCard)
+                                 font: AppFont.system(size: 17, weight: .semibold), action: onCard)
                 .padding(.top, 16)
                 .padding(.bottom, 8)
         }

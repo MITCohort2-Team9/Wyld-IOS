@@ -20,7 +20,7 @@ struct AchievementsView: View {
                         .accessibilityAddTraits(.isHeader)
                     Spacer()
                     Text("\(earned.count) / \(achievements.count)")
-                        .font(NewspaperFont.system(size: 15, weight: .semibold))
+                        .font(AppFont.system(size: 15, weight: .semibold))
                         .foregroundStyle(ProfileStyle.accent)
                 }
                 section("Earned", earned)
@@ -42,7 +42,7 @@ struct AchievementsView: View {
         if !items.isEmpty {
             VStack(alignment: .leading, spacing: 10) {
                 Text(title.uppercased())
-                    .font(NewspaperFont.system(size: 12, weight: .semibold))
+                    .font(AppFont.system(size: 12, weight: .semibold))
                     .tracking(1.2)
                     .foregroundStyle(ProfileStyle.muted)
                 VStack(spacing: 0) {
@@ -64,20 +64,20 @@ struct AchievementsView: View {
             AchievementBadge(achievement: a, size: 54)
             VStack(alignment: .leading, spacing: 3) {
                 Text(a.title)
-                    .font(NewspaperFont.system(size: 16, weight: .semibold))
+                    .font(AppFont.system(size: 16, weight: .semibold))
                     .foregroundStyle(ProfileStyle.text)
                 Text(a.detail)
-                    .font(NewspaperFont.system(size: 13))
+                    .font(AppFont.system(size: 13))
                     .foregroundStyle(ProfileStyle.muted)
             }
             Spacer(minLength: 8)
             if let progress = a.progress {
                 Text(progress)
-                    .font(NewspaperFont.system(size: 13, weight: .semibold))
+                    .font(AppFont.system(size: 13, weight: .semibold))
                     .foregroundStyle(ProfileStyle.muted)
             } else {
                 Image(systemName: "checkmark.seal.fill")
-                    .font(NewspaperFont.system(size: 20))
+                    .font(AppFont.system(size: 20))
                     .foregroundStyle(ProfileStyle.green)
             }
         }

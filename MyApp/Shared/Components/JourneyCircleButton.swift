@@ -12,7 +12,7 @@ struct JourneyCircleButton: View {
     var body: some View {
         Button(action: action) {
             Image(systemName: systemImage)
-                .font(NewspaperFont.system(size: size * 0.38, weight: .semibold))
+                .font(AppFont.system(size: size * 0.38, weight: .semibold))
                 .foregroundStyle(tint)
                 .frame(width: size, height: size)
                 .background(fill, in: Circle())

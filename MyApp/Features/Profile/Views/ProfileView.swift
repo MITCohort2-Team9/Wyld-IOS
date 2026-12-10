@@ -28,7 +28,7 @@ struct SymbolChip: View {
 
     var body: some View {
         Image(systemName: systemName)
-            .font(NewspaperFont.system(size: size * 0.5, weight: .semibold))
+            .font(AppFont.system(size: size * 0.5, weight: .semibold))
             .foregroundStyle(ProfileStyle.symbol)
             .frame(width: size, height: size)
             .background(.white, in: Circle())
@@ -115,7 +115,7 @@ struct ProfileView: View {
             HStack(spacing: 6) {
                 SymbolChip(systemName: "mountain.2.fill", size: 20)
                 Text("\(summary.levelTitle) · Lv \(summary.level)")
-                    .font(NewspaperFont.system(size: 14, weight: .semibold))
+                    .font(AppFont.system(size: 14, weight: .semibold))
                     .foregroundStyle(ProfileStyle.text)
             }
             .padding(.leading, 6)
@@ -130,7 +130,7 @@ struct ProfileView: View {
     @ViewBuilder private var interests: some View {
         if profile.interests.isEmpty {
             Text("Pick interests in Settings to personalise Discover.")
-                .font(NewspaperFont.system(size: 13))
+                .font(AppFont.system(size: 13))
                 .foregroundStyle(ProfileStyle.muted)
         } else {
             // Centred when they all fit, otherwise they scroll sideways.
@@ -150,7 +150,7 @@ struct ProfileView: View {
                 HStack(spacing: 6) {
                     SymbolChip(systemName: interest.symbol, size: 22)
                     Text(interest.shortTitle)
-                        .font(NewspaperFont.system(size: 13, weight: .medium))
+                        .font(AppFont.system(size: 13, weight: .medium))
                         .foregroundStyle(ProfileStyle.text)
                 }
                 .padding(.leading, 6)
@@ -178,9 +178,9 @@ struct ProfileView: View {
                     HStack(spacing: 4) {
                         Text("View All")
                         Image(systemName: "chevron.right")
-                            .font(NewspaperFont.system(size: 11, weight: .semibold))
+                            .font(AppFont.system(size: 11, weight: .semibold))
                     }
-                    .font(NewspaperFont.system(size: 14, weight: .semibold))
+                    .font(AppFont.system(size: 14, weight: .semibold))
                     .foregroundStyle(ProfileStyle.text)
                     .frame(minHeight: 44)
                     .contentShape(Rectangle())
@@ -198,11 +198,11 @@ struct ProfileView: View {
                         Circle()
                             .fill(.black)
                             .overlay(Image(systemName: "lock.fill")
-                                .font(NewspaperFont.system(size: 18))
+                                .font(AppFont.system(size: 18))
                                 .foregroundStyle(.white.opacity(0.8)))
                             .frame(width: AchievementBadge.size, height: AchievementBadge.size)
                         Text("More to Unlock")
-                            .font(NewspaperFont.system(size: 11))
+                            .font(AppFont.system(size: 11))
                             .foregroundStyle(ProfileStyle.muted)
                             .multilineTextAlignment(.center)
                             .lineLimit(2)
@@ -225,14 +225,14 @@ struct ProfileView: View {
             VStack(alignment: .leading, spacing: 0) {
                 HStack(spacing: 10) {
                     Image(systemName: "safari")
-                        .font(NewspaperFont.system(size: 20, weight: .medium))
+                        .font(AppFont.system(size: 20, weight: .medium))
                         .foregroundStyle(.black)
                     Text("Your World, Discovered")
                         .font(WyldType.display(21, relativeTo: .title3))
                         .foregroundStyle(.black)
                     Spacer()
                     Image(systemName: "chevron.right")
-                        .font(NewspaperFont.system(size: 14, weight: .semibold))
+                        .font(AppFont.system(size: 14, weight: .semibold))
                         .foregroundStyle(.black)
                 }
 
@@ -243,7 +243,7 @@ struct ProfileView: View {
                             .foregroundStyle(.black)
                             .contentTransition(.numericText())
                         Text("Places Discovered")
-                            .font(NewspaperFont.system(size: 13, weight: .semibold))
+                            .font(AppFont.system(size: 13, weight: .semibold))
                             .foregroundStyle(.black.opacity(0.7))
                     }
                     Spacer(minLength: 0)
@@ -256,12 +256,12 @@ struct ProfileView: View {
 
                 HStack(spacing: 12) {
                     Text("Exploration Progress")
-                        .font(NewspaperFont.system(size: 13))
+                        .font(AppFont.system(size: 13))
                         .foregroundStyle(.black.opacity(0.75))
                     ProgressBar(value: summary.progress)
                         .frame(height: 8)
                     Text("\(summary.progressPercent)%")
-                        .font(NewspaperFont.system(size: 15, weight: .semibold))
+                        .font(AppFont.system(size: 15, weight: .semibold))
                         .foregroundStyle(.black)
                 }
             }
@@ -337,7 +337,7 @@ struct AchievementBadgeCell: View {
         VStack(spacing: 8) {
             AchievementBadge(achievement: achievement)
             Text(achievement.title)
-                .font(NewspaperFont.system(size: 11))
+                .font(AppFont.system(size: 11))
                 .foregroundStyle(achievement.isEarned ? ProfileStyle.text : ProfileStyle.muted)
                 .multilineTextAlignment(.center)
                 .lineLimit(2)
@@ -359,14 +359,14 @@ struct AchievementBadge: View {
             .fill(.black)
             .overlay {
                 Image(systemName: achievement.symbol)
-                    .font(NewspaperFont.system(size: size * 0.38, weight: .semibold))
+                    .font(AppFont.system(size: size * 0.38, weight: .semibold))
                     .foregroundStyle(.white.opacity(achievement.isEarned ? 1 : 0.4))
             }
             .frame(width: size, height: size)
             .overlay(alignment: .bottomTrailing) {
                 if !achievement.isEarned {
                     Image(systemName: "lock.fill")
-                        .font(NewspaperFont.system(size: size * 0.16, weight: .bold))
+                        .font(AppFont.system(size: size * 0.16, weight: .bold))
                         .foregroundStyle(.black)
                         .frame(width: size * 0.34, height: size * 0.34)
                         .background(.white, in: Circle())

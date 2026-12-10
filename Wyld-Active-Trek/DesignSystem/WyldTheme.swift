@@ -39,6 +39,12 @@ enum WyldColor {
 
     // Map
     static let routeMain = Color(hex: 0x3F5A2A)       // route/main
+    /// The trail line on every map (Discover and Active Trek): orange-red on a white edge,
+    /// clear on the map's greens and apart from every rarity colour.
+    static let mapRoute = Color(hex: 0xE8590C)
+    static let mapRouteCasing = Color.white
+    /// Checkpoint and place markers.
+    static let mapInk = Color(hex: 0x1F2A22)
     static let mapRecorded = Color(hex: 0x7A2E2E)     // map/recorded
     static let bandViewpoint = Color(hex: 0x24304F)   // band/viewpoint
     static let userLocation = Color(hex: 0x1A73E8)
@@ -101,55 +107,49 @@ enum FontRegistrar {
 
 // MARK: - The one typeface
 
-/// Every piece of text in WYLD is set in Old Newspaper Types (Manfred Klein).
-/// All font helpers in the app route here, so swapping `name` changes the whole app.
-/// Old Newspaper Types has a single weight; weight/design arguments are accepted for
-/// source compatibility and ignored, so the face never changes.
-enum NewspaperFont {
-    static let name = "OldNewspaperTypes"
-
-    /// Point sizes matching Apple's default text styles.
-    static func size(for style: Font.TextStyle) -> CGFloat {
-        switch style {
-        case .extraLargeTitle2: 28
-        case .extraLargeTitle: 36
-        case .largeTitle: 34
-        case .title: 28
-        case .title2: 22
-        case .title3: 20
-        case .headline, .body: 17
-        case .callout: 16
-        case .subheadline: 15
-        case .footnote: 13
-        case .caption: 12
-        case .caption2: 11
-        @unknown default: 17
-        }
-    }
-
+/// Every piece of text in WYLD is set in SF Pro (the system font).
+/// All font helpers in the app route here.
+enum AppFont {
     /// A text style (scales with Dynamic Type).
     static func font(_ style: Font.TextStyle) -> Font {
-        .custom(name, size: size(for: style), relativeTo: style)
+        .system(style)
     }
 
     /// An explicit size that scales with Dynamic Type relative to `style`.
-    static func scaled(_ size: CGFloat, relativeTo style: Font.TextStyle = .body) -> Font {
-        .custom(name, size: size, relativeTo: style)
+    static func scaled(_ size: CGFloat, relativeTo style: Font.TextStyle = .body,
+                       weight: Font.Weight? = nil, design: Font.Design? = nil) -> Font {
+        let scaledSize = UIFontMetrics(forTextStyle: uiTextStyle(style)).scaledValue(for: size)
+        return .system(size: scaledSize, weight: weight, design: design)
     }
 
     /// An exact size (printed artefacts, fixed layouts).
-    static func fixed(_ size: CGFloat) -> Font {
-        .custom(name, fixedSize: size)
+    static func fixed(_ size: CGFloat, weight: Font.Weight? = nil, design: Font.Design? = nil) -> Font {
+        .system(size: size, weight: weight, design: design)
     }
 
-    /// Drop-in for `Font.system(size:weight:design:)`.
+    /// Same as `Font.system(size:weight:design:)`.
     static func system(size: CGFloat, weight: Font.Weight? = nil, design: Font.Design? = nil) -> Font {
-        fixed(size)
+        .system(size: size, weight: weight, design: design)
     }
 
-    /// Drop-in for `Font.system(_:design:weight:)`.
+    /// Same as `Font.system(_:design:weight:)`.
     static func system(_ style: Font.TextStyle, design: Font.Design? = nil, weight: Font.Weight? = nil) -> Font {
-        font(style)
+        .system(style, design: design, weight: weight)
+    }
+
+    /// Converts a numeric weight (400 regular … 900 black) to SF Pro's weights.
+    static func weight(_ value: CGFloat) -> Font.Weight {
+        switch value {
+        case ..<150: .ultraLight
+        case ..<250: .thin
+        case ..<350: .light
+        case ..<450: .regular
+        case ..<550: .medium
+        case ..<650: .semibold
+        case ..<750: .bold
+        case ..<850: .heavy
+        default: .black
+        }
     }
 
     static func textStyle(_ style: UIFont.TextStyle) -> Font.TextStyle {
@@ -168,43 +168,56 @@ enum NewspaperFont {
         }
     }
 
-    /// UIKit counterpart for navigation and tab bars.
-    static func uiFont(_ size: CGFloat) -> UIFont {
-        UIFont(name: name, size: size) ?? .systemFont(ofSize: size)
+    static func uiTextStyle(_ style: Font.TextStyle) -> UIFont.TextStyle {
+        switch style {
+        case .largeTitle, .extraLargeTitle, .extraLargeTitle2: .largeTitle
+        case .title: .title1
+        case .title2: .title2
+        case .title3: .title3
+        case .headline: .headline
+        case .subheadline: .subheadline
+        case .callout: .callout
+        case .footnote: .footnote
+        case .caption: .caption1
+        case .caption2: .caption2
+        default: .body
+        }
+    }
+
+    /// UIKit counterpart.
+    static func uiFont(_ size: CGFloat, weight: UIFont.Weight = .regular) -> UIFont {
+        .systemFont(ofSize: size, weight: weight)
     }
 }
 
 extension Font {
-    /// Creates a font from a bundled variable font at an exact `wght` axis value,
-    /// scaled with Dynamic Type relative to `style`.
+    /// A font at an exact numeric weight, scaled with Dynamic Type relative to `style`.
+    /// `family` is kept for source compatibility; everything renders in SF Pro.
     static func wyld(_ family: WyldFontFamily, size: CGFloat, weight: CGFloat, relativeTo style: UIFont.TextStyle) -> Font {
-        // Every family now renders in the one WYLD typeface.
-        .custom(NewspaperFont.name, size: size, relativeTo: NewspaperFont.textStyle(style))
+        AppFont.scaled(size, relativeTo: AppFont.textStyle(style), weight: AppFont.weight(weight))
     }
 }
 
 extension Font {
-    /// A bundled font at an exact size that does not grow with Dynamic Type.
+    /// A font at an exact size that does not grow with Dynamic Type.
     /// Only for printed artefacts (tickets, cards, stamps) whose layout is fixed
     /// and which are also exported as images.
     static func wyldFixed(_ family: WyldFontFamily, size: CGFloat, weight: CGFloat) -> Font {
-        NewspaperFont.fixed(size)
+        AppFont.fixed(size, weight: AppFont.weight(weight))
     }
 }
 
 extension Font {
-    /// Printed-artefact headline (tickets, passes, stamps): Old Newspaper Types at a
-    /// fixed size when the app bundles it, else Playfair Display at `fallbackWeight`.
+    /// Printed-artefact headline (tickets, passes, stamps) at a fixed size.
     static func headlineFixed(_ size: CGFloat, fallbackWeight: CGFloat = 900) -> Font {
-        NewspaperFont.fixed(size * 1.08)
+        AppFont.fixed(size, weight: AppFont.weight(fallbackWeight))
     }
 }
 
 enum WyldFont {
-    /// Vintage headline face (Old Newspaper Types, bundled by the WYLD app). Falls
-    /// back to the system serif where it isn't bundled (e.g. the standalone module).
+    /// Headline face: SF Pro Bold, scaled with Dynamic Type.
     static func headline(_ size: CGFloat, relativeTo style: Font.TextStyle) -> Font {
-        NewspaperFont.scaled(size, relativeTo: style)
+        AppFont.scaled(size, relativeTo: style, weight: .bold)
     }
     /// GS/Display L — headline face 36
     static var displayL: Font { headline(36, relativeTo: .largeTitle) }

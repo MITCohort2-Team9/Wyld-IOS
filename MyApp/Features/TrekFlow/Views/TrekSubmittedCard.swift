@@ -9,14 +9,14 @@ struct TrekSubmittedCard: View {
         VStack(alignment: .leading, spacing: 10) {
             HStack(spacing: 10) {
                 Image(systemName: "checkmark")
-                    .font(NewspaperFont.system(size: 13, weight: .bold))
+                    .font(AppFont.system(size: 13, weight: .bold))
                     .foregroundStyle(.white)
                     .frame(width: 28, height: 28)
                     .background(Color(hex: 0x2E7A39), in: Circle())
-                Text("Finding submitted").font(NewspaperFont.system(size: 17, weight: .semibold)).foregroundStyle(JourneyStyle.mapText)
+                Text("Finding submitted").font(AppFont.system(size: 17, weight: .semibold)).foregroundStyle(JourneyStyle.mapText)
             }
             Text("Pending review — not verified yet. The quest shows “Submitted” until a reviewer checks the evidence, so your quest progress stays at 40% for now.")
-                .font(NewspaperFont.system(size: 13))
+                .font(AppFont.system(size: 13))
                 .foregroundStyle(JourneyStyle.mapBody)
                 .fixedSize(horizontal: false, vertical: true)
             Text("\((finding.questTitle ?? finding.kind).uppercased()) · SUBMITTED")

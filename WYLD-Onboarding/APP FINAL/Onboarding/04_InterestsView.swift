@@ -20,7 +20,7 @@ struct InterestsView: View {
                 Text("Choose your interests")
                     .font(WyldType.display(26, relativeTo: .title3))
                 Text("Discover places that match what you love. Pick at least \(OnboardingModel.minimumInterests).")
-                    .font(NewspaperFont.font(.footnote))
+                    .font(AppFont.font(.footnote))
                     .foregroundStyle(.secondary)
             }
             .multilineTextAlignment(.center)
@@ -109,14 +109,14 @@ private struct InterestTile: View {
                 }
                 .overlay(alignment: .bottomLeading) {
                     Text(interest.title)
-                        .font(NewspaperFont.font(.caption).weight(.semibold))
+                        .font(AppFont.font(.caption).weight(.semibold))
                         .foregroundStyle(.white)
                         .padding(8)
                 }
                 .overlay(alignment: .topTrailing) {
                     if isSelected {
                         Image(systemName: "checkmark")
-                            .font(NewspaperFont.font(.caption2).bold())
+                            .font(AppFont.font(.caption2).bold())
                             .foregroundStyle(.white)
                             .frame(width: 24, height: 24)
                             .background(WyldTheme.forest, in: .circle)

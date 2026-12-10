@@ -143,7 +143,7 @@ struct PhotoStoryViewer: View {
                 .accessibilityLabel(find?.name ?? "\(trek.name) photo \(index + 1) of \(items.count)")
         } else {
             Image(systemName: item.symbol)
-                .font(NewspaperFont.system(size: 90))
+                .font(AppFont.system(size: 90))
                 .foregroundStyle(.white.opacity(0.25))
                 .id(item.id)
                 .accessibilityLabel(find?.name ?? "\(trek.name) photo")
@@ -157,16 +157,16 @@ struct PhotoStoryViewer: View {
             HStack(spacing: 10) {
                 VStack(alignment: .leading, spacing: 0) {
                     Text(trek.name)
-                        .font(NewspaperFont.system(size: 15))
+                        .font(AppFont.system(size: 15))
                         .foregroundStyle(.white)
                     Text(find == nil ? "Photo \(index + 1) of \(items.count)" : "What to expect now · \(index + 1) of \(items.count)")
-                        .font(NewspaperFont.system(size: 12))
+                        .font(AppFont.system(size: 12))
                         .foregroundStyle(.white.opacity(0.75))
                 }
                 Spacer()
                 Button { dismiss() } label: {
                     Image(systemName: "xmark")
-                        .font(NewspaperFont.system(size: 16))
+                        .font(AppFont.system(size: 16))
                         .foregroundStyle(.white)
                         .frame(width: 44, height: 44)
                         .contentShape(Rectangle())
@@ -181,7 +181,7 @@ struct PhotoStoryViewer: View {
     private func findCard(_ find: CommunityFind, index i: Int) -> some View {
         VStack(alignment: .leading, spacing: 8) {
             Text(find.when)
-                .font(NewspaperFont.system(size: 11))
+                .font(AppFont.system(size: 11))
                 .foregroundStyle(Color.wyld.textPrimary)
                 .padding(.horizontal, 8).frame(height: 24)
                 .background(Color.wyld.tagOnPhoto, in: Capsule())
@@ -189,11 +189,11 @@ struct PhotoStoryViewer: View {
                 .font(WyldType.display(26, relativeTo: .title2))
                 .foregroundStyle(.white)
             Text(find.quote)
-                .font(NewspaperFont.system(size: 15))
+                .font(AppFont.system(size: 15))
                 .foregroundStyle(.white.opacity(0.9))
                 .fixedSize(horizontal: false, vertical: true)
             Text("Where it was seen")
-                .font(NewspaperFont.system(size: 12))
+                .font(AppFont.system(size: 12))
                 .foregroundStyle(.white.opacity(0.75))
                 .padding(.top, 4)
             TrailMapView(trek: trek, selectedRoute: trek.findSpot(i).route, highlightedFind: i, pinSize: 26)
@@ -201,7 +201,7 @@ struct PhotoStoryViewer: View {
                 .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
                 .allowsHitTesting(false)
             Text("Approximate position on the route")
-                .font(NewspaperFont.system(size: 11))
+                .font(AppFont.system(size: 11))
                 .foregroundStyle(.white.opacity(0.6))
         }
         .padding(12)

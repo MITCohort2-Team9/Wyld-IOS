@@ -4,6 +4,7 @@ import SwiftUI
 // It owns the tab's navigation and every sheet opened from it, so nothing is opened twice.
 struct MyJourneyView: View {
     @Environment(AppState.self) private var appState
+    @Environment(AppEnvironment.self) private var trekEnv
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     // Pushed screens and stack/grid layout.
@@ -65,6 +66,7 @@ struct MyJourneyView: View {
         #if DEBUG
         .onAppear {
             if DebugLaunch.is("journeyProfile") { showProfile = true }
+            if DebugLaunch.is("atlas") { DebugNatureSeed.seedIfAsked(trekEnv); model.push(.atlas) }
             if DebugLaunch.is("wrapNoticed") { wrapped = appState.completed.last }
             if DebugLaunch.is("activeTrek"), let id = DebugLaunch.query {
                 let trek = Trek.byID(id)
@@ -132,7 +134,7 @@ struct MyJourneyView: View {
         .overlay(alignment: .top) {
             if let toast = appState.toast {
                 Text(toast.text)
-                    .font(NewspaperFont.system(size: 13, weight: .semibold))
+                    .font(AppFont.system(size: 13, weight: .semibold))
                     .foregroundStyle(JourneyStyle.ink)
                     .frame(width: 240, height: 40)
                     .background(JourneyStyle.text, in: Capsule())
@@ -146,7 +148,7 @@ struct MyJourneyView: View {
         .sensoryFeedback(.success, trigger: appState.toast?.id) { _, new in new != nil }
         .overlay(alignment: .bottom) {
             Text(hint)
-                .font(NewspaperFont.system(size: 12))
+                .font(AppFont.system(size: 12))
                 .foregroundStyle(Color.wyld.textSecondary)
                 .padding(.bottom, 14)
                 // The Completed crate carries its own hint on its label.
@@ -196,7 +198,7 @@ struct MyJourneyView: View {
                     }
                 } label: {
                     Text(segment.rawValue)
-                        .font(NewspaperFont.system(size: 13, weight: selected ? .semibold : .regular))
+                        .font(AppFont.system(size: 13, weight: selected ? .semibold : .regular))
                         .foregroundStyle(selected ? .white : Color.wyld.textPrimary)
                         .frame(width: 96, height: 32)
                         .background {
@@ -233,7 +235,7 @@ struct MyJourneyView: View {
             withAnimation(.easeOut(duration: 0.25)) { action() }
         } label: {
             Image(systemName: symbol)
-                .font(NewspaperFont.system(size: 11, weight: .bold))
+                .font(AppFont.system(size: 11, weight: .bold))
                 .foregroundStyle(selected ? .white : Color.wyld.textPrimary)
                 .frame(width: 26, height: 26)
                 .background(selected ? Color.wyld.textPrimary : .clear, in: Circle())

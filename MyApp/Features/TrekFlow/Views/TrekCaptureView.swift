@@ -81,7 +81,7 @@ struct TrekCaptureView: View {
         HStack(spacing: 0) {
             Button { dismiss() } label: {
                 Image(systemName: "xmark")
-                    .font(NewspaperFont.system(size: 13, weight: .semibold))
+                    .font(AppFont.system(size: 13, weight: .semibold))
                     .foregroundStyle(.white)
                     .frame(width: 32, height: 32)
                     .background(.black.opacity(0.35), in: Circle())
@@ -93,7 +93,7 @@ struct TrekCaptureView: View {
             .padding(.leading, 10)
             Spacer()
             Label(request.quest.map { "Quest · \($0.title)" } ?? "Log a find", systemImage: "flag")
-                .font(NewspaperFont.system(size: 13, weight: .semibold))
+                .font(AppFont.system(size: 13, weight: .semibold))
                 .foregroundStyle(.white)
                 .lineLimit(1)
                 .padding(.horizontal, 14)
@@ -108,7 +108,7 @@ struct TrekCaptureView: View {
     private var captureControls: some View {
         VStack(spacing: 0) {
             Label("Location attached · ±8 m", systemImage: "location")
-                .font(NewspaperFont.system(size: 12, weight: .medium))
+                .font(AppFont.system(size: 12, weight: .medium))
                 .foregroundStyle(.white)
                 .frame(width: 178, height: 28)
                 .background(.black.opacity(0.45), in: RoundedRectangle(cornerRadius: 13, style: .continuous))
@@ -142,7 +142,7 @@ struct TrekCaptureView: View {
             .padding(.top, 72)
             Spacer()
             Text("Capture first — add the details after.")
-                .font(NewspaperFont.system(size: 11))
+                .font(AppFont.system(size: 11))
                 .foregroundStyle(.white.opacity(0.55))
                 .padding(.bottom, 8)
         }
@@ -160,7 +160,7 @@ struct TrekCaptureView: View {
                 Button("Use Photo") { model.usePhoto() }
                     .fontWeight(.semibold)
             }
-            .font(NewspaperFont.system(size: 17))
+            .font(AppFont.system(size: 17))
             .foregroundStyle(.white)
             .padding(.horizontal, 28)
             .padding(.bottom, 92)
@@ -182,12 +182,12 @@ struct TrekCaptureView: View {
                     VStack(alignment: .leading, spacing: 4) {
                         Text(request.quest == nil ? "CHOOSE A CATEGORY" : "SUGGESTED FROM QUEST")
                             .font(.martian(11)).foregroundStyle(JourneyStyle.mapBody)
-                        Text(model.kind).font(NewspaperFont.system(size: 20, weight: .bold)).foregroundStyle(JourneyStyle.mapText)
+                        Text(model.kind).font(AppFont.system(size: 20, weight: .bold)).foregroundStyle(JourneyStyle.mapText)
                         Menu {
                             ForEach(model.kinds, id: \.self) { option in Button(option) { model.kind = option } }
                         } label: {
                             Label("Change", systemImage: "pencil")
-                                .font(NewspaperFont.system(size: 15, weight: .semibold))
+                                .font(AppFont.system(size: 15, weight: .semibold))
                                 .foregroundStyle(TrekColor.laterite)
                         }
                     }
@@ -201,14 +201,14 @@ struct TrekCaptureView: View {
                 .padding(.horizontal, 14)
                 .background(.white, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
                 TextField("Add a short note (optional)", text: $model.note)
-                    .font(NewspaperFont.system(size: 15))
+                    .font(AppFont.system(size: 15))
                     .foregroundStyle(JourneyStyle.mapText)
                     .padding(.horizontal, 14)
                     .frame(height: 52)
                     .background(.white, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
                     .overlay(RoundedRectangle(cornerRadius: 14, style: .continuous).stroke(Color.black.opacity(0.08)))
                 JourneyCapsuleButton(title: "Submit Finding", height: 56, fill: TrekColor.laterite,
-                                     font: NewspaperFont.system(size: 17, weight: .semibold), action: submit)
+                                     font: AppFont.system(size: 17, weight: .semibold), action: submit)
             }
             .padding(.horizontal, 20)
             .padding(.top, 8)
@@ -225,9 +225,9 @@ struct TrekCaptureView: View {
     // One line in the details card (icon, label, value).
     private func infoRow(_ symbol: String, _ label: String, _ value: String) -> some View {
         HStack(alignment: .top, spacing: 10) {
-            Image(systemName: symbol).font(NewspaperFont.system(size: 13)).foregroundStyle(Color(hex: 0x6B6357)).frame(width: 18)
-            Text(label).font(NewspaperFont.system(size: 13)).foregroundStyle(Color(hex: 0x6B6357)).frame(width: 70, alignment: .leading)
-            Text(value).font(NewspaperFont.system(size: 13, weight: .semibold)).foregroundStyle(JourneyStyle.mapText)
+            Image(systemName: symbol).font(AppFont.system(size: 13)).foregroundStyle(Color(hex: 0x6B6357)).frame(width: 18)
+            Text(label).font(AppFont.system(size: 13)).foregroundStyle(Color(hex: 0x6B6357)).frame(width: 70, alignment: .leading)
+            Text(value).font(AppFont.system(size: 13, weight: .semibold)).foregroundStyle(JourneyStyle.mapText)
                 .frame(maxWidth: .infinity, alignment: .leading)
         }
         .padding(.vertical, 10)
