@@ -18,6 +18,7 @@ struct ActiveTrekStage: View {
                 vm: vm,
                 scheduledTrekID: nil,
                 crew: run.crew,
+                isGroupTrek: run.pass.isGroup,
                 onClose: { onExit(vm.hasStarted ? .leave : .cancel) },
                 onEnded: { session in finish(session) }
             )

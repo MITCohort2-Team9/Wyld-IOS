@@ -38,13 +38,17 @@ final class AppState {
         scheduled.append(pass)
     }
 
-    // Edit plan: swaps in the changed pass.
+    // Edit plan: swaps in the changed pass. A trek already started from it picks up the new crew.
     func replaceScheduled(_ pass: TrekPlan) {
         if let i = scheduled.firstIndex(where: { $0.id == pass.id }) { scheduled[i] = pass }
+        if let activeRun, activeRun.pass.id == pass.id { activeRun.pass = pass }
     }
 
     // Number printed on the next trek ticket.
     func nextSerial() -> Int { 33 + scheduled.count }
+
+    // A trek invite link that was opened; shows "Join trek" over the app.
+    var openedInvite: TrekInvite?
 
     // The trek in progress. Kept when the person leaves the active screen so it can be resumed.
     var activeRun: TrekRun?

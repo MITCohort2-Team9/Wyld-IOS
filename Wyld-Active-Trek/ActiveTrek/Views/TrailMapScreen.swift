@@ -15,6 +15,9 @@ struct TrailMapScreen: View {
     var onExitToJourney: (() -> Void)? = nil
     /// Group trek crew (other members). Their positions are SIMULATED — see CrewSimulation.
     var crew: [CrewMember] = []
+    /// A group trek, even before anyone has joined from the invite link. Defaults to
+    /// "has a crew" for callers that only pass `crew`.
+    var isGroupTrek: Bool? = nil
     /// Embedded use (the WYLD app's trek flow): called by the back button instead of `dismiss()`.
     var onClose: (() -> Void)? = nil
     /// Embedded use: receives the finished session instead of this screen's own
@@ -39,6 +42,19 @@ struct TrailMapScreen: View {
     @State private var blockingTrek: TrekSession?
     @State private var showBackOnline = false
     @State private var wasOfflineDuringTrek = false
+    // Group trek
+    @State private var showsGroup = false
+    @State private var crewClock = Date.now
+    @State private var crewToast: CrewToast?
+    @State private var spreadDismissed = false
+    @State private var showSOS = false
+
+    /// A short message under the top bar (a ping sent, a sample reply, regroup set).
+    struct CrewToast: Equatable {
+        let id = UUID()
+        let text: String
+        let systemImage: String
+    }
 
     enum MapSelection: Equatable {
         case checkpoint(Int)
@@ -60,6 +76,7 @@ struct TrailMapScreen: View {
     }
 
     private var trail: Trail { vm.trail }
+    private var isGroup: Bool { isGroupTrek ?? !crew.isEmpty }
     private var prefs: MapPreferences { env.mapPreferences.preferences }
     private var isOnline: Bool { env.connectivity.isOnline }
 
@@ -160,6 +177,28 @@ struct TrailMapScreen: View {
         } message: {
             Text("End your trek on \(blockingTrek.flatMap { env.trails.trail(id: $0.trailID)?.name } ?? "another trail") before starting a new one.")
         }
+        .confirmationDialog("Emergency help", isPresented: $showSOS, titleVisibility: .visible) {
+            if let url = CrewSOS.emergencyCallURL {
+                Button("Call 112") { openURL(url) }
+            }
+            if let url = CrewSOS.messageURL(trailName: trail.name, location: env.location.lastLocation) {
+                Button("Text my location…") { openURL(url) }
+            }
+            Button("Cancel", role: .cancel) {}
+        } message: {
+            Text("Group sync isn’t connected yet, so WYLD can’t alert your crew by itself. Call 112 if anyone is in danger, or text your location to someone you choose.")
+        }
+        // Moves the simulated crew every few seconds while a group trek runs.
+        .task(id: vm.hasStarted && !crew.isEmpty) {
+            guard vm.hasStarted && !crew.isEmpty else { return }
+            while !Task.isCancelled {
+                try? await Task.sleep(for: .seconds(5))
+                crewClock = .now
+            }
+        }
+        .onChange(of: isSpreadOut) { _, spreadOut in if !spreadOut { spreadDismissed = false } }
+        .sensoryFeedback(.warning, trigger: isSpreadOut) { _, spreadOut in spreadOut }
+        .onChange(of: isGroup) { _, group in if !group { showsGroup = false } }
     }
 
     // MARK: - Map
@@ -270,6 +309,14 @@ struct TrailMapScreen: View {
                 }
             }
 
+            if isGroup, let point = vm.regroupPoint {
+                MapCircle(center: point.clCoordinate, radius: 30)
+                    .foregroundStyle(WyldColor.actionPrimary.opacity(0.14))
+                    .stroke(WyldColor.actionPrimary, lineWidth: 1.5)
+                Annotation("Regroup point", coordinate: point.clCoordinate) { RegroupPin() }
+                    .annotationTitles(.hidden)
+            }
+
             UserAnnotation { UserLocationPin() }
         }
         .mapStyle(mapStyle)
@@ -312,12 +359,34 @@ struct TrailMapScreen: View {
         (vm.session?.path ?? []).map(\.coordinate.clCoordinate)
     }
 
-    /// SIMULATED crew positions (group trek), hidden when the layer is off.
-    private var crewPositions: [CrewPosition] {
-        guard !crew.isEmpty, prefs.showGroupMembers else { return [] }
+    /// SIMULATED crew positions (group trek). They drift slowly while the trek runs.
+    private var liveCrewPositions: [CrewPosition] {
+        guard !crew.isEmpty else { return [] }
         return CrewSimulation.positions(crew: crew, progressMeters: vm.session?.routeProgressMeters ?? 0,
                                         geometry: vm.geometry, userLocation: env.location.lastLocation,
-                                        isMapped: trail.isMapped)
+                                        isMapped: trail.isMapped,
+                                        time: vm.hasStarted ? vm.elapsed(at: crewClock) : 0)
+    }
+
+    /// Crew pins on the map, hidden when the Group members layer is off.
+    private var crewPositions: [CrewPosition] {
+        prefs.showGroupMembers ? liveCrewPositions : []
+    }
+
+    /// The group is further apart than CrewSimulation.spreadThreshold during the trek.
+    private var isSpreadOut: Bool {
+        guard vm.hasStarted, let spread = CrewSimulation.spread(liveCrewPositions) else { return false }
+        return spread > CrewSimulation.spreadThreshold
+    }
+
+    private var showsSpreadWarning: Bool {
+        isSpreadOut && !spreadDismissed && vm.banner == nil && mode == .trail
+    }
+
+    /// Metres from you to the regroup point.
+    private var regroupDistance: Int? {
+        guard let point = vm.regroupPoint, let here = env.location.lastLocation else { return nil }
+        return Int(here.distance(from: point.location).rounded())
     }
 
     private var trailRegion: MKCoordinateRegion {
@@ -383,8 +452,16 @@ struct TrailMapScreen: View {
                 }
                 .transition(.move(edge: .top).combined(with: .opacity))
 
+                if let crewToast {
+                    InkToast(text: crewToast.text, systemImage: crewToast.systemImage)
+                        .transition(.move(edge: .top).combined(with: .opacity))
+                }
+
                 if let banner = vm.banner {
                     bannerView(banner)
+                        .transition(.move(edge: .top).combined(with: .opacity))
+                } else if showsSpreadWarning, let far = CrewSimulation.furthest(liveCrewPositions) {
+                    spreadWarning(far)
                         .transition(.move(edge: .top).combined(with: .opacity))
                 }
             }
@@ -393,6 +470,25 @@ struct TrailMapScreen: View {
         .padding(.top, 4)
         .animation(.spring(duration: 0.35), value: vm.banner)
         .animation(.spring(duration: 0.35), value: showBackOnline)
+        .animation(.spring(duration: 0.35), value: crewToast)
+        .animation(.spring(duration: 0.35), value: showsSpreadWarning)
+    }
+
+    /// "The group is spreading out" (sample positions).
+    private func spreadWarning(_ far: CrewPosition) -> some View {
+        AlertCard(
+            systemImage: "person.3.sequence", tint: WyldColor.statusWarning, tintSoft: WyldColor.statusWarningSoft,
+            title: "The group is spreading out",
+            message: "\(far.member.name) is \(CrewSimulation.relativeText(far.metersAhead)). Agree on a place to meet before you lose each other.",
+            detail: "Spread \(CrewSimulation.spread(liveCrewPositions) ?? 0) m · sample positions",
+            primaryTitle: vm.regroupPoint == nil ? "Set regroup point" : "Show regroup point",
+            secondaryTitle: "Dismiss",
+            onPrimary: {
+                if vm.regroupPoint == nil { setRegroupPoint() } else { showRegroupPoint() }
+                spreadDismissed = true
+            },
+            onSecondary: { spreadDismissed = true }
+        )
     }
 
     @ViewBuilder
@@ -451,12 +547,12 @@ struct TrailMapScreen: View {
         .padding(.trailing, 16)
         .padding(.top, 62)
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topTrailing)
-        .opacity(vm.banner == nil || !bannerCoversControls ? 1 : 0)
+        .opacity((vm.banner == nil && !showsSpreadWarning) || !bannerCoversControls ? 1 : 0)
     }
 
     private var bannerCoversControls: Bool {
         // The crew chip pushes every banner down into the controls column.
-        if !crew.isEmpty && mode == .trail { return true }
+        if isGroup && mode == .trail { return true }
         return switch vm.banner {
         case .offRoute, .restricted, .findingSubmitted: true
         default: false
@@ -473,7 +569,28 @@ struct TrailMapScreen: View {
             if vm.hasStarted { questPanel }
         } else if vm.hasStarted {
             VStack(spacing: 12) {
-                if !questsExpanded {
+                if !questsExpanded && isGroup {
+                    TrekGroupSwitch(showsGroup: $showsGroup, partySize: crew.count + 1)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .padding(.horizontal, 16)
+                        .transition(.move(edge: .bottom).combined(with: .opacity))
+                }
+                if !questsExpanded && showsGroup && isGroup {
+                    GroupStatusCard(
+                        positions: liveCrewPositions,
+                        crewCount: crew.count,
+                        isPaused: vm.isPaused,
+                        regroupDistance: regroupDistance,
+                        hasRegroupPoint: vm.regroupPoint != nil,
+                        onPing: sendPing,
+                        onSetRegroup: setRegroupPoint,
+                        onShowRegroup: showRegroupPoint,
+                        onClearRegroup: clearRegroupPoint,
+                        onSOS: { showSOS = true }
+                    )
+                    .padding(.horizontal, 16)
+                    .transition(.move(edge: .bottom).combined(with: .opacity))
+                } else if !questsExpanded {
                     TimelineView(.periodic(from: .now, by: 1)) { context in
                         ActiveStatsCard(
                             isRouteMapped: trail.isMapped,
@@ -567,13 +684,13 @@ struct TrailMapScreen: View {
         case .layers:
             MapLayersSheet(preferences: Binding(get: { env.mapPreferences.preferences },
                                                 set: { env.mapPreferences.preferences = $0 }),
-                           isGroupTrek: !crew.isEmpty,
+                           isGroupTrek: isGroup,
                            connectivity: env.connectivity)
                 .presentationDetents([.medium, .large])
                 .presentationCornerRadius(28)
                 .presentationBackground(WyldColor.bgSurface)
         case .crew:
-            CrewSheet(positions: crewPositions)
+            CrewSheet(positions: liveCrewPositions)
                 .presentationDetents([.medium, .large])
                 .presentationCornerRadius(28)
                 .presentationBackground(WyldColor.bgSurface)
@@ -669,6 +786,65 @@ struct TrailMapScreen: View {
             onEnded(ended)
         } else {
             endedSession = ended
+        }
+    }
+
+    // MARK: - Group trek actions
+
+    /// Sends a quick message to the crew (SAMPLE: shown here, then a sample reply).
+    private func sendPing(_ ping: CrewPing) {
+        guard let first = crew.first else {
+            showCrewToast("No one has joined yet · share your invite link", systemImage: "link")
+            return
+        }
+        showCrewToast("“\(ping.title)” sent to crew · sample", systemImage: ping.systemImage)
+        Task {
+            try? await Task.sleep(for: .seconds(3))
+            showCrewToast("\(first.name): \(ping.sampleReply) · sample", systemImage: "bubble.left.fill")
+        }
+    }
+
+    /// Drops the regroup point where you are (or, before a GPS fix, at your place on the route).
+    private func setRegroupPoint() {
+        let point: Coordinate?
+        if let here = env.location.lastLocation {
+            point = Coordinate(here.coordinate)
+        } else if trail.isMapped {
+            point = vm.geometry.coordinate(atDistance: vm.session?.routeProgressMeters ?? 0)
+        } else {
+            point = nil
+        }
+        guard let point else {
+            showCrewToast("Waiting for GPS to set a regroup point", systemImage: "location.slash")
+            return
+        }
+        withAnimation(.spring(duration: 0.35)) { vm.regroupPoint = point }
+        showCrewToast("Regroup point set here", systemImage: "flag.fill")
+    }
+
+    private func showRegroupPoint() {
+        guard let point = vm.regroupPoint else { return }
+        // The bottom half of the screen is under the crew card, so the map is centred
+        // a little south of the point: the flag lands in the clear upper part.
+        let span: CLLocationDistance = 600
+        let center = CLLocationCoordinate2D(latitude: point.latitude - span * 0.22 / 111_000, longitude: point.longitude)
+        withAnimation(.easeInOut(duration: 0.5)) {
+            camera = .region(MKCoordinateRegion(center: center, latitudinalMeters: span, longitudinalMeters: span))
+        }
+    }
+
+    private func clearRegroupPoint() {
+        withAnimation(.spring(duration: 0.35)) { vm.regroupPoint = nil }
+        showCrewToast("Regroup point cleared", systemImage: "flag.slash")
+    }
+
+    /// Shows a crew message for 3 seconds (a newer one replaces it).
+    private func showCrewToast(_ text: String, systemImage: String) {
+        let toast = CrewToast(text: text, systemImage: systemImage)
+        crewToast = toast
+        Task {
+            try? await Task.sleep(for: .seconds(3))
+            if crewToast?.id == toast.id { crewToast = nil }
         }
     }
 

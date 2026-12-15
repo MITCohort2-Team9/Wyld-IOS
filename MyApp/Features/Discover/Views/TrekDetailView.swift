@@ -309,7 +309,7 @@ struct TrekDetailView: View {
             HStack(spacing: 0) {
                 TrekStatBlock(value: trek.distanceLabel, label: trek.facts.isMapped ? "One way" : "Distance")
                 divider
-                TrekStatBlock(value: trek.durationLabel, label: trek.facts.durationText.contains("one way") ? "Time, one way" : "Time, return").padding(.leading, 12)
+                TrekStatBlock(value: trek.durationLabel, label: "Time").padding(.leading, 12)
                 divider
                 TrekStatBlock(value: trek.climbValue, label: trek.climbLabel).padding(.leading, 12)
                 divider

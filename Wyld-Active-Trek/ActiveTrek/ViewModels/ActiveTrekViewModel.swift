@@ -50,6 +50,9 @@ final class ActiveTrekViewModel {
     private(set) var offRouteMeters = 0
     /// Increments on events that deserve a haptic (checkpoint reached etc.).
     private(set) var hapticEvent = 0
+    /// Group trek: where the crew should meet up (set from the Group panel). Kept while
+    /// the trek runs, so leaving and reopening the map doesn't lose it.
+    var regroupPoint: Coordinate?
 
     @ObservationIgnored private unowned let environment: AppEnvironment
     @ObservationIgnored private var consecutiveOffRouteFixes = 0
@@ -126,6 +129,7 @@ final class ActiveTrekViewModel {
     /// Explicit Start Trek. Requires location permission to have been granted.
     func start(scheduledTrekID: UUID? = nil) {
         guard location.isAuthorized, !hasStarted else { return }
+        regroupPoint = nil
         let now = Date.now
         var quests = trail.questTemplates
         for i in quests.indices where quests[i].checkpointIndex != nil {
@@ -213,6 +217,7 @@ final class ActiveTrekViewModel {
     func resetAfterFinish() {
         guard session?.status.isFinished == true else { return }
         session = nil
+        regroupPoint = nil
     }
 
     /// Restores an unfinished trek after relaunch.

@@ -3,6 +3,8 @@ import SwiftUI
 // Two-option segmented control with a sliding white thumb ("Just me" / "Group trek").
 struct WhoIsGoingControl: View {
     @Binding var isGroup: Bool
+    // For the dark My Journey screens.
+    var onDark = false
     @Namespace private var thumb
 
     var body: some View {
@@ -11,7 +13,7 @@ struct WhoIsGoingControl: View {
             option("Group trek", selected: isGroup) { isGroup = true }
         }
         .padding(3)
-        .background(Color.wyld.surfaceMuted, in: Capsule())
+        .background(onDark ? Color.white.opacity(0.10) : Color.wyld.surfaceMuted, in: Capsule())
         .sensoryFeedback(.selection, trigger: isGroup)
     }
 
@@ -22,7 +24,7 @@ struct WhoIsGoingControl: View {
         } label: {
             Text(title)
                 .font(AppFont.system(size: 14, weight: selected ? .semibold : .regular))
-                .foregroundStyle(selected ? Color.wyld.textPrimary : Color.wyld.textSecondary)
+                .foregroundStyle(selected ? JourneyStyle.ink : (onDark ? JourneyStyle.text.opacity(0.7) : Color.wyld.textSecondary))
                 .frame(maxWidth: .infinity).frame(height: 36)
                 .background {
                     if selected {

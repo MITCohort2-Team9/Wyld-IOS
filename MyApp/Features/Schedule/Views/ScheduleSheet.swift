@@ -7,17 +7,21 @@ struct ScheduleSheet: View {
     let onConfirm: (TrekPlan) -> Void
 
     @Environment(AppState.self) private var appState
+    @Environment(UserProfile.self) private var profile
     // The sheet's choices live in the view model.
     @State private var model: ScheduleViewModel
 
     // The initial values prefill the sheet when editing an existing plan (My Journey › Edit plan).
     init(trek: Trek, initialRoute: Int, initialDate: Date? = nil, initialTime: String? = nil, initialGroup: Bool? = nil,
-         onConfirm: @escaping (TrekPlan) -> Void) {
+         initialCrew: [String]? = nil, planID: UUID? = nil, onConfirm: @escaping (TrekPlan) -> Void) {
         self.trek = trek
         self.onConfirm = onConfirm
         _model = State(initialValue: ScheduleViewModel(trek: trek, initialRoute: initialRoute, initialDate: initialDate,
-                                                       initialTime: initialTime, initialGroup: initialGroup))
+                                                       initialTime: initialTime, initialGroup: initialGroup,
+                                                       initialCrew: initialCrew, planID: planID))
     }
+
+    @State private var editingCrew = false
 
     var body: some View {
         ScrollView {
@@ -56,7 +60,13 @@ struct ScheduleSheet: View {
                 VStack(spacing: 0) {
                     row("Meet point", value: trek.meetPoint)
                     Divider().padding(.leading, 16)
-                    row("Crew", value: model.isGroup ? "You + 3 invited" : "Just you")
+                    if model.isGroup {
+                        Button { editingCrew = true } label: { rowLabel("Crew", value: model.crewSummary) }
+                            .buttonStyle(.plain)
+                            .accessibilityHint("Shows your invite link")
+                    } else {
+                        row("Crew", value: "Just you")
+                    }
                     Divider().padding(.leading, 16)
                     Menu {
                         ForEach(["Evening before", "Morning of", "None"], id: \.self) { option in
@@ -82,6 +92,12 @@ struct ScheduleSheet: View {
         .presentationDetents([.large])
         .presentationDragIndicator(.visible)
         .presentationCornerRadius(28)
+        .sheet(isPresented: $editingCrew) {
+            CrewEditorSheet(names: TrekPlan.cleanCrew(model.crewNames),
+                            invite: model.invite(host: profile.name, serial: appState.nextSerial())) { names in
+                model.crewNames = names
+            }
+        }
     }
 
     // Subtitle under the heading: the route picked on the trail page, with "Change".

@@ -50,16 +50,26 @@ struct CrewPosition: Identifiable, Hashable {
 }
 
 enum CrewSimulation {
-    /// Fixed offsets (m along the route) so the layout is stable and repeatable.
-    private static let offsets: [Double] = [-140, 85, -260, 40, -60]
+    /// Base offsets (m along the route) so the layout is stable and repeatable.
+    private static let offsets: [Double] = [-140, 85, -180, 40, -60]
+    /// How far each member drifts either side of their base offset over a few minutes,
+    /// so "ahead / behind" changes and the group can spread out (then close up again).
+    private static let drifts: [Double] = [60, 50, 150, 35, 70]
+    private static let driftPeriod: Double = 240
     private static let statuses = ["Taking photos", "Walking", "Resting", "Walking", "Looking at the map"]
+
+    /// Gap (m along the route) at which the group counts as spread out.
+    static let spreadThreshold = 300
 
     /// SIMULATED positions for `crew`. On a mapped trail they spread along the
     /// route around your progress; on a GPS-only trail they sit around you.
+    /// `time` (seconds on the trail) makes them drift slowly; 0 gives the base layout.
     static func positions(crew: [CrewMember], progressMeters: Double, geometry: RouteGeometry,
-                          userLocation: CLLocation?, isMapped: Bool) -> [CrewPosition] {
+                          userLocation: CLLocation?, isMapped: Bool, time: TimeInterval = 0) -> [CrewPosition] {
         crew.enumerated().compactMap { i, member in
+            let phase = Double(i) * 1.3
             let offset = offsets[i % offsets.count]
+                + drifts[i % drifts.count] * sin(time / driftPeriod * 2 * .pi + phase) - drifts[i % drifts.count] * sin(phase)
             if isMapped {
                 let along = min(max(progressMeters + offset, 0), geometry.length)
                 let c = geometry.coordinate(atDistance: along)
@@ -83,6 +93,19 @@ enum CrewSimulation {
     static func relativeText(_ meters: Int) -> String {
         if abs(meters) < 25 { return "with you" }
         return meters > 0 ? "\(meters) m ahead" : "\(-meters) m behind"
+    }
+
+    /// How far apart the group is: from whoever is furthest behind to whoever is furthest
+    /// ahead, counting you (at 0). nil when no one's position is known.
+    static func spread(_ positions: [CrewPosition]) -> Int? {
+        guard !positions.isEmpty else { return nil }
+        let all = positions.map(\.metersAhead) + [0]
+        return (all.max() ?? 0) - (all.min() ?? 0)
+    }
+
+    /// The member furthest from you, for the spread warning.
+    static func furthest(_ positions: [CrewPosition]) -> CrewPosition? {
+        positions.max { abs($0.metersAhead) < abs($1.metersAhead) }
     }
 }
 

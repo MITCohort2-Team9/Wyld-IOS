@@ -9,7 +9,8 @@ final class TrekRun: Identifiable {
     enum Stage: Hashable { case trek, review, reveal, card, wrapped }
 
     let id = UUID()
-    let pass: TrekPlan
+    // Updated when the crew is changed on the pass (Just me / Group trek, crew names).
+    var pass: TrekPlan
     var stage: Stage = .trek
     // Start trek has been tapped on the trail card (the trek is running or paused).
     var hasStarted = false

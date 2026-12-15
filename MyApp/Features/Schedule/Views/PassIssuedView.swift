@@ -22,7 +22,7 @@ struct PassIssuedView: View {
         if let eve = Calendar.current.date(byAdding: .day, value: -1, to: scheduled.date) {
             out.append("Reminder set for \(eve.formatted(.dateTime.weekday(.abbreviated).day().month(.abbreviated))), 7:00 PM")
         }
-        if scheduled.crewLabel != "Just you" { out.append("3 invites sent with this ticket") }
+        if scheduled.isGroup { out.append("Invite your crew with the link on your pass") }
         return out
     }
 

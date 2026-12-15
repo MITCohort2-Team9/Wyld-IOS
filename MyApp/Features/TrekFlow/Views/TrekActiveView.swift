@@ -42,8 +42,8 @@ struct TrekActiveView: View {
             // Tabs + stats card sit 12 pt above the collapsed panel; they fade and lift as it opens.
             VStack(alignment: .leading, spacing: 10) {
                 Spacer()
-                modeSwitch
-                if mode == 0 { statsCard } else { groupCard }
+                if !run.crew.isEmpty { modeSwitch }
+                if mode == 0 || run.crew.isEmpty { statsCard } else { groupCard }
                 Color.clear.frame(height: TrekQuestPanel.collapsed + 2)
             }
             .ignoresSafeArea(edges: .bottom)
@@ -122,7 +122,7 @@ struct TrekActiveView: View {
     // Trek / Group tabs.
     private var modeSwitch: some View {
         HStack(spacing: 0) {
-            ForEach(Array(["Trek", "Group · 4"].enumerated()), id: \.offset) { i, title in
+            ForEach(Array(["Trek", "Group · \(run.crew.count + 1)"].enumerated()), id: \.offset) { i, title in
                 Button { withAnimation(.snappy) { mode = i } } label: {
                     Text(title)
                         .font(AppFont.system(size: 14, weight: .semibold))
@@ -189,8 +189,9 @@ struct TrekActiveView: View {
     // Group view (sample data).
     private var groupCard: some View {
         VStack(alignment: .leading, spacing: 10) {
-            Text("GROUP · EXAMPLE").font(.martian(11, semibold: true)).foregroundStyle(JourneyStyle.mapBody)
-            ForEach([("You", "On the trail · sharing"), ("Aarav", "120 m ahead"), ("Neha", "With you"), ("Rohan", "Not sharing")], id: \.0) { name, status in
+            Text("GROUP · SAMPLE POSITIONS").font(.martian(11, semibold: true)).foregroundStyle(JourneyStyle.mapBody)
+            ForEach(Array(groupRows.enumerated()), id: \.offset) { _, row in
+                let (name, status) = row
                 HStack {
                     Text(name).font(AppFont.system(size: 15, weight: .semibold)).foregroundStyle(JourneyStyle.mapText)
                     Spacer()
@@ -203,6 +204,13 @@ struct TrekActiveView: View {
         .background(.white, in: RoundedRectangle(cornerRadius: 24, style: .continuous))
         .shadow(color: .black.opacity(0.12), radius: 14, y: 4)
         .frame(maxWidth: .infinity)
+    }
+
+    // You, then each crew member with a sample status (at most four rows fit the card).
+    private var groupRows: [(String, String)] {
+        let statuses = ["120 m ahead", "With you", "80 m behind"]
+        let others = run.crew.prefix(3).enumerated().map { i, member in (member.name, statuses[i % statuses.count]) }
+        return [("You", "On the trail · sharing")] + others
     }
 
     // One stat: label and value.
