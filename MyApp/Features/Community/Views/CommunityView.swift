@@ -1,7 +1,8 @@
 import SwiftUI
 
-// The Community tab (Figma CO/8.1, extended): trekkers' stories, group treks to join, expeditions
-// that collect nature data for researchers, and multi-week challenges.
+// The Community tab (Figma CO/8.1, extended): group treks to join, expeditions that collect nature
+// data for researchers, and multi-week challenges. There is no stories feed: WYLD isn't a social
+// app. A trekker's posts live on their profile.
 struct CommunityView: View {
     @Environment(AppState.self) private var appState
     @Environment(CommunityStore.self) private var store
@@ -16,7 +17,6 @@ struct CommunityView: View {
                     CommunitySegmentedControl(selection: $store.section)
                     Group {
                         switch store.section {
-                        case .stories: CommunityStoriesSection()
                         case .treks: CommunityTreksSection()
                         case .expeditions: CommunityExpeditionsSection()
                         case .challenges: CommunityChallengesSection()
@@ -51,7 +51,6 @@ struct CommunityView: View {
     // The blurred photo behind the tab follows the section.
     private var backdrop: String {
         switch store.section {
-        case .stories: "Photos/harishchandragad-2"
         case .treks: "Photos/rajmachi-fort-1"
         case .expeditions: "Photos/andharban-2"
         case .challenges: "Photos/rajgad-fort-2"
@@ -110,105 +109,9 @@ struct CommunitySegmentedControl: View {
     }
 }
 
-// MARK: - Stories
+// MARK: - Posts
 
-struct CommunityStoriesSection: View {
-    @Environment(CommunityStore.self) private var store
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: 22) {
-            ImpactCard(story: CommunitySamples.impact)
-            VStack(alignment: .leading, spacing: 10) {
-                CommunitySectionHeader(title: "Trekkers to follow", subtitle: "Leaders and verified experts near Pune")
-                ScrollView(.horizontal) {
-                    HStack(spacing: 10) {
-                        ForEach(CommunitySamples.trekkers) { t in
-                            TrekkerFollowCard(trekker: t)
-                        }
-                    }
-                    .padding(.horizontal, TabHeader.leading)
-                }
-                .scrollIndicators(.hidden)
-                .padding(.horizontal, -TabHeader.leading)
-            }
-            CommunitySectionHeader(title: "From the trail")
-            ForEach(Array(store.feed.enumerated()), id: \.element.id) { i, story in
-                StoryCard(story: story)
-                if i == 1 { NeedsIDTeaser() }
-            }
-        }
-    }
-}
-
-// Avatar card in the "Trekkers to follow" rail.
-struct TrekkerFollowCard: View {
-    let trekker: Trekker
-    @Environment(CommunityStore.self) private var store
-
-    var body: some View {
-        VStack(spacing: 6) {
-            Button { store.path.append(.trekker(trekker.id)) } label: {
-                VStack(spacing: 6) {
-                    TrekkerAvatar(trekker: trekker, size: 58)
-                    Text(trekker.shortName)
-                        .font(NewspaperFont.system(size: 14))
-                        .foregroundStyle(CommunityColor.ink)
-                        .lineLimit(1)
-                    Text(trekker.role.label ?? "Explorer")
-                        .font(NewspaperFont.system(size: 11))
-                        .foregroundStyle(trekker.role.isExpert ? CommunityColor.nature : CommunityColor.inkSoft)
-                        .lineLimit(1)
-                    Text("\(StatTile.compact(store.followers(of: trekker))) followers")
-                        .font(NewspaperFont.system(size: 11))
-                        .foregroundStyle(CommunityColor.muted)
-                }
-            }
-            .buttonStyle(.plain)
-            FollowButton(trekkerID: trekker.id, compact: true)
-        }
-        .frame(width: 128)
-        .padding(.vertical, 12)
-        .background(RoundedRectangle(cornerRadius: 18, style: .continuous).fill(CommunityColor.card))
-        .overlay(RoundedRectangle(cornerRadius: 18, style: .continuous).strokeBorder(CommunityColor.line, lineWidth: 1))
-    }
-}
-
-// The reward people remember: what their find led to.
-struct ImpactCard: View {
-    let story: ImpactStory
-
-    var body: some View {
-        HStack(alignment: .top, spacing: 12) {
-            TrekPhotoView(imageName: story.photo)
-                .frame(width: 76, height: 96)
-                .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
-            VStack(alignment: .leading, spacing: 6) {
-                Text("YOUR IMPACT").wyldLabelStyle(CommunityColor.nature, size: 11)
-                Text(story.headline)
-                    .font(WyldType.display(18, relativeTo: .headline))
-                    .foregroundStyle(CommunityColor.ink)
-                    .fixedSize(horizontal: false, vertical: true)
-                Text(story.detail)
-                    .font(NewspaperFont.system(size: 13))
-                    .foregroundStyle(CommunityColor.inkSoft)
-                    .fixedSize(horizontal: false, vertical: true)
-                Label(story.usedBy, systemImage: "doc.text.magnifyingglass")
-                    .font(NewspaperFont.system(size: 12))
-                    .foregroundStyle(CommunityColor.nature)
-            }
-        }
-        .communityCard()
-        .overlay(alignment: .topTrailing) {
-            VintageStamp(title: "First", subtitle: "since 2011", color: CommunityColor.nature, angle: 8)
-                .scaleEffect(0.7)
-                .offset(x: 6, y: -14)
-                .accessibilityHidden(true)
-        }
-        .accessibilityElement(children: .combine)
-    }
-}
-
-// A trek story (Figma CO/8.1 card): author over the photo, title and stats at the bottom of it,
+// A trek post, shown on the trekker's profile (Figma CO/8.1 card): author over the photo, title and stats at the bottom of it,
 // then the caption, the finds logged and the actions.
 struct StoryCard: View {
     let story: TrekStory
@@ -322,26 +225,6 @@ struct StoryCard: View {
         .background(CommunityColor.card)
         .clipShape(RoundedRectangle(cornerRadius: 20, style: .continuous))
         .overlay(RoundedRectangle(cornerRadius: 20, style: .continuous).strokeBorder(CommunityColor.line, lineWidth: 1))
-    }
-}
-
-// "Can you name this?" — the Needs ID feed, teased inside the stories.
-struct NeedsIDTeaser: View {
-    @Environment(CommunityStore.self) private var store
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: 10) {
-            CommunitySectionHeader(title: "Can you name these?", subtitle: "Finds that still need an ID",
-                                   action: ("All", { store.section = .expeditions }))
-            ScrollView(.horizontal) {
-                HStack(spacing: 10) {
-                    ForEach(CommunitySamples.needsID) { NeedsIDTile(find: $0) }
-                }
-                .padding(.horizontal, TabHeader.leading)
-            }
-            .scrollIndicators(.hidden)
-            .padding(.horizontal, -TabHeader.leading)
-        }
     }
 }
 

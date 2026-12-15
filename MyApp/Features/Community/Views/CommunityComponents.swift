@@ -137,6 +137,25 @@ struct RoleBadge: View {
     }
 }
 
+// Filter chip styled like the segmented control above it: the selected chip is the white
+// thumb with a soft shadow, the others sit on the same light track. No outline.
+struct CommunityFilterChip: View {
+    let label: String
+    var selected = false
+
+    var body: some View {
+        Text(label)
+            .font(NewspaperFont.system(size: 14))
+            .foregroundStyle(selected ? CommunityColor.ink : CommunityColor.inkSoft)
+            .padding(.horizontal, 14)
+            .frame(height: 34)
+            .background {
+                Capsule().fill(selected ? CommunityColor.card : CommunityColor.segmentFill)
+                    .shadow(color: .black.opacity(selected ? 0.1 : 0), radius: 3, y: 1)
+            }
+    }
+}
+
 // Follow / Following capsule.
 struct FollowButton: View {
     let trekkerID: String

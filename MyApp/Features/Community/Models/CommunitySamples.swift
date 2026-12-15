@@ -71,14 +71,6 @@ enum CommunitySamples {
                   cheers: 198, comments: 22),
     ]
 
-    // The Impact story the person sees for their own find.
-    static let impact = ImpactStory(
-        id: "i1",
-        headline: "Your Blue Mormon on Andharban was the first record on that stretch since 2011.",
-        detail: "Dr. Ira Deshpande confirmed it, and it's now in the Western Ghats butterfly survey.",
-        photo: "Finds/find-andharban-2",
-        usedBy: "Used in 1 study")
-
     // MARK: Group treks
 
     static let openTreks: [OpenTrek] = [

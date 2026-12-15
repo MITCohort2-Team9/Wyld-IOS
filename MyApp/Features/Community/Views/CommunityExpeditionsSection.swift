@@ -10,15 +10,13 @@ struct CommunityExpeditionsSection: View {
             VStack(alignment: .leading, spacing: 10) {
                 EditorialHeader(kicker: "Trails for a cause", title: "Trek for nature", size: 30)
                 Text("Walk the trail, log what lives there. Ecologists and geologists use what you record to see how each trail is changing.")
-                    .font(NewspaperFont.system(size: 15))
-                    .foregroundStyle(CommunityColor.inkSoft)
+                    .font(NewspaperFont.system(size: 16))
+                    .foregroundStyle(CommunityColor.ink)
+                    .lineSpacing(3)
                     .fixedSize(horizontal: false, vertical: true)
-                // KPI row (dataviz: stat tiles, not a chart).
-                StatTileRow {
-                    StatTile(label: "Records this season", value: 3_226)
-                    StatTile(label: "Notable sightings", value: 38)
-                    StatTile(label: "Used in studies", value: 4)
-                }
+                // Figures as a quiet strip, not raised boxes, so the intro above stays the thing you read.
+                NatureFigures(items: [("3,226", "records this season"), ("38", "notable sightings"), ("4", "used in studies")])
+                    .padding(.top, 4)
             }
 
             VStack(alignment: .leading, spacing: 12) {
@@ -56,6 +54,38 @@ struct CommunityExpeditionsSection: View {
 
             FieldCodeCard()
         }
+    }
+}
+
+// Season figures under the intro: plain numbers between hairlines, no cards.
+struct NatureFigures: View {
+    let items: [(value: String, label: String)]
+
+    var body: some View {
+        HStack(alignment: .top, spacing: 0) {
+            ForEach(items.indices, id: \.self) { i in
+                if i > 0 {
+                    Rectangle().fill(CommunityColor.line).frame(width: 1).padding(.horizontal, 12)
+                }
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(items[i].value)
+                        .font(WyldType.display(22, relativeTo: .title3))
+                        .foregroundStyle(CommunityColor.ink)
+                        .monospacedDigit()
+                    Text(items[i].label)
+                        .font(NewspaperFont.system(size: 12))
+                        .foregroundStyle(CommunityColor.inkSoft)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .accessibilityElement(children: .ignore)
+                .accessibilityLabel("\(items[i].value) \(items[i].label)")
+            }
+        }
+        .fixedSize(horizontal: false, vertical: true)
+        .padding(.vertical, 10)
+        .overlay(alignment: .top) { Rectangle().fill(CommunityColor.line).frame(height: 1) }
+        .overlay(alignment: .bottom) { Rectangle().fill(CommunityColor.line).frame(height: 1) }
     }
 }
 

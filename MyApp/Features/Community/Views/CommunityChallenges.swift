@@ -200,72 +200,78 @@ struct ChallengeDetailView: View {
 
 // MARK: - Trekker profile
 
-// Someone's public page: who they are, follow, their upcoming treks you can join, contributions, stories.
+// Someone else's profile, laid out like your own (ProfileView): back · "Profile", photo, name,
+// role and follower count (count only: no following count, no list of who follows), then
+// treks and km, what their treks gave back to nature, groups you can join, and their posts.
 struct TrekkerProfileView: View {
     let trekker: Trekker
     @Environment(CommunityStore.self) private var store
-    @Environment(\.dismiss) private var dismiss
 
     var body: some View {
-        let stories = CommunitySamples.stories.filter { $0.authorID == trekker.id }
+        let posts = CommunitySamples.stories.filter { $0.authorID == trekker.id }
         let upcoming = store.openTreks(hostedBy: trekker.id)
         let leading = CommunitySamples.expeditions.filter { $0.leadID == trekker.id }
         ScrollView {
-            VStack(alignment: .leading, spacing: 22) {
-                VStack(spacing: 10) {
-                    TrekkerAvatar(trekker: trekker, size: 96)
-                    Text(trekker.name)
-                        .font(WyldType.display(28, relativeTo: .title))
-                        .foregroundStyle(CommunityColor.ink)
-                        .accessibilityAddTraits(.isHeader)
-                    RoleBadge(role: trekker.role)
-                    Label(trekker.homeBase, systemImage: "location").font(NewspaperFont.system(size: 13)).foregroundStyle(CommunityColor.inkSoft)
+            VStack(spacing: 0) {
+                VStack(spacing: 12) {
+                    ProfileIdentity(name: trekker.name, badgeSymbol: trekker.role.symbol,
+                                    badgeText: badgeText, followers: store.followers(of: trekker)) {
+                        TrekkerAvatar(trekker: trekker, size: 112)
+                    }
+                    Label(trekker.homeBase, systemImage: "location")
+                        .font(NewspaperFont.system(size: 13))
+                        .foregroundStyle(ProfileStyle.muted)
                     Text(trekker.bio)
                         .font(NewspaperFont.system(size: 15))
-                        .foregroundStyle(CommunityColor.ink)
+                        .foregroundStyle(ProfileStyle.text)
                         .multilineTextAlignment(.center)
                         .fixedSize(horizontal: false, vertical: true)
+                        .padding(.horizontal, 24)
                     FollowButton(trekkerID: trekker.id)
                 }
-                .frame(maxWidth: .infinity)
-                .padding(.top, 50)
+                .padding(.top, 24)
 
-                StatTileRow {
-                    StatTile(label: "Followers", value: store.followers(of: trekker))
-                    StatTile(label: "Treks", value: trekker.treksDone)
-                    StatTile(label: "Km walked", value: trekker.kmWalked)
-                }
-                VStack(alignment: .leading, spacing: 10) {
-                    CommunitySectionHeader(title: "For nature", subtitle: "What \(trekker.firstName)'s treks have given back")
-                    StatTileRow {
-                        StatTile(label: "Records logged", value: trekker.recordsLogged)
-                        if trekker.role.isExpert {
-                            StatTile(label: "IDs confirmed", value: trekker.idsConfirmed)
+                VStack(alignment: .leading, spacing: 16) {
+                    ProfileStatsCard(items: [("Treks", trekker.treksDone.formatted()),
+                                             ("Km walked", trekker.kmWalked.formatted())])
+                    VStack(alignment: .leading, spacing: 10) {
+                        CommunitySectionHeader(title: "For nature", subtitle: "What \(trekker.firstName)'s treks have given back")
+                        ProfileStatsCard(items: [("Records logged", trekker.recordsLogged.formatted())]
+                                         + (trekker.role.isExpert ? [("IDs confirmed", trekker.idsConfirmed.formatted())] : []))
+                    }
+                    .padding(.top, 8)
+
+                    if !upcoming.isEmpty || !leading.isEmpty {
+                        VStack(alignment: .leading, spacing: 12) {
+                            CommunitySectionHeader(title: "Trek with \(trekker.firstName)", subtitle: "Upcoming groups you can join")
+                            ForEach(upcoming) { OpenTrekCard(openTrek: $0) }
+                            ForEach(leading) { ExpeditionCard(expedition: $0) }
                         }
+                        .padding(.top, 8)
+                    }
+                    if !posts.isEmpty {
+                        VStack(alignment: .leading, spacing: 12) {
+                            CommunitySectionHeader(title: "Posts")
+                            ForEach(posts) { StoryCard(story: $0) }
+                        }
+                        .padding(.top, 8)
                     }
                 }
-
-                if !upcoming.isEmpty || !leading.isEmpty {
-                    VStack(alignment: .leading, spacing: 12) {
-                        CommunitySectionHeader(title: "Trek with \(trekker.firstName)", subtitle: "Upcoming groups you can join")
-                        ForEach(upcoming) { OpenTrekCard(openTrek: $0) }
-                        ForEach(leading) { ExpeditionCard(expedition: $0) }
-                    }
-                }
-                if !stories.isEmpty {
-                    VStack(alignment: .leading, spacing: 12) {
-                        CommunitySectionHeader(title: "Stories")
-                        ForEach(stories) { StoryCard(story: $0) }
-                    }
-                }
+                .padding(.horizontal, 16)
+                .padding(.top, 24)
+                .padding(.bottom, 40)
             }
-            .padding(.horizontal, 20)
-            .padding(.bottom, 40)
         }
         .scrollIndicators(.hidden)
-        .background { PhotoBackdrop(photoName: stories.first?.photo ?? "Photos/visapur-fort-1") }
-        .overlay(alignment: .topLeading) { ExploreGlassBackButton { dismiss() }.padding(.leading, 16) }
+        .safeAreaInset(edge: .top, spacing: 0) { ProfileTopBar() }
+        .background { OnboardingArtworkBackground() }
         .toolbar(.hidden, for: .navigationBar)
         .swipeBackEnabled()
+    }
+
+    // "Verified herpetologist", "Trail leader" or "Explorer".
+    private var badgeText: String {
+        guard let label = trekker.role.label else { return "Explorer" }
+        return trekker.role.isExpert ? "Verified \(label.lowercased())" : label
     }
 }

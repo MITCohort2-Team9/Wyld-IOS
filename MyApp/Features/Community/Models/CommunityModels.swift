@@ -123,15 +123,6 @@ enum FindKind: String, Hashable, CaseIterable {
     }
 }
 
-// "Your find on Visapur was the first record of X there since 2009."
-struct ImpactStory: Identifiable, Hashable {
-    let id: String
-    let headline: String
-    let detail: String
-    let photo: String
-    let usedBy: String
-}
-
 // MARK: - Group treks
 
 // A group trek on an upcoming date that others can join (open) or ask to join (on request).

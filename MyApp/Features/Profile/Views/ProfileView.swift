@@ -36,13 +36,12 @@ struct SymbolChip: View {
     }
 }
 
-// The Profile (opened from the avatar on every main tab): photo, name, level, interests,
-// Achievements, then "Your World, Discovered" — nothing else.
+// The Profile (opened from the avatar on every main tab): photo, name, level, followers, interests,
+// treks and km, Achievements, then "Your World, Discovered". Someone else's profile
+// (TrekkerProfileView) uses the same header and stats card.
 struct ProfileView: View {
     @Environment(AppState.self) private var appState
     @Environment(UserProfile.self) private var profile
-    @Environment(\.dismiss) private var dismiss
-
     @State private var showWorld = false
     @State private var showAchievements = false
     @State private var showSettings = false
@@ -57,6 +56,8 @@ struct ProfileView: View {
                 interests
                     .padding(.top, 20)
                 VStack(spacing: 16) {
+                    ProfileStatsCard(items: [("Treks", "\(summary.adventures)"),
+                                             ("Km walked", "\(Int(summary.distanceKm.rounded()))")])
                     achievements
                     worldCard
                 }
@@ -66,7 +67,9 @@ struct ProfileView: View {
             }
         }
         .scrollIndicators(.hidden)
-        .safeAreaInset(edge: .top, spacing: 0) { topBar }
+        .safeAreaInset(edge: .top, spacing: 0) {
+            ProfileTopBar(trailing: ("gearshape", "Settings", { showSettings = true }))
+        }
         .background { OnboardingArtworkBackground() }
         .toolbar(.hidden, for: .navigationBar)
         .toolbar(.hidden, for: .tabBar)
@@ -83,46 +86,13 @@ struct ProfileView: View {
         #endif
     }
 
-    // Back, title and settings.
-    private var topBar: some View {
-        HStack {
-            PhotoGlassButton(systemImage: WYLDIcon.back.sfSymbol, tint: ProfileStyle.symbol) { dismiss() }
-                .accessibilityLabel("Back")
-            Spacer()
-            Text("Profile")
-                .font(WyldType.display(22, relativeTo: .title3))
-                .foregroundStyle(ProfileStyle.text)
-                .accessibilityAddTraits(.isHeader)
-            Spacer()
-            PhotoGlassButton(systemImage: "gearshape", tint: ProfileStyle.symbol) { showSettings = true }
-                .accessibilityLabel("Settings")
-        }
-        .padding(.horizontal, 16)
-        .padding(.top, 4)
-    }
-
-    // Photo, name and level, centred.
+    // Photo, name, level and followers, centred (same header as someone else's profile).
     private var identity: some View {
-        VStack(spacing: 10) {
+        ProfileIdentity(name: profile.name, badgeSymbol: "mountain.2.fill",
+                        badgeText: "\(summary.levelTitle) · Lv \(summary.level)",
+                        followers: profile.followers) {
             ProfileAvatar(size: 112)
                 .overlay(Circle().strokeBorder(.white, lineWidth: 3))
-                .shadow(color: .black.opacity(0.3), radius: 10, y: 4)
-            Text(profile.name)
-                .font(WyldType.display(30, relativeTo: .title))
-                .foregroundStyle(ProfileStyle.text)
-                .multilineTextAlignment(.center)
-                .padding(.horizontal, 24)
-            HStack(spacing: 6) {
-                SymbolChip(systemName: "mountain.2.fill", size: 20)
-                Text("\(summary.levelTitle) · Lv \(summary.level)")
-                    .font(NewspaperFont.system(size: 14, weight: .semibold))
-                    .foregroundStyle(ProfileStyle.text)
-            }
-            .padding(.leading, 6)
-            .padding(.trailing, 14)
-            .frame(height: 32)
-            .background(ProfileStyle.card, in: Capsule())
-            .accessibilityElement(children: .combine)
         }
     }
 

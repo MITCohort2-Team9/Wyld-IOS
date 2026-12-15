@@ -3,7 +3,6 @@ import Observation
 
 // The Community tab's sections.
 enum CommunitySection: String, CaseIterable, Identifiable {
-    case stories = "Stories"
     case treks = "Treks"
     case expeditions = "For nature"
     case challenges = "Challenges"
@@ -25,7 +24,7 @@ enum CommunityRoute: Hashable {
 // Local only for now; joining a trek or expedition also files a pass into My Journey.
 @Observable
 final class CommunityStore {
-    var section: CommunitySection = .stories
+    var section: CommunitySection = .treks
     var path: [CommunityRoute] = []
 
     var following: Set<String> = ["tanvi", "meera"]
@@ -63,12 +62,6 @@ final class CommunityStore {
     // Upcoming group treks hosted by this person.
     func openTreks(hostedBy id: String) -> [OpenTrek] {
         CommunitySamples.openTreks.filter { $0.hostID == id }
-    }
-
-    // Stories from people the person follows come first.
-    var feed: [TrekStory] {
-        let all = CommunitySamples.stories
-        return all.filter { following.contains($0.authorID) } + all.filter { !following.contains($0.authorID) }
     }
 
     // Joins an open trek (or a volunteer expedition): files a pass into My Journey › Scheduled.

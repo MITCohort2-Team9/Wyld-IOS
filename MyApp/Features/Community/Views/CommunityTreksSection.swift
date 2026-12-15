@@ -24,7 +24,7 @@ struct CommunityTreksSection: View {
                 HStack(spacing: 8) {
                     ForEach(Filter.allCases, id: \.self) { f in
                         Button { withAnimation(.easeInOut(duration: 0.2)) { filter = f } } label: {
-                            GSChip(label: f.rawValue, selected: filter == f).frame(minHeight: 44)
+                            CommunityFilterChip(label: f.rawValue, selected: filter == f).frame(minHeight: 44)
                         }
                         .buttonStyle(.plain)
                         .accessibilityAddTraits(filter == f ? .isSelected : [])
