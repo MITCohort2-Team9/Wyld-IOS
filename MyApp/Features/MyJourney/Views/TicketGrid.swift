@@ -1,29 +1,27 @@
 import SwiftUI
 
-// Completed tickets in a grid. Tap one to lift it.
+// Completed tickets in a grid. Tap one to open it in the deck.
 struct TicketGrid: View {
-    let tickets: [CompletedTrek]   // newest first
-    let lifted: CompletedTrek?
-    let namespace: Namespace.ID
-    let onTap: (CompletedTrek) -> Void
+    let tickets: [TrekTicket]   // newest first
+    let onTap: (TrekTicket) -> Void
+
+    // Tile width; the ticket canvas scales to it
+    private let tileWidth: CGFloat = 111
 
     var body: some View {
         ScrollView {
-            LazyVGrid(columns: Array(repeating: GridItem(.fixed(111), spacing: 10), count: 3), spacing: 10) {
+            LazyVGrid(columns: Array(repeating: GridItem(.fixed(tileWidth), spacing: 10), count: 3), spacing: 10) {
                 ForEach(tickets) { ticket in
                     VStack(spacing: 6) {
-                        if lifted?.id == ticket.id {
-                            Color.clear.frame(width: 111, height: 247)
-                        } else {
-                            CompletedTicketImage(ticket: ticket, cornerRadius: 4)
-                                .frame(width: 111, height: 247)
-                                .matchedGeometryEffect(id: ticket.id, in: namespace)
-                                .rarityGlow(ticket.rarity, strength: 0.5)
-                                .onTapGesture { onTap(ticket) }
-                                .accessibilityLabel("\(ticket.name) ticket")
-                                .accessibilityAddTraits(.isButton)
+                        TicketCanvas(scale: tileWidth / CompletedTicketView.size.width) {
+                            CompletedTicketView(ticket: ticket, isFlipped: false)
                         }
-                        Text(ticket.name)
+                        .shadow(color: .black.opacity(0.18), radius: 8, y: 4)
+                        .onTapGesture { onTap(ticket) }
+                        .accessibilityElement(children: .ignore)
+                        .accessibilityLabel("\(ticket.trekName) ticket")
+                        .accessibilityAddTraits(.isButton)
+                        Text(ticket.trekName)
                             .font(AppFont.system(size: 11, weight: .semibold))
                             .foregroundStyle(Color.wyld.textSecondary)
                             .lineLimit(1)
@@ -34,6 +32,5 @@ struct TicketGrid: View {
             .padding(.bottom, 120)
         }
         .scrollIndicators(.hidden)
-        .opacity(lifted == nil ? 1 : 0.28)
     }
 }

@@ -11,6 +11,8 @@ import SwiftUI
     init() {
         // Loads the onboarding fonts.
         FontRegistrar.registerBundledFonts()
+        // Loads the Jersey 10 pixel font used on completed tickets.
+        AppFonts.register()
         // Trails for every trek in the app: mapped ones plus GPS-only ones (WyldTrailCatalog).
         _trekEnvironment = State(initialValue: AppEnvironment(trails: WyldTrailCatalog()))
     }

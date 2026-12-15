@@ -1,9 +1,9 @@
 import SwiftUI
 
-// The Trek Ticket you get when you schedule a trek: an adventure entry ticket (not an airline
-// pass). Paper body with the trek, route, date, start, meet point and crew, a photo sticker, a
-// perforated tear line with notches, and an ink stub with the day, the sealed rarity window and
-// the ticket number. Drawn on a 345 × 176 pt canvas and scaled to fit whatever frame it gets.
+// The Trek Ticket you get when you schedule a trek, printed in the same pixel style as the
+// completed ticket: paper body with the trek, route, date, start, crew and meet point, a
+// stepped-edge photo band, a perforated tear line with notches, and an ink stub with the day,
+// the sealed rarity window and the ticket number. Drawn on a 345 × 176 pt canvas and scaled to fit whatever frame it gets.
 //
 // Saved treks use the same ticket without a date: `TrekTicketView(trek:)`.
 struct TrekTicketView: View {
@@ -40,19 +40,22 @@ struct TrekTicketView: View {
     }
 }
 
-// The ticket at its design size.
+// The ticket at its design size, printed like the completed ticket: pixel type, bold uppercase
+// labels, an ink display box and a stepped-edge band in the trek's terrain colour.
 private struct TicketArtwork: View {
     let trek: Trek
     let scheduled: TrekPlan?
     private var ink: Color { Color(hex: trek.pass.ink) }
     private var paper: Color { Color(hex: trek.pass.paper) }
     private let stub = TrekTicketView.stubWidth
+    private var mainWidth: CGFloat { TrekTicketView.canvas.width - stub }
 
     var body: some View {
         HStack(spacing: 0) {
             main
+                .frame(width: mainWidth, height: TrekTicketView.canvas.height, alignment: .topLeading)
             stubSide
-                .frame(width: stub)
+                .frame(width: stub, height: TrekTicketView.canvas.height)
         }
         .clipShape(TicketShape(stubWidth: stub))
         .overlay(perforation)
@@ -63,130 +66,105 @@ private struct TicketArtwork: View {
     private var main: some View {
         ZStack(alignment: .topLeading) {
             paper
+
+            // Header: what this is, and the kind of trek
+            Text("Trek\nTicket").passLabel(7.5).foregroundStyle(ink).place(14, 12)
+            FitPixelText(text: trek.pass.genre.uppercased(), size: 22, maxWidth: 120, alignment: .trailing,
+                         x: mainWidth - 14, y: 4, color: ink)
+
+            // Trek name, shrunk to fit on one line
+            FitPixelText(text: trek.name.uppercased(), size: 42, maxWidth: mainWidth - 28, x: 12, y: 30, color: ink)
+            Text("via \(scheduled?.route ?? trek.facts.routeName)").passLabel(7.5)
+                .foregroundStyle(ink.opacity(0.85))
+                .lineLimit(1).truncationMode(.tail)
+                .frame(width: mainWidth - 28, alignment: .leading)
+                .place(14, 74)
+
+            // Display box: date, start and crew, or the trek's facts for a saved trek
+            RoundedRectangle(cornerRadius: 5, style: .continuous).fill(ink)
+                .frame(width: mainWidth - 28, height: 46)
+                .place(14, 88)
             HStack(alignment: .top, spacing: 0) {
-                // Printed vertically up the left edge.
-                Text("WYLD · TREK TICKET")
-                    .font(AppFont.system(size: 7, weight: .bold))
-                    .tracking(1.6)
-                    .foregroundStyle(ink.opacity(0.7))
-                    .fixedSize()
-                    .rotationEffect(.degrees(-90))
-                    .frame(width: 14, height: 176)
-
-                VStack(alignment: .leading, spacing: 0) {
-                    Text(trek.pass.genre)
-                        .font(AppFont.system(size: 7.5, weight: .bold))
-                        .tracking(1)
-                        .foregroundStyle(paper)
-                        .padding(.horizontal, 6)
-                        .frame(height: 15)
-                        .background(ink, in: Capsule())
-
-                    Text(trek.name.uppercased())
-                        .font(WyldType.displayFixed(25))
-                        .foregroundStyle(ink)
-                        .lineLimit(2)
-                        .minimumScaleFactor(0.6)
-                        .lineSpacing(-4)
-                        .padding(.top, 6)
-                        .padding(.trailing, 58)   // room for the photo sticker
-
-                    Text("via \(scheduled?.route ?? trek.facts.routeName)")
-                        .font(AppFont.system(size: 10.5, weight: .semibold))
-                        .foregroundStyle(ink.opacity(0.8))
-                        .lineLimit(1)
-                        .padding(.top, 2)
-
-                    Spacer(minLength: 6)
-
-                    HStack(alignment: .top, spacing: 12) {
-                        if let scheduled {
-                            field("Date", scheduled.date.formatted(.dateTime.weekday(.abbreviated).day().month(.abbreviated)))
-                            field("Start", scheduled.startTime)
-                            field("Crew", scheduled.crewLabel)
-                        } else {
-                            field("Distance", trek.facts.isMapped ? "\(trek.distanceLabel) one way" : trek.distanceLabel)
-                            field(trek.climbLabel, trek.climbValue)
-                            field("Level", trek.difficulty)
-                        }
-                    }
-                    Rectangle().fill(ink.opacity(0.25)).frame(height: 0.75).padding(.vertical, 6)
-                    HStack(spacing: 4) {
-                        Image(systemName: "mappin.and.ellipse").font(AppFont.system(size: 8.5, weight: .bold))
-                        Text("Meet at \(scheduled?.meetPoint ?? trek.facts.meetPoint)")
-                            .font(AppFont.system(size: 9.5, weight: .semibold))
+                ForEach(Array(fields.enumerated()), id: \.offset) { _, field in
+                    VStack(alignment: .leading, spacing: 1) {
+                        Text(field.label).passLabel(6.5).foregroundStyle(paper.opacity(0.75))
+                        Text(verbatim: field.value)
+                            .font(.pixel(TicketTextFit.pixelSize(field.value, size: 22, maxWidth: fieldWidth - 6)))
+                            .foregroundStyle(paper)
                             .lineLimit(1)
-                            .minimumScaleFactor(0.8)
+                            .frame(height: 24, alignment: .leading)
                     }
-                    .foregroundStyle(ink)
+                    .frame(width: fieldWidth, alignment: .leading)
                 }
-                .padding(.vertical, 14)
-                .padding(.trailing, 14)
-                .padding(.leading, 4)
             }
+            .place(22, 94)
 
-            sticker
-                .offset(x: TrekTicketView.canvas.width - TrekTicketView.stubWidth - 14 - 62, y: 14)
-        }
-    }
-
-    // Tilted photo sticker with a white border, like a stamp stuck on the ticket.
-    private var sticker: some View {
-        TrekPhotoView(imageName: trek.photo.imageNames[0])
-            .frame(width: 56, height: 62)
-            .clipShape(RoundedRectangle(cornerRadius: 6, style: .continuous))
-            .padding(3)
-            .background(.white, in: RoundedRectangle(cornerRadius: 8, style: .continuous))
-            .shadow(color: .black.opacity(0.18), radius: 3, y: 2)
-            .rotationEffect(.degrees(7))
-    }
-
-    // A small label with its value under it.
-    private func field(_ label: String, _ value: String) -> some View {
-        VStack(alignment: .leading, spacing: 1) {
-            Text(label.uppercased())
-                .font(AppFont.system(size: 6.5, weight: .bold))
-                .tracking(0.8)
-                .foregroundStyle(ink.opacity(0.6))
-            Text(value)
-                .font(AppFont.system(size: 10, weight: .bold))
+            // Meet point
+            Text("Meet at \(scheduled?.meetPoint ?? trek.facts.meetPoint)").passLabel(7)
                 .foregroundStyle(ink)
-                .lineLimit(1)
-                .minimumScaleFactor(0.7)
+                .lineLimit(1).truncationMode(.tail)
+                .frame(width: mainWidth - 28, alignment: .leading)
+                .place(14, 140)
+
+            // Terrain-colour band along the bottom, with the ticket's stepped top edge (decorative)
+            Rectangle().fill(trek.terrain.color)
+                .frame(width: mainWidth, height: 26)
+                .clipShape(SteppedEdge(columns: 62, maxSteps: 3, seed: seed))
+                .place(0, TrekTicketView.canvas.height - 26)
+                .accessibilityHidden(true)
         }
     }
 
-    // Right: the tear-off stub.
+    // Three facts in the display box.
+    private var fields: [(label: String, value: String)] {
+        if let scheduled {
+            return [("Date", scheduled.date.formatted(.dateTime.day().month(.abbreviated)).uppercased()),
+                    ("Start", scheduled.startTime.uppercased()),
+                    ("Crew", scheduled.crewLabel.uppercased())]
+        }
+        return [("Distance", trek.distanceLabel.uppercased()),
+                (trek.climbLabel, trek.climbValue.uppercased()),
+                ("Level", trek.difficulty.uppercased())]
+    }
+
+    private var fieldWidth: CGFloat { (mainWidth - 44) / 3 }
+
+    // Same seed for the same trek, so its photo edge never changes.
+    private var seed: UInt64 {
+        var h: UInt64 = 0xcbf29ce484222325
+        for b in trek.id.utf8 { h = (h ^ UInt64(b)) &* 0x100000001b3 }
+        return h & 0x7fffffff
+    }
+
+    // Right: the tear-off stub, in ink with paper type.
     private var stubSide: some View {
-        VStack(spacing: 2) {
-            Text("ADMIT ONE")
-                .font(AppFont.system(size: 7, weight: .heavy))
-                .tracking(1.2)
-                .opacity(0.85)
+        VStack(spacing: 0) {
+            Text("Admit\none").passLabel(6.5).multilineTextAlignment(.center).opacity(0.85)
+                .padding(.top, 12)
             if let scheduled {
-                Text(scheduled.date.formatted(.dateTime.day()))
-                    .font(WyldType.displayFixed(34))
+                let day = scheduled.date.formatted(.dateTime.day())
+                Text(verbatim: day).font(.pixel(46)).frame(height: 42)
                     .padding(.top, 2)
-                Text("\(scheduled.date.formatted(.dateTime.weekday(.abbreviated)).uppercased()) · \(scheduled.date.formatted(.dateTime.month(.abbreviated)).uppercased())")
-                    .font(AppFont.system(size: 7, weight: .bold))
+                Text("\(scheduled.date.formatted(.dateTime.weekday(.abbreviated))) · \(scheduled.date.formatted(.dateTime.month(.abbreviated)))")
+                    .passLabel(7)
                     .opacity(0.85)
             } else {
-                Text(trek.pass.code)
-                    .font(WyldType.displayFixed(28))
-                    .padding(.top, 4)
-                Text("SAVED")
-                    .font(AppFont.system(size: 7, weight: .bold))
-                    .opacity(0.85)
+                Text(verbatim: trek.pass.code)
+                    .font(.pixel(TicketTextFit.pixelSize(trek.pass.code, size: 38, maxWidth: stub - 16)))
+                    .frame(height: 42)
+                    .padding(.top, 2)
+                Text("Saved").passLabel(7).opacity(0.85)
             }
             SealedRarityWindow()
-                .frame(width: 52, height: 42)
-                .padding(.top, 6)
+                .frame(width: 52, height: 40)
+                .padding(.top, 8)
             if let scheduled {
-                Text("№ \(String(format: "%03d", scheduled.serial))")
-                    .font(AppFont.system(size: 8, weight: .bold, design: .monospaced))
+                Text(verbatim: "WYLD № " + String(format: "%03d", scheduled.serial))
+                    .font(.system(size: 7.5, weight: .medium)).tracking(0.2)
                     .opacity(0.85)
-                    .padding(.top, 4)
+                    .padding(.top, 8)
             }
+            Spacer(minLength: 0)
         }
         .foregroundStyle(paper)
         .frame(maxWidth: .infinity, maxHeight: .infinity)
@@ -202,6 +180,18 @@ private struct TicketArtwork: View {
         }
         .stroke(paper.opacity(0.9), style: StrokeStyle(lineWidth: 1.2, dash: [4, 4]))
         .allowsHitTesting(false)
+    }
+}
+
+// Pass type: the completed ticket's bold uppercase label, at pass size.
+private extension View {
+    func passLabel(_ size: CGFloat) -> some View {
+        self.font(.system(size: size, weight: .bold)).tracking(size * 0.06).textCase(.uppercase)
+    }
+
+    // Places a view's top-left corner at (x, y) on the canvas.
+    func place(_ x: CGFloat, _ y: CGFloat) -> some View {
+        self.fixedSize().offset(x: x, y: y)
     }
 }
 

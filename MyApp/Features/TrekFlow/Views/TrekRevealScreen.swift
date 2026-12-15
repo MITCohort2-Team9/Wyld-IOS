@@ -197,13 +197,13 @@ struct TrekRevealScreen: View {
             }
     }
 
-    // The earned ticket, rising out of the pass.
+    // The earned ticket, rising out of the pass: the same ticket My Journey files.
     private var ticketView: some View {
         let width: CGFloat = phase == .reveal ? 240 : 168
         let top: CGFloat = phase == .reveal ? JourneyStyle.y(195) : JourneyStyle.y(135)
-        return TicketFrontFace(ticket: ticket)
-            .frame(width: width, height: width * 2)
-            .clipShape(RoundedRectangle(cornerRadius: 8, style: .continuous))
+        return TicketCanvas(scale: width / CompletedTicketView.size.width) {
+            CompletedTicketView(ticket: ticket.journeyTicket(), flipAngle: 0)
+        }
             .rarityGlow(ticket.rarity, strength: phase == .reveal ? (glowPulse ? 1.6 : 1) : 0.6)
             .shadow(color: TrekColor.gold.opacity(phase == .rising ? 0.35 : 0), radius: 50, y: 20)
             .scaleEffect(ticketUp ? 1 : 0.6)

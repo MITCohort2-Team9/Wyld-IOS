@@ -29,7 +29,7 @@ struct TrekFlowView: View {
                 } else {
                     sampleTrek
                 }
-            case .review, .reveal, .card, .wrapped:
+            case .review, .personalize, .reveal, .card, .wrapped:
                 TrekAfterFlow(run: run, onExit: exit)
                     .transition(.opacity)
             }

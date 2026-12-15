@@ -30,6 +30,9 @@ struct CompletedTrek: Identifiable, Hashable {
     // Set for treks recorded with Active Trek: the ticket, its back and Wrapped are
     // drawn from this real data instead of the sample artwork.
     var record: TrekRecord? = nil
+    // Picked in "Make it yours" before the reveal: the ticket's photo and the explorer's own line.
+    var coverPhoto: UIImage? = nil
+    var caption: String? = nil
 
     // The ticket has a back to flip to (sample artwork, or drawn from a record).
     var hasBack: Bool { backImage != nil || record != nil }
