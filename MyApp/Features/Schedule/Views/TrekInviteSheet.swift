@@ -2,7 +2,7 @@ import SwiftUI
 
 // Shown when someone opens a trek invite link: who invited them, the trek ticket,
 // and Join trek (adds it to My Journey › Scheduled).
-struct JoinTrekSheet: View {
+struct TrekInviteSheet: View {
     let invite: TrekInvite
 
     @Environment(AppState.self) private var appState

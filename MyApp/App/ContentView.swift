@@ -45,7 +45,7 @@ struct ContentView: View {
             if let invite = TrekInvite(url: url) { appState.openedInvite = invite }
         }
         .sheet(item: Binding(get: { appState.openedInvite }, set: { appState.openedInvite = $0 })) { invite in
-            JoinTrekSheet(invite: invite)
+            TrekInviteSheet(invite: invite)
         }
         .onChange(of: onboarding.stage) { _, stage in
             if stage == .finished {

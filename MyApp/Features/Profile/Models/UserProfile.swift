@@ -10,6 +10,9 @@ final class UserProfile {
     // Interests chosen on "Choose your interests", in the order they appear there.
     var interests: [Interest] { didSet { defaults.set(interests.map(\.rawValue), forKey: Keys.interests) } }
     var photo: UIImage?
+    // People following you. Shown as a count only (no following count, no list of names).
+    // Stays 0 until there is an account backend.
+    var followers = 0
 
     private let defaults: UserDefaults
 

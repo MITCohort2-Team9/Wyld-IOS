@@ -8,6 +8,7 @@ struct RootTabView: View {
     @Environment(AppState.self) private var appState
     // Explore's store lives here so the tab bar's search field can drive Explore's search.
     @State private var explore = ExploreStore()
+    @State private var community = CommunityStore()
 
     var body: some View {
         @Bindable var appState = appState
@@ -19,7 +20,8 @@ struct RootTabView: View {
                 MyJourneyView()
             }
             Tab("Community", systemImage: WYLDIcon.tabCommunity.sfSymbol, value: AppTab.community) {
-                PlaceholderTabView(title: "Community")
+                CommunityView()
+                    .environment(community)
             }
             // The separate circle at the trailing end of the bar (iOS 27 prominent tab).
             Tab("Explore", systemImage: "magnifyingglass", value: AppTab.search, role: .prominent) {
@@ -50,7 +52,9 @@ struct RootTabView: View {
     }
 
     #if DEBUG
-    // Simulator checks: `-wyldScreen journey|completed|saved|community|explore|exploreSearch`.
+    // Simulator checks: `-wyldScreen journey|completed|saved|community|communityTreks|communityNature|
+    // communityChallenges|communityTrek|communityExpedition|communityProject|communityNeedsID|communityChallenge|
+    // communityTrekker|explore|exploreSearch`.
     private func applyDebugLaunch() {
         switch DebugLaunch.screen {
         case "journey", "activeTrek", "atlas": appState.tab = .myJourney
@@ -58,6 +62,29 @@ struct RootTabView: View {
         case "saved": appState.journeySegment = .saved; appState.tab = .myJourney
         case "exploreForts": appState.tab = .search; Task { try? await Task.sleep(for: .seconds(1)); explore.push(.category(.forts)) }
         case "community": appState.tab = .community
+        case "communityTreks": community.section = .treks; appState.tab = .community
+        case "communityNature": community.section = .expeditions; appState.tab = .community
+        case "communityChallenges": community.section = .challenges; appState.tab = .community
+        case "communityTrek": appState.tab = .community; community.section = .treks; community.path = [.openTrek("o2")]
+        case "communityExpedition": appState.tab = .community; community.section = .expeditions; community.path = [.expedition("e1")]
+        case "communityProject": appState.tab = .community; community.path = [.project("p1")]
+        case "communityNeedsID": appState.tab = .community; community.path = [.needsID("n1")]
+        case "communityChallenge": appState.tab = .community; community.path = [.challenge("c1")]
+        case "communityTrekker": appState.tab = .community; community.path = [.trekker("tanvi")]
+        case "communityJoinSheet", "communityRequestSheet":
+            appState.tab = .community; community.section = .treks
+            community.path = [.openTrek(DebugLaunch.is("communityJoinSheet") ? "o2" : "o1")]
+        // Runs the same code as the Join / Volunteer buttons, then shows where the pass lands.
+        case "communityJoined":
+            community.join(CommunitySamples.openTreks[1], appState: appState)
+            appState.tab = .community; community.section = .treks; community.path = [.openTrek("o2")]
+        case "communityJoinedJourney":
+            community.join(CommunitySamples.openTreks[1], appState: appState)
+            community.volunteer(CommunitySamples.expeditions[0], appState: appState)
+            appState.journeySegment = .scheduled; appState.tab = .myJourney
+        case "communityVolunteered":
+            community.volunteer(CommunitySamples.expeditions[0], appState: appState)
+            appState.tab = .community; community.section = .expeditions; community.path = [.expedition("e1")]
         case "explore", "exploreProfile": appState.tab = .search
         case "exploreSearch":
             appState.tab = .search
