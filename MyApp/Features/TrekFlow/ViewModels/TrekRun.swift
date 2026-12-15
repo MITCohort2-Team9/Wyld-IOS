@@ -5,8 +5,8 @@ import Observation
 // (‹ on the active screen) keeps the timer, quests and findings.
 @Observable
 final class TrekRun: Identifiable {
-    // Where the person is in the flow: trekking, review, reveal, card, wrapped.
-    enum Stage: Hashable { case trek, review, reveal, card, wrapped }
+    // Where the person is in the flow: trekking, review, make it yours, reveal, card, wrapped.
+    enum Stage: Hashable { case trek, review, personalize, reveal, card, wrapped }
 
     let id = UUID()
     let pass: TrekPlan
@@ -31,6 +31,8 @@ final class TrekRun: Identifiable {
 
     // The ticket revealed in RV/01–04; the same one is filed to My Journey.
     var earnedTicket: CompletedTrek?
+    // Photo picked in "Make it yours" (its option id), so going back shows the same choice.
+    var coverChoiceID: String?
     // The trek as recorded by Active Trek (live GPS). Set when the trek ends; every
     // after-trek screen reads its numbers from here. nil only for the old sample flow.
     var record: TrekRecord?

@@ -28,6 +28,13 @@ final class MyJourneyViewModel {
         }
     }
 
+    // Completed tickets for the deck and grid, newest first: every filed trek, so a new one joins the front of the stack.
+    func completedTickets(from completed: [CompletedTrek]) -> [TrekTicket] {
+        completed.enumerated()
+            .map { i, trek in trek.journeyTicket(number: CompletedTrek.firstSampleNumber + i) }
+            .reversed()
+    }
+
     // Stamps › map button: shows the Atlas in place of Stamps rather than stacking them.
     func replaceTop(with route: JourneyRoute) {
         if path.contains(route) { push(route); return }

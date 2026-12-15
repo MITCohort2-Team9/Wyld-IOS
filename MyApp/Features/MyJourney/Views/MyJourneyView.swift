@@ -8,9 +8,8 @@ struct MyJourneyView: View {
 
     // Pushed screens and stack/grid layout.
     @State private var model = MyJourneyViewModel()
-    // The ticket lifted off the Completed stack, and whether it's turned over.
-    @State private var lifted: CompletedTrek?
-    @State private var turned = false
+    // Card to open when the deck appears (grid tile or Atlas).
+    @State private var openRequest: String?
     // Full-screen covers and sheets opened from this tab.
     @State private var wrapped: CompletedTrek?
     @State private var showRecap = false
@@ -20,7 +19,6 @@ struct MyJourneyView: View {
     @State private var issued: TrekPlan?
     // Profile opened from the avatar.
     @State private var showProfile = false
-    @Namespace private var ticketSpace
     @Namespace private var segmentThumb
 
     var body: some View {
@@ -49,14 +47,13 @@ struct MyJourneyView: View {
                 wrapped = nil
             } onPlanNext: {
                 wrapped = nil
-                putBack()
                 appState.tab = .discover
             }
         }
         .fullScreenCover(isPresented: $showRecap) {
             SeasonRecapView(tickets: appState.completed)
         }
-        .onChange(of: appState.journeySegment) { putBack(animated: false); frontID = nil }
+        .onChange(of: appState.journeySegment) { frontID = nil }
         #if DEBUG
         .fullScreenCover(isPresented: Binding(get: { debugRun != nil }, set: { if !$0 { debugRun = nil } })) {
             if let debugRun { TrekFlowView(run: debugRun) { _ in self.debugRun = nil } }
@@ -95,13 +92,10 @@ struct MyJourneyView: View {
         return trekID.flatMap { id in Trek.all.first { $0.id == id }?.photo.imageNames[0] } ?? "Photos/visapur-fort-1"
     }
 
-    // The tab bar shows on the stacks, Atlas and Stamps; it hides on pass detail, directions and a lifted ticket.
-    private var tabBarVisible: Bool {
-        guard lifted == nil else { return false }
-        return !model.pathHidesTabBar
-    }
+    // The tab bar shows on the decks, Atlas and Stamps; it hides on pass detail and directions.
+    private var tabBarVisible: Bool { !model.pathHidesTabBar }
 
-    // Header, controls, the stack or grid, the lifted ticket and the toast.
+    // Header, controls, the deck or grid and the toast.
     private var root: some View {
         ZStack(alignment: .top) {
 
@@ -110,22 +104,8 @@ struct MyJourneyView: View {
                     .padding(.top, TabHeader.top)
                 controls
                     .padding(.top, 12)
-                    .opacity(lifted == nil ? 1 : 0)
-                    .allowsHitTesting(lifted == nil)
-                    .accessibilityHidden(lifted != nil)
                 content
                     .padding(.top, 2)
-            }
-
-            if let lifted {
-                LiftedTicketOverlay(
-                    ticket: lifted,
-                    turned: $turned,
-                    namespace: ticketSpace,
-                    onPutBack: { putBack() },
-                    onOpenMemory: { wrapped = lifted }
-                )
-                .zIndex(2)
             }
         }
         .background { PhotoBackdrop(photoName: frontPhoto) }
@@ -145,20 +125,65 @@ struct MyJourneyView: View {
         }
         .sensoryFeedback(.success, trigger: appState.toast?.id) { _, new in new != nil }
         .overlay(alignment: .bottom) {
-            Text(hint)
+            if appState.journeySegment == .completed, let memory = frontCompleted {
+                memoryChip(memory)
+                    .padding(.bottom, 10)
+                    .opacity(!model.showsGrid ? 1 : 0)
+                    .allowsHitTesting(!model.showsGrid)
+            } else {
+                Text(hint)
+                    .font(NewspaperFont.system(size: 12))
+                    .foregroundStyle(Color.wyld.textSecondary)
+                    // Chip keeps the hint readable over the front card.
+                    .padding(.horizontal, 12)
+                    .padding(.vertical, 6)
+                    .background(Self.chip, in: Capsule())
+                    .padding(.bottom, 14)
+                    .opacity(!model.showsGrid ? 1 : 0)
+                    .allowsHitTesting(false)
+            }
+        }
+    }
+
+    // The completed trek at the front of the stack (its memory opens from the chip).
+    private var frontCompleted: CompletedTrek? {
+        frontID.flatMap { id in appState.completed.first { $0.id == id } } ?? appState.completed.last
+    }
+
+    // Completed stack: the hint plus "Open memory" for the ticket at the front.
+    private func memoryChip(_ trek: CompletedTrek) -> some View {
+        HStack(spacing: 10) {
+            Text("Swipe to browse · tap to flip")
                 .font(NewspaperFont.system(size: 12))
                 .foregroundStyle(Color.wyld.textSecondary)
-                .padding(.bottom, 14)
-                // The Completed crate carries its own hint on its label.
-                .opacity(lifted == nil && !model.showsGrid && appState.journeySegment != .completed ? 1 : 0)
-                .allowsHitTesting(false)
+                .padding(.leading, 14)
+                .accessibilityHidden(true)
+            Button {
+                wrapped = trek
+            } label: {
+                Label("Open memory", systemImage: "play.circle.fill")
+                    .font(NewspaperFont.system(size: 13, weight: .semibold))
+                    .foregroundStyle(.white)
+                    .padding(.horizontal, 12)
+                    .frame(height: 34)
+                    .background(Color.wyld.textPrimary, in: Capsule())
+                    .contentShape(Capsule())
+            }
+            .buttonStyle(.plain)
+            .accessibilityLabel("Open memory of \(trek.name)")
         }
+        .padding(5)
+        .frame(minHeight: 44)
+        .background(Self.chip, in: Capsule())
     }
 
     // Small hint at the bottom of the screen.
     private var hint: String {
-        appState.journeySegment == .scheduled ? "Next trek at the front · drag to browse · tap to open"
-            : "Newest at the front · drag to browse · tap to lift"
+        switch appState.journeySegment {
+        case .scheduled: "Next trek at the front · swipe to browse · tap to open"
+        case .saved: "Newest at the front · swipe to browse · tap to open"
+        case .completed: "Newest at the front · swipe to browse · tap to flip"
+        }
     }
 
     // "My Journey" title with Season recap (on every segment), Atlas and the profile avatar.
@@ -245,7 +270,7 @@ struct MyJourneyView: View {
         .accessibilityAddTraits(selected ? .isSelected : [])
     }
 
-    // The stack or grid for the selected segment.
+    // The deck or grid for the selected segment.
     @ViewBuilder
     private var content: some View {
         Group {
@@ -254,21 +279,21 @@ struct MyJourneyView: View {
                 if model.showsGrid {
                     PassGrid(items: scheduledByDate.map { .scheduled($0) }, onTap: tapGridPass)
                 } else {
-                    // The stack takes back-to-front order: latest date at the back, the next trek in front.
-                    ScheduledStack(passes: scheduledByDate.reversed(), onFront: { frontID = $0.id.uuidString }) { model.push(.passDetail($0.id)) }
+                    // The next trek at the front.
+                    deck(scheduledByDate.map { .scheduled($0) }, empty: "No treks scheduled yet. Pick a day from Discover or Saved.")
                 }
             case .saved:
                 if model.showsGrid {
                     PassGrid(items: appState.saved.reversed().map { .saved($0) }, onTap: tapGridPass)
                 } else {
-                    SavedStack(saved: appState.saved, onFront: { frontID = $0.trek.id }) { scheduling = $0 }
+                    // The newest save at the front.
+                    deck(appState.saved.reversed().map { .saved($0) }, empty: "Nothing saved yet. Tap the heart on a Discover card to keep it here.")
                 }
             case .completed:
                 if model.showsGrid {
-                    TicketGrid(tickets: appState.completed.reversed(), lifted: lifted, namespace: ticketSpace, onTap: lift)
+                    TicketGrid(tickets: completedTickets) { open($0.id) }
                 } else {
-                    CompletedStack(tickets: appState.completed, lifted: lifted, namespace: ticketSpace,
-                                   droppingID: appState.droppingTicketID, onFront: { frontID = $0.id }, onTap: lift)
+                    deck(completedTickets.map { .ticket($0) }, empty: "No completed treks yet.")
                 }
             }
         }
@@ -278,6 +303,31 @@ struct MyJourneyView: View {
         .animation(.easeOut(duration: 0.25), value: model.showsGrid)
     }
 
+    // Completed tickets, newest first.
+    private var completedTickets: [TrekTicket] { model.completedTickets(from: appState.completed) }
+
+    // The deck for one segment: an open pass leads to its screen, a ticket flips in place.
+    private func deck(_ cards: [DeckCard], empty: String) -> some View {
+        JourneyDeckView(cards: cards, emptyText: empty, openRequest: $openRequest,
+                        onFront: { frontID = $0.id },
+                        onActivate: activate)
+    }
+
+    // Tap on an open pass: a scheduled pass shows its detail, a saved one opens the Schedule sheet.
+    private func activate(_ card: DeckCard) {
+        switch card {
+        case .scheduled(let pass): model.push(.passDetail(pass.id))
+        case .saved(let saved): scheduling = saved
+        case .ticket: break
+        }
+    }
+
+    // Shows the deck and opens one card in it.
+    private func open(_ id: String) {
+        withAnimation(.easeOut(duration: 0.25)) { model.showsGrid = false }
+        openRequest = id
+    }
+
     // Scheduled treks in date order, soonest first (then by start time).
     private var scheduledByDate: [TrekPlan] {
         appState.scheduled.sorted { a, b in
@@ -285,12 +335,9 @@ struct MyJourneyView: View {
         }
     }
 
-    // Grid tap: a scheduled pass opens its detail, a saved one opens the Schedule sheet.
+    // Grid tap: opens that pass in the deck.
     private func tapGridPass(_ item: PassGridItem) {
-        switch item {
-        case .scheduled(let pass): model.push(.passDetail(pass.id))
-        case .saved(let saved): scheduling = saved
-        }
+        open(item.id)
     }
 
     // The screen for each pushed route.
@@ -315,36 +362,14 @@ struct MyJourneyView: View {
         appState.journeySegment = .scheduled
     }
 
-    // Spring used to lift a ticket and put it back.
-    private var liftAnimation: Animation {
-        reduceMotion ? .easeOut(duration: 0.25) : .spring(duration: 0.5, bounce: 0.2)
-    }
-
-    // Lifts a ticket off the Completed stack.
-    private func lift(_ ticket: CompletedTrek) {
-        turned = false
-        withAnimation(liftAnimation) { lifted = ticket }
-    }
-
-    // Puts the lifted ticket back on the stack.
-    private func putBack(animated: Bool = true) {
-        guard lifted != nil else { return }
-        if animated {
-            withAnimation(liftAnimation) { lifted = nil; turned = false }
-        } else {
-            lifted = nil; turned = false
-        }
-    }
-
-    // Atlas › card: go back to Completed, then lift that ticket.
+    // Atlas › card: go back to Completed and open that ticket if the deck has it.
     private func openFromAtlas(_ id: String) {
-        guard let ticket = appState.completed.first(where: { $0.id == id }) else { return }
         model.path.removeAll()
         model.showsGrid = false
         appState.journeySegment = .completed
         Task {
             try? await Task.sleep(for: .milliseconds(450))
-            lift(ticket)
+            openRequest = id
         }
     }
 }

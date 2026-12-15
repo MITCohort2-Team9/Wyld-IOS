@@ -6,10 +6,13 @@ struct TrekCardScreen: View {
     let ticket: CompletedTrek
     let onBack: () -> Void
     let onDone: () -> Void
+    // Opens this trek's memory (Wrapped).
+    let onMemory: () -> Void
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
-    @Environment(AppEnvironment.self) private var env
     @State private var turned = false
+    // 0 = front, 180 = back; drives the turn and the face swap together
+    @State private var flipAngle: Double = 0
     @State private var savedToast = false
     @State private var toastText = "Saved to Photos"
 
@@ -35,23 +38,32 @@ struct TrekCardScreen: View {
                 }
                 .padding(.horizontal, 12)
 
-                FlipTicket(ticket: ticket, turned: turned, reduceMotion: reduceMotion)
-                    .frame(width: 280, height: turned ? 622 : 560)
+                // The same ticket My Journey files for this trek
+                TicketCanvas(scale: Self.cardWidth / CompletedTicketView.size.width) {
+                    CompletedTicketView(ticket: ticket.journeyTicket(), flipAngle: flipAngle, rotates: !reduceMotion)
+                }
+                    .rotation3DEffect(.degrees(reduceMotion ? 0 : flipAngle), axis: (x: 0, y: 1, z: 0), perspective: 0.5)
                     .rarityGlow(ticket.rarity)
                     .padding(.top, 20)
-                    .onTapGesture {
-                        guard ticket.hasBack else { return }
-                        withAnimation(reduceMotion ? .easeInOut(duration: 0.25) : .easeInOut(duration: 0.6)) { turned.toggle() }
-                    }
+                    .onTapGesture { flip() }
                     .accessibilityAddTraits(.isButton)
-                    .accessibilityHint(ticket.hasBack ? "Flips the card" : "")
-                if ticket.hasBack {
-                    Text("Tap the card to flip it")
-                        .font(NewspaperFont.system(size: 12))
-                        .foregroundStyle(JourneyStyle.text.opacity(0.55))
-                        .padding(.top, 14)
-                }
+                    .accessibilityHint("Flips the card")
+                    .accessibilityAction(named: "Flip card") { flip() }
+                Text("Tap the card to flip it")
+                    .font(NewspaperFont.system(size: 12))
+                    .foregroundStyle(JourneyStyle.text.opacity(0.55))
+                    .padding(.top, 14)
                 Spacer(minLength: 8)
+                Button(action: onMemory) {
+                    Label("Watch your trek memory", systemImage: "play.circle.fill")
+                        .font(NewspaperFont.system(size: 16, weight: .semibold))
+                        .foregroundStyle(JourneyStyle.text)
+                        .frame(width: 353, height: 52)
+                        .overlay(Capsule().strokeBorder(JourneyStyle.text.opacity(0.35), lineWidth: 1))
+                        .contentShape(Capsule())
+                }
+                .buttonStyle(.plain)
+                .padding(.bottom, 10)
                 JourneyCapsuleButton(title: "Save card to Photos", systemImage: "arrow.down.to.line", width: 353, height: 52,
                                      fill: JourneyStyle.laterite, font: NewspaperFont.system(size: 17, weight: .semibold), action: save)
                     .padding(.bottom, 8)
@@ -90,18 +102,20 @@ struct TrekCardScreen: View {
         }
     }
 
-    // The visible face as an image: the artwork for sample tickets, or the drawn
-    // card / back for recorded ones (rendered at 3× for a crisp photo).
+    private static let cardWidth: CGFloat = 280
+
+    // Turns the card over; a tap mid-flip retargets from where it is
+    private func flip() {
+        turned.toggle()
+        withAnimation(reduceMotion ? .easeInOut(duration: 0.25) : .spring(response: 0.40, dampingFraction: 0.82)) {
+            flipAngle = turned ? 180 : 0
+        }
+    }
+
+    // The visible face as an image, drawn flat (not mirrored) at 3× for a crisp photo.
     private func renderedFace() -> UIImage? {
-        let face: AnyView
-        if let record = ticket.record {
-            face = turned
-                ? AnyView(RecordTicketBack(record: record).environment(env).frame(width: 280, height: 622))
-                : AnyView(RecordTicketFront(record: record).frame(width: 280, height: 562))
-        } else {
-            face = turned && ticket.backImage != nil
-                ? AnyView(SampleTicketBack(ticket: ticket).frame(width: 280, height: 622))
-                : AnyView(SampleTicketFront(ticket: ticket).frame(width: 280, height: 562))
+        let face = TicketCanvas(scale: Self.cardWidth / CompletedTicketView.size.width) {
+            CompletedTicketView(ticket: ticket.journeyTicket(), flipAngle: turned ? 180 : 0, rotates: false)
         }
         let renderer = ImageRenderer(content: face)
         renderer.scale = 3
