@@ -64,7 +64,7 @@ private struct FinishedView: View {
             Button("Start over") {
                 model.restart()
             }
-            .buttonStyle(.wyld(.secondary))
+            .wyldButton(.secondary)
             .padding(.horizontal, WyldTheme.horizontalPadding)
         }
     }

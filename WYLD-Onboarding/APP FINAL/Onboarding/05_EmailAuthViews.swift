@@ -104,7 +104,7 @@ private struct SubmitButton: View {
                 Text(title)
             }
         }
-        .buttonStyle(.wyld(.primary))
+        .wyldButton(.primary)
         .accessibilityLabel(title)
         .allowsHitTesting(!isLoading)
     }
@@ -249,7 +249,7 @@ struct CheckEmailView: View {
             Button("Back to sign in") {
                 backToSignIn()
             }
-            .buttonStyle(.wyld(.primary))
+            .wyldButton(.primary)
 
             Button(didResend ? "Link sent again" : "Resend link") {
                 Task {

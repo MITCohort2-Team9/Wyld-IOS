@@ -32,7 +32,7 @@ struct SocialAuthView: View {
                         Label("Continue with Apple", systemImage: "apple.logo")
                     }
                 }
-                .buttonStyle(.wyld(.apple))
+                .wyldButton(.apple)
 
                 Button {
                     signIn(with: .google)
@@ -51,7 +51,7 @@ struct SocialAuthView: View {
                         Text(inFlight == .google ? "Signing in…" : "Continue with Google")
                     }
                 }
-                .buttonStyle(.wyld(.google))
+                .wyldButton(.google)
             }
             .disabled(inFlight != nil)
 

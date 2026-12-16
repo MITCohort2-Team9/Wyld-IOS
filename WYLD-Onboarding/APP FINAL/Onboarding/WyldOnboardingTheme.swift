@@ -22,81 +22,65 @@ enum WyldTheme {
 
 // MARK: - Buttons
 
-struct WyldButtonStyle: ButtonStyle {
-    enum Kind {
-        /// Forest green fill, uppercase label ("GET STARTED", "CONTINUE").
-        case primary
-        /// White outlined, uppercase label ("I ALREADY HAVE AN ACCOUNT").
-        case secondary
-        /// Black fill, used for Sign in with Apple.
-        case apple
-        /// White outlined, used for Continue with Google.
-        case google
-    }
+/// Onboarding buttons, built from the system Liquid Glass button styles so they look and
+/// behave like iOS's own (capsule, full width, extra-large, press and disabled states).
+enum WyldButtonKind {
+    /// Forest green filled capsule: the main action ("Get Started", "Continue").
+    case primary
+    /// Plain forest-green text, no box: the quieter choice ("I already have an account").
+    case secondary
+    /// Black filled capsule, for Sign in with Apple.
+    case apple
+    /// Clear glass capsule, for Continue with Google.
+    case google
+}
 
-    let kind: Kind
-    /// Fully rounded capsule, 52 pt tall, that shrinks slightly when pressed (native iOS feel).
-    var pill = false
-    @Environment(\.isEnabled) private var isEnabled
-
-    func makeBody(configuration: Configuration) -> some View {
-        let shape = RoundedRectangle(cornerRadius: pill ? 26 : 12, style: .continuous)
-        let isUppercase = kind == .primary || kind == .secondary
-
-        configuration.label
-            .font(isUppercase ? AppFont.font(.caption).weight(.bold) : AppFont.font(.subheadline).weight(.semibold))
-            .tracking(isUppercase ? 1.2 : 0)
-            .textCase(isUppercase ? .uppercase : nil)
-            .foregroundStyle(foreground)
-            .frame(maxWidth: .infinity, minHeight: pill ? 52 : 50)
-            .background(background, in: shape)
-            .overlay {
-                if kind == .secondary || kind == .google {
-                    shape.strokeBorder(WyldTheme.fieldBorder)
-                }
-            }
-            .contentShape(shape)
-            .opacity(isEnabled ? (configuration.isPressed ? 0.8 : 1) : 0.45)
-            .scaleEffect(pill && configuration.isPressed ? 0.97 : 1)
-            .animation(.snappy(duration: 0.2), value: configuration.isPressed)
-    }
-
-    private var foreground: Color {
+extension View {
+    @ViewBuilder
+    func wyldButton(_ kind: WyldButtonKind) -> some View {
         switch kind {
-        case .primary, .apple: .white
-        case .secondary: .secondary
-        case .google: .primary
+        case .primary:
+            buttonStyle(.glassProminent)
+                .tint(WyldTheme.forest)
+                .wyldButtonSize()
+        case .apple:
+            buttonStyle(.glassProminent)
+                .tint(.black)
+                .wyldButtonSize()
+        case .google:
+            buttonStyle(.glass)
+                .wyldButtonSize()
+        case .secondary:
+            buttonStyle(.borderless)
+                .tint(WyldTheme.forest)
+                .fontWeight(.semibold)
+                .controlSize(.large)
+                .frame(maxWidth: .infinity, minHeight: 44)
         }
     }
 
-    private var background: Color {
-        switch kind {
-        case .primary: WyldTheme.forest
-        case .apple: .black
-        case .secondary, .google: Color(white: 1, opacity: 0.001)
-        }
+    fileprivate func wyldButtonSize() -> some View {
+        self
+            .fontWeight(.semibold)
+            .buttonBorderShape(.capsule)
+            .controlSize(.extraLarge)
+            .buttonSizing(.flexible)
     }
 }
 
-extension ButtonStyle where Self == WyldButtonStyle {
-    static func wyld(_ kind: WyldButtonStyle.Kind, pill: Bool = false) -> WyldButtonStyle {
-        WyldButtonStyle(kind: kind, pill: pill)
-    }
-}
-
-/// Chevron back button for screens that live outside the NavigationStack.
+/// Round glass back button for screens that live outside the NavigationStack (as in iOS 27 bars).
 struct WyldBackButton: View {
     let action: () -> Void
 
     var body: some View {
         Button(action: action) {
             Image(systemName: "chevron.left")
-                .font(AppFont.font(.body).weight(.semibold))
-                .foregroundStyle(.primary)
-                .frame(width: 44, height: 44)
-                .contentShape(.rect)
+                .fontWeight(.semibold)
         }
-        .buttonStyle(.plain)
+        .buttonStyle(.glass)
+        .buttonBorderShape(.circle)
+        .controlSize(.large)
+        .tint(.primary)
         .accessibilityLabel("Back")
     }
 }

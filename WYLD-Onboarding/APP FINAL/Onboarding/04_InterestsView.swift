@@ -3,10 +3,8 @@ import SwiftUI
 /// OB/04, OB/04a, OB/04b: two-column grid of interests, at least 3 required.
 struct InterestsView: View {
     @Environment(OnboardingModel.self) private var model
-    @State private var nudgeCount = 0
-
-    private var hasEnoughInterests: Bool {
-        model.selectedInterests.count >= OnboardingModel.minimumInterests
+    private var remaining: Int {
+        max(OnboardingModel.minimumInterests - model.selectedInterests.count, 0)
     }
 
     // Figma OB/04: 166×120 cards, 13pt column gap, 12pt row gap, 24pt side margins.
@@ -14,18 +12,19 @@ struct InterestsView: View {
 
     var body: some View {
         ScrollView {
-            VStack(spacing: 6) {
+            VStack(spacing: 8) {
                 WyldLogo(size: 18)
-                    .padding(.bottom, 8)
+                    .padding(.bottom, 12)
                 Text("Choose your interests")
-                    .font(WyldType.display(26, relativeTo: .title3))
+                    .font(WyldType.display(34, relativeTo: .largeTitle))
                 Text("Discover places that match what you love. Pick at least \(OnboardingModel.minimumInterests).")
-                    .font(AppFont.font(.footnote))
+                    .font(AppFont.font(.body))
                     .foregroundStyle(.secondary)
             }
             .multilineTextAlignment(.center)
+            .padding(.horizontal, WyldTheme.horizontalPadding)
             .padding(.top, 8)
-            .padding(.bottom, 16)
+            .padding(.bottom, 24)
 
             LazyVGrid(columns: columns, spacing: 12) {
                 ForEach(Interest.allCases) { interest in
@@ -46,33 +45,18 @@ struct InterestsView: View {
             WyldBackButton {
                 model.stage = .auth
             }
-            .padding(.leading, 8)
+            .padding(.leading, 16)
         }
-        .contentMargins(.bottom, 96, for: .scrollContent)   // last row can scroll clear of the button
-        .overlay(alignment: .bottom) {
-            // The only action: floats over the cards, which scroll underneath it.
-            Button("Continue") {
-                if hasEnoughInterests {
-                    model.stage = .location
-                } else {
-                    nudgeCount += 1
-                }
+        // The system bottom bar: the cards scroll under it with the iOS edge blur.
+        .safeAreaBar(edge: .bottom) {
+            Button(remaining == 0 ? "Continue" : "Pick \(remaining) more") {
+                model.stage = .location
             }
-            .buttonStyle(.wyld(.primary, pill: true))
-            .shadow(color: .black.opacity(0.22), radius: 12, y: 5)
-            .keyframeAnimator(initialValue: 0.0, trigger: nudgeCount) { content, offset in
-                content.offset(x: offset)
-            } keyframes: { _ in
-                // Small horizontal shake when fewer than the minimum are picked.
-                KeyframeTrack {
-                    for x in [-8.0, 8, -6, 6, 0] {
-                        LinearKeyframe(x, duration: 0.06)
-                    }
-                }
-            }
-            .sensoryFeedback(.warning, trigger: nudgeCount)
-            .accessibilityHint(hasEnoughInterests ? "" : "Pick at least \(OnboardingModel.minimumInterests) interests")
-            .padding(.horizontal, WyldTheme.horizontalPadding + 8)
+            .wyldButton(.primary)
+            .disabled(remaining > 0)
+            .contentTransition(.numericText())
+            .animation(.snappy, value: remaining)
+            .padding(.horizontal, WyldTheme.horizontalPadding)
             .padding(.bottom, 8)
         }
     }
@@ -109,30 +93,30 @@ private struct InterestTile: View {
                 }
                 .overlay(alignment: .bottomLeading) {
                     Text(interest.title)
-                        .font(AppFont.font(.caption).weight(.semibold))
+                        .font(AppFont.font(.subheadline).weight(.semibold))
                         .foregroundStyle(.white)
                         .padding(8)
                 }
                 .overlay(alignment: .topTrailing) {
                     if isSelected {
-                        Image(systemName: "checkmark")
-                            .font(AppFont.font(.caption2).bold())
-                            .foregroundStyle(.white)
-                            .frame(width: 24, height: 24)
-                            .background(WyldTheme.forest, in: .circle)
-                            .overlay(Circle().strokeBorder(.white, lineWidth: 1.5))
-                            .padding(10)
+                        Image(systemName: "checkmark.circle.fill")
+                            .font(AppFont.font(.title2))
+                            .symbolRenderingMode(.palette)
+                            .foregroundStyle(.white, WyldTheme.forest)
+                            .padding(8)
                             .transition(.scale.combined(with: .opacity))
                     }
                 }
-                .clipShape(.rect(cornerRadius: 16, style: .continuous))
-                .contentShape(.rect(cornerRadius: 16, style: .continuous))
+                .clipShape(.rect(cornerRadius: 20, style: .continuous))
+                .contentShape(.rect(cornerRadius: 20, style: .continuous))
                 .overlay {
-                    RoundedRectangle(cornerRadius: 16, style: .continuous)
-                        .strokeBorder(WyldTheme.forest, lineWidth: isSelected ? 2.5 : 0)
+                    RoundedRectangle(cornerRadius: 20, style: .continuous)
+                        .strokeBorder(WyldTheme.forest, lineWidth: isSelected ? 3 : 0)
                 }
+                .scaleEffect(isSelected ? 0.96 : 1)
         }
         .buttonStyle(.plain)
+        .sensoryFeedback(.selection, trigger: isSelected)
         .accessibilityAddTraits(isSelected ? .isSelected : [])
     }
 }

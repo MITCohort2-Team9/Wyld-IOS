@@ -13,7 +13,9 @@ struct ExploreSearchBar: View {
     // false = the normal tab bar shape, true = round button + search field.
     @State private var expanded = false
 
-    private let height: CGFloat = 62
+    // System sizes (iOS search tab): a 48 pt circle and a 48 pt field, 12 pt apart, 28 pt margins,
+    // centred where the tab bar's buttons sit.
+    private let height: CGFloat = 48
 
     private var morph: Animation {
         reduceMotion ? .easeInOut(duration: 0.2) : .spring(duration: 0.5, bounce: 0.2)
@@ -33,8 +35,8 @@ struct ExploreSearchBar: View {
             .frame(width: full, alignment: .leading)
         }
         .frame(height: height)
-        .padding(.horizontal, 20)
-        .padding(.bottom, -13)   // same height as the system tab bar it replaces
+        .padding(.horizontal, 28)
+        .padding(.bottom, -6)    // centred on the system tab bar it replaces
         .onAppear {
             withAnimation(morph.delay(0.05)) { expanded = true }
         }
@@ -43,7 +45,12 @@ struct ExploreSearchBar: View {
             if focused != searching { focused = searching }
         }
         .onChange(of: focused) { _, isFocused in
-            if isFocused { store.isSearching = true }
+            if isFocused {
+                store.isSearching = true
+            } else if store.searchText.isEmpty {
+                // Keyboard closed with nothing typed: back to the Explore categories.
+                store.isSearching = false
+            }
         }
     }
 
@@ -53,7 +60,7 @@ struct ExploreSearchBar: View {
             ZStack {
                 if expanded {
                     Image(systemName: icon(for: returnTab))
-                        .font(AppFont.system(size: 20, weight: .medium))
+                        .font(AppFont.system(size: 17, weight: .medium))
                         .foregroundStyle(Color.wyld.textPrimary)
                         .transition(.opacity.combined(with: .scale(scale: 0.6)))
                 } else {
@@ -80,11 +87,11 @@ struct ExploreSearchBar: View {
     private var searchField: some View {
         HStack(spacing: 10) {
             Image(systemName: "magnifyingglass")
-                .font(AppFont.system(size: 17, weight: .medium))
+                .font(AppFont.system(size: 15, weight: .medium))
                 .foregroundStyle(Color.wyld.textSecondary)
             if expanded {
                 TextField("Search treks, waterfalls, forts", text: $store.searchText)
-                    .font(AppFont.system(size: 17))
+                    .font(AppFont.font(.body))
                     .foregroundStyle(Color.wyld.textPrimary)
                     .tint(Color.wyld.forest)
                     .focused($focused)
@@ -93,24 +100,9 @@ struct ExploreSearchBar: View {
                     .autocorrectionDisabled()
                     .onSubmit { focused = false }
                     .transition(.opacity)
-                if !store.searchText.isEmpty || focused {
-                    Button {
-                        store.searchText = ""
-                        focused = false
-                        store.isSearching = false
-                    } label: {
-                        Image(systemName: "xmark.circle.fill")
-                            .font(AppFont.system(size: 17))
-                            .foregroundStyle(Color.wyld.textSecondary)
-                            .frame(width: 32, height: 44)
-                    }
-                    .buttonStyle(.plain)
-                    .accessibilityLabel("Close search")
-                    .transition(.opacity)
-                }
             }
         }
-        .padding(.horizontal, expanded ? 18 : 0)
+        .padding(.horizontal, expanded ? 14 : 0)
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: expanded ? .leading : .center)
         .frame(height: height)
         .contentShape(Capsule())

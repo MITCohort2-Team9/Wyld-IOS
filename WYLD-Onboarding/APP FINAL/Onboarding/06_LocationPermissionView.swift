@@ -38,21 +38,15 @@ struct LocationPermissionView: View {
                     model.stage = .finished
                 }
             }
-            .buttonStyle(.wyld(.primary))
+            .wyldButton(.primary)
             .disabled(isRequesting)
 
             Button {
                 model.stage = .finished
             } label: {
                 Text("Not now")
-                    .frame(maxWidth: .infinity, minHeight: 44)
-                    .contentShape(.rect)
             }
-            .font(AppFont.font(.caption).weight(.bold))
-            .tracking(1.2)
-            .textCase(.uppercase)
-            .foregroundStyle(.secondary)
-            .buttonStyle(.plain)
+            .wyldButton(.secondary)
             .padding(.top, 4)
 
             Spacer()
@@ -63,7 +57,7 @@ struct LocationPermissionView: View {
             WyldBackButton {
                 model.stage = .interests
             }
-            .padding(.leading, 8)
+            .padding(.leading, 16)
         }
         .background(alignment: .bottom) {
             MountainIllustration()

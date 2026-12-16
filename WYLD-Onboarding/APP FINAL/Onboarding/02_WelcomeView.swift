@@ -36,12 +36,12 @@ struct WelcomeView: View {
                 Button("Get Started") {
                     model.authPath.append(.socialAuth)
                 }
-                .buttonStyle(.wyld(.primary))
+                .wyldButton(.primary)
 
                 Button("I already have an account") {
                     model.authPath.append(.signIn)
                 }
-                .buttonStyle(.wyld(.secondary))
+                .wyldButton(.secondary)
             }
             .padding(.top, 28)
             .padding(.bottom, 16)

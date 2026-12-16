@@ -33,8 +33,9 @@ final class JourneyDeckViewModel {
     // Height of the fade over the bottom of a pass deck
     static let fade: CGFloat = 96
 
-    // Passes have no back; their decks spread out, the ticket deck stays a tight stack
-    var spreads: Bool { cards.first.map { !$0.hasBack } ?? false }
+    // Every deck (Scheduled, Saved, Completed) is the same centred stack: the front card in the middle
+    // with two cards peeking above it. The spread layout below is kept but no longer used.
+    var spreads: Bool { false }
     // Cards drawn behind the front one
     var shownBehind: Int { spreads ? Self.spreadBehind : Self.behindShown }
 
